@@ -1,10 +1,10 @@
 import { describe, expect, it, vi, afterEach } from "vitest";
 vi.mock("server-only", () => ({}));
-vi.mock("./tlc-model", () => ({
+vi.mock("./journey-model", () => ({
   modelConfiguration: vi.fn(() => undefined),
   generateModelResponse: vi.fn(),
 }));
-import { modelConfiguration, generateModelResponse } from "./tlc-model";
+import { modelConfiguration, generateModelResponse } from "./journey-model";
 import { planJourney } from "./journey-engine";
 import { planningDestinations } from "../travel/planning-destinations";
 
@@ -113,7 +113,9 @@ describe("planning without a model", () => {
       budget: 300000,
       rooms: [{ adults: 2, childrenAges: [] }],
     });
-    expect(brief.interests).toEqual(expect.arrayContaining(["family", "beach"]));
+    expect(brief.interests).toEqual(
+      expect.arrayContaining(["family", "beach"]),
+    );
     expect(brief.notes).toContain("December");
     const titles = result.plan!.days.flatMap((day) =>
       day.activities
@@ -128,13 +130,15 @@ describe("planning without a model", () => {
     ]);
     expect(new Set(titles).size).toBe(titles.length);
     expect(
-      result.plan!.days
-        .slice(1, -1)
+      result
+        .plan!.days.slice(1, -1)
         .every((day) =>
           day.activities.some((activity) => activity.kind === "experience"),
         ),
     ).toBe(true);
-    expect(result.journeys[0]).toMatchObject({ slug: "thailand-family-escape" });
+    expect(result.journeys[0]).toMatchObject({
+      slug: "thailand-family-escape",
+    });
     expect(result.question).toMatch(/December/);
     expect(result.message).toMatch(/7-day starting plan for Thailand/);
   });
@@ -159,8 +163,21 @@ describe("planning without a model", () => {
 });
 
 describe("planning with Google places", () => {
-  const place = (id: string, title: string, lat: number, lng: number, interests: string[] = [], score = 20) => ({
-    id, title, note: `Attraction in Bali. Rated 4.6 by 1,000 Google reviewers.`, lat, lng, interests, score,
+  const place = (
+    id: string,
+    title: string,
+    lat: number,
+    lng: number,
+    interests: string[] = [],
+    score = 20,
+  ) => ({
+    id,
+    title,
+    note: `Attraction in Bali. Rated 4.6 by 1,000 Google reviewers.`,
+    lat,
+    lng,
+    interests,
+    score,
   });
   // Two clusters about 60 km apart: Ubud (north) and Uluwatu (south).
   const baliPlaces = [
@@ -172,75 +189,155 @@ describe("planning with Google places", () => {
     place("ulu-3", "Melasti Beach", -8.848, 115.16, ["beach"], 16),
   ];
   const bali = {
-    slug: "bali", name: "Bali", country: "Indonesia", image: "/b.jpg", description: "Bali", styles: ["Beach"],
+    slug: "bali",
+    name: "Bali",
+    country: "Indonesia",
+    image: "/b.jpg",
+    description: "Bali",
+    styles: ["Beach"],
     experiences: [{ title: "Island welcome", note: "A gentle first evening." }],
   };
   const loadPlaces = vi.fn(async () => baliPlaces);
 
   it("fills every day with real places and keeps each day in one area", async () => {
-    const result = await planJourney("6 nights in Bali, we love beaches", [bali], undefined, { loadPlaces });
-    expect(loadPlaces).toHaveBeenCalledWith(expect.objectContaining({ slug: "bali" }), ["beach"]);
-    const days = result.plan!.days.slice(0, -1).map((day) =>
-      day.activities.filter((activity) => activity.kind === "experience").map((activity) => activity.sourceId!),
+    const result = await planJourney(
+      "6 nights in Bali, we love beaches",
+      [bali],
+      undefined,
+      { loadPlaces },
     );
+    expect(loadPlaces).toHaveBeenCalledWith(
+      expect.objectContaining({ slug: "bali" }),
+      ["beach"],
+    );
+    const days = result
+      .plan!.days.slice(0, -1)
+      .map((day) =>
+        day.activities
+          .filter((activity) => activity.kind === "experience")
+          .map((activity) => activity.sourceId!),
+      );
     expect(days.every((ids) => ids.length >= 1)).toBe(true);
     for (const ids of days) {
-      const areas = new Set(ids.filter((id) => id.includes(":p:")).map((id) => id.split(":p:")[1].split("-")[0]));
+      const areas = new Set(
+        ids
+          .filter((id) => id.includes(":p:"))
+          .map((id) => id.split(":p:")[1].split("-")[0]),
+      );
       expect(areas.size).toBeLessThanOrEqual(1);
     }
     // Beach places lead because the traveller asked for beaches.
     expect(days.flat().find((id) => id.includes(":p:"))).toBe("bali:p:ulu-2");
     expect(result.message).toMatch(/Google Maps/);
-    expect(result.destinations.find((item) => item.slug === "bali")?.places).toHaveLength(6);
+    expect(
+      result.destinations.find((item) => item.slug === "bali")?.places,
+    ).toHaveLength(6);
   });
 
   it("keeps planning from TLC's collection when the places lookup fails", async () => {
     const result = await planJourney("4 nights in Bali", [bali], undefined, {
-      loadPlaces: async () => { throw new Error("quota"); },
+      loadPlaces: async () => {
+        throw new Error("quota");
+      },
     });
     expect(result.plan?.days).toHaveLength(5);
     expect(JSON.stringify(result.plan)).not.toContain(":p:");
   });
 
   it("uses the model's day-by-day plan and drops anything it invents", async () => {
-    vi.mocked(modelConfiguration).mockReturnValueOnce({ provider: "anthropic" } as never).mockReturnValueOnce({ provider: "anthropic" } as never);
+    vi.mocked(modelConfiguration)
+      .mockReturnValueOnce({ provider: "anthropic" } as never)
+      .mockReturnValueOnce({ provider: "anthropic" } as never);
     vi.mocked(generateModelResponse).mockResolvedValueOnce({
-      provider: "anthropic", model: "claude-opus-5-5", inputTokens: 1, outputTokens: 1,
+      provider: "anthropic",
+      model: "claude-opus-5-5",
+      inputTokens: 1,
+      outputTokens: 1,
       text: JSON.stringify({
-        message: "Three slow days between Ubud's terraces and the southern cliffs.", question: "When would you like to travel?",
-        destinationSlugs: null, nights: null, startDate: null, budget: null, pace: null, rooms: null, interests: null, minStars: null, includeFlights: null, notes: null,
+        message:
+          "Three slow days between Ubud's terraces and the southern cliffs.",
+        question: "When would you like to travel?",
+        destinationSlugs: null,
+        nights: null,
+        startDate: null,
+        budget: null,
+        pace: null,
+        rooms: null,
+        interests: null,
+        minStars: null,
+        includeFlights: null,
+        notes: null,
         experienceIds: [],
         days: [
-          { title: "Ubud's green heart", experienceIds: ["bali:p:ubud-1", "bali:p:ubud-2"] },
-          { title: "Water temples", experienceIds: ["bali:p:ubud-3", "bali:p:invented", "bali:p:ubud-1"] },
-          { title: "Southern cliffs", experienceIds: ["bali:p:ulu-1", "bali:p:ulu-2"] },
+          {
+            title: "Ubud's green heart",
+            experienceIds: ["bali:p:ubud-1", "bali:p:ubud-2"],
+          },
+          {
+            title: "Water temples",
+            experienceIds: [
+              "bali:p:ubud-3",
+              "bali:p:invented",
+              "bali:p:ubud-1",
+            ],
+          },
+          {
+            title: "Southern cliffs",
+            experienceIds: ["bali:p:ulu-1", "bali:p:ulu-2"],
+          },
         ],
       }),
     });
-    const result = await planJourney("3 nights in Bali", [bali], undefined, { loadPlaces });
+    const result = await planJourney("3 nights in Bali", [bali], undefined, {
+      loadPlaces,
+    });
     expect(result.usedModel).toBe(true);
-    const sent = JSON.parse(vi.mocked(generateModelResponse).mock.calls[0][0].messages[0].content);
-    expect(sent.experiences.find((item: { id: string }) => item.id === "bali:p:ulu-1")).toMatchObject({ source: "google_place", lat: -8.829 });
+    const sent = JSON.parse(
+      vi.mocked(generateModelResponse).mock.calls[0][0].messages[0].content,
+    );
+    expect(
+      sent.experiences.find(
+        (item: { title: string }) => item.title === "Uluwatu Temple",
+      ),
+    ).toMatchObject({ source: "google_place", lat: -8.829 });
     const days = result.plan!.days.map((day) => ({
       title: day.title,
-      ids: day.activities.filter((activity) => activity.kind === "experience").map((activity) => activity.sourceId),
+      ids: day.activities
+        .filter((activity) => activity.kind === "experience")
+        .map((activity) => activity.sourceId),
     }));
-    expect(days[0]).toEqual({ title: "Hello, Bali", ids: ["bali:p:ubud-1", "bali:p:ubud-2"] });
+    expect(days[0]).toEqual({
+      title: "Hello, Bali",
+      ids: ["bali:p:ubud-1"],
+    });
     expect(days[1]).toEqual({ title: "Water temples", ids: ["bali:p:ubud-3"] });
-    expect(days[2]).toEqual({ title: "Southern cliffs", ids: ["bali:p:ulu-1", "bali:p:ulu-2"] });
+    expect(days[2]).toEqual({
+      title: "Southern cliffs",
+      ids: ["bali:p:ulu-1", "bali:p:ulu-2"],
+    });
     expect(result.message).toContain("southern cliffs");
   });
 });
 
 describe("destinations outside TLC's collection", () => {
-  const query = "a week in run of Kutch, for family of 4 from 2nd dec to 7th dec";
+  const query =
+    "a week in run of Kutch, for family of 4 from 2nd dec to 7th dec";
   const spot = (id: string, title: string, lat: number, lng: number) => ({
-    id, title, note: "Attraction in Kutch. Rated 4.5 by 2,000 Google reviewers.", lat, lng, interests: [], score: 15,
+    id,
+    title,
+    note: "Attraction in Kutch. Rated 4.5 by 2,000 Google reviewers.",
+    lat,
+    lng,
+    interests: [],
+    score: 15,
   });
   const kutchPlaces = [
-    spot("white-rann", "White Rann", 23.83, 69.5), spot("kalo-dungar", "Kalo Dungar", 23.93, 69.81),
-    spot("dholavira", "Dholavira", 23.89, 70.21), spot("aina-mahal", "Aina Mahal", 23.25, 69.67),
-    spot("prag-mahal", "Prag Mahal", 23.25, 69.67), spot("mandvi-beach", "Mandvi Beach", 22.83, 69.35),
+    spot("white-rann", "White Rann", 23.83, 69.5),
+    spot("kalo-dungar", "Kalo Dungar", 23.93, 69.81),
+    spot("dholavira", "Dholavira", 23.89, 70.21),
+    spot("aina-mahal", "Aina Mahal", 23.25, 69.67),
+    spot("prag-mahal", "Prag Mahal", 23.25, 69.67),
+    spot("mandvi-beach", "Mandvi Beach", 22.83, 69.35),
   ];
   const catalogue = async () => {
     const { destinations, trips } = await import("../data");
@@ -259,29 +356,54 @@ describe("destinations outside TLC's collection", () => {
   it("plans it from verified places when Google Places is available", async () => {
     vi.useFakeTimers();
     vi.setSystemTime(new Date("2026-11-24T08:00:00Z"));
-    const resolvePlace = vi.fn(async () => ({ name: "Rann of Kutch", country: "India" }));
+    const resolvePlace = vi.fn(async () => ({
+      name: "Rann of Kutch",
+      country: "India",
+    }));
     const loadPlaces = vi.fn(async () => kutchPlaces);
-    const result = await planJourney(query, await catalogue(), undefined, { resolvePlace, loadPlaces });
+    const result = await planJourney(query, await catalogue(), undefined, {
+      resolvePlace,
+      loadPlaces,
+    });
     expect(resolvePlace).toHaveBeenCalledWith("run of Kutch");
     const brief = result.plan!.brief;
-    expect(brief).toMatchObject({ destinationSlugs: ["x-rann-of-kutch"], startDate: "2026-12-02", nights: 5 });
+    expect(brief).toMatchObject({
+      destinationSlugs: ["x-rann-of-kutch"],
+      startDate: "2026-12-02",
+      nights: 5,
+    });
     expect(brief.rooms.reduce((sum, room) => sum + room.adults, 0)).toBe(4);
     expect(result.plan!.title).toContain("Rann of Kutch");
     const days = result.plan!.days.slice(0, -1);
-    expect(days.every((day) => day.activities.some((activity) => activity.sourceId?.startsWith("x-rann-of-kutch:p:")))).toBe(true);
+    expect(
+      days.every((day) =>
+        day.activities.some((activity) =>
+          activity.sourceId?.startsWith("x-rann-of-kutch:p:"),
+        ),
+      ),
+    ).toBe(true);
     // The two Bhuj palaces are a minute apart and share a day.
-    const palaceDay = days.find((day) => day.activities.some((activity) => activity.title === "Aina Mahal"))!;
-    expect(palaceDay.activities.map((activity) => activity.title)).toContain("Prag Mahal");
+    const palaceDay = days.find((day) =>
+      day.activities.some((activity) => activity.title === "Aina Mahal"),
+    )!;
+    expect(palaceDay.activities.map((activity) => activity.title)).toContain(
+      "Prag Mahal",
+    );
     expect(result.message).toMatch(/no ready-made journey for Rann of Kutch/);
     expect(result.question).toMatch(/children/);
     expect(result.suggestions).toEqual([]);
   });
 
   it("does not draft a plan for a place with too little verified to show", async () => {
-    const result = await planJourney("5 nights in Nowhereville", await catalogue(), undefined, {
-      resolvePlace: async () => ({ name: "Nowhereville", country: "" }),
-      loadPlaces: async () => kutchPlaces.slice(0, 2),
-    });
+    const result = await planJourney(
+      "5 nights in Nowhereville",
+      await catalogue(),
+      undefined,
+      {
+        resolvePlace: async () => ({ name: "Nowhereville", country: "" }),
+        loadPlaces: async () => kutchPlaces.slice(0, 1),
+      },
+    );
     expect(result.plan).toBeUndefined();
     expect(result.message).toContain("Nowhereville");
   });

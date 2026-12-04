@@ -3,6 +3,7 @@ import { publicRequestHeaders } from "@/lib/firebase/client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { ArrowRight, CheckCircle2, LoaderCircle } from "lucide-react";
+import Link from "next/link";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import {
@@ -40,6 +41,7 @@ export function InquiryForm({
 }: InquiryFormProps) {
   const [requestId] = useState(() => crypto.randomUUID());
   const [serverError, setServerError] = useState("");
+  const [loginRequired, setLoginRequired] = useState(false);
   const [complete, setComplete] = useState(false);
   const [intelligence, setIntelligence] = useState(() =>
     createTravelIntelligence({
@@ -88,15 +90,37 @@ export function InquiryForm({
     });
 
     try {
-      const response = await fetch(defaults?.journeySelection ? "/api/concierge/plan/quote" : "/api/inquiries", {
-        method: "POST",
-        headers: { ...await publicRequestHeaders(), "Idempotency-Key": requestId, ...utmHeaders },
-        body: JSON.stringify({ ...values, source, intelligence: profile.data }),
-      });
+      const response = await fetch(
+        defaults?.journeySelection
+          ? "/api/concierge/plan/quote"
+          : "/api/inquiries",
+        {
+          method: "POST",
+          headers: {
+            ...(await publicRequestHeaders()),
+            "Idempotency-Key": requestId,
+            ...utmHeaders,
+          },
+          body: JSON.stringify({
+            ...values,
+            ...(defaults?.journeySelection
+              ? {
+                  journeySelection: defaults.journeySelection,
+                  vacationSelection: defaults.vacationSelection,
+                }
+              : {}),
+            source,
+            intelligence: profile.data,
+          }),
+        },
+      );
       const payload = (await response.json()) as {
         error?: string;
         inquiryId?: string;
+        code?: string;
       };
+      if (response.status === 401 && payload.code === "login-required")
+        setLoginRequired(true);
       if (!response.ok)
         throw new Error(payload.error || "We couldn't save your request.");
       setComplete(true);
@@ -188,21 +212,52 @@ export function InquiryForm({
           <input tabIndex={-1} autoComplete="off" {...register("website")} />
         </label>
       </div>
-      {shortlistMode ? <label className="vacation-consent"><input type="checkbox" checked={intelligence.permissions.serviceContact} onChange={(event) => setIntelligence((current) => ({ ...current, permissions: { ...current.permissions, serviceContact: event.target.checked } }))} required /><span>I agree that TLC may contact me about this trip and use my selected options to prepare a quote.</span></label> : <TravelProfileCapture
-        value={intelligence}
-        onChange={setIntelligence}
-        compact={compact}
-      />}
+      {shortlistMode ? (
+        <label className="vacation-consent">
+          <input
+            type="checkbox"
+            checked={intelligence.permissions.serviceContact}
+            onChange={(event) =>
+              setIntelligence((current) => ({
+                ...current,
+                permissions: {
+                  ...current.permissions,
+                  serviceContact: event.target.checked,
+                },
+              }))
+            }
+            required
+          />
+          <span>
+            I agree that TLC may contact me about this trip and use my selected
+            options to prepare a quote.
+          </span>
+        </label>
+      ) : (
+        <TravelProfileCapture
+          value={intelligence}
+          onChange={setIntelligence}
+          compact={compact}
+        />
+      )}
       {serverError && (
         <div className="form-error" role="alert">
           <p>{serverError}</p>
-          <a
-            href={whatsappHref(
-              "Hi TLC Holidays, I'd like help planning a holiday.",
-            )}
-          >
-            Continue on WhatsApp
-          </a>
+          {loginRequired && defaults?.journeySelection ? (
+            <Link
+              href={`/login?${new URLSearchParams({ next: `/plan-my-trip?${new URLSearchParams({ plan: defaults.journeySelection.planId, view: "quote" })}` })}`}
+            >
+              Log in or create an account to continue
+            </Link>
+          ) : (
+            <a
+              href={whatsappHref(
+                "Hi TLC Holidays, I'd like help planning a holiday.",
+              )}
+            >
+              Continue on WhatsApp
+            </a>
+          )}
         </div>
       )}
       <Magnetic strength={10}>
@@ -217,7 +272,8 @@ export function InquiryForm({
             </>
           ) : (
             <>
-              {shortlistMode ? "Request my TLC quote" : "Send my requirements"} <ArrowRight />
+              {shortlistMode ? "Request my TLC quote" : "Send my requirements"}{" "}
+              <ArrowRight />
             </>
           )}
         </button>

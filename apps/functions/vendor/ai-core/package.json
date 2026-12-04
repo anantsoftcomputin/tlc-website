@@ -12,6 +12,7 @@
     }
   },
   "dependencies": {
-    "@tensorflow/tfjs": "^4.22.0"
+    "@tensorflow/tfjs": "^4.22.0",
+    "@tlc/shared": "file:../shared"
   }
 }

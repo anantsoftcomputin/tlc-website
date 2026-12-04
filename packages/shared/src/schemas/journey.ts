@@ -3,6 +3,7 @@ import {
   vacationAmenities,
   vacationInterests,
   type VacationBrief,
+  vacationShortlistSchema,
 } from "./vacation.js";
 
 export const journeyBriefSchema = z
@@ -45,6 +46,21 @@ export const journeyBriefSchema = z
     budget: z.number().positive().max(10000000).nullable().default(null),
     pace: z.enum(["relaxed", "balanced", "active"]).default("balanced"),
     interests: z.array(z.enum(vacationInterests)).max(8).default([]),
+    language: z.string().trim().min(1).max(60).default("English"),
+    themes: z.array(z.string().trim().min(1).max(100)).max(6).default([]),
+    avoid: z.array(z.string().trim().min(1).max(140)).max(8).default([]),
+    mustVisit: z.array(z.string().trim().min(1).max(140)).max(8).default([]),
+    destinationDetails: z
+      .array(
+        z.object({
+          slug: z.string().max(120),
+          name: z.string().trim().min(1).max(140),
+          country: z.string().max(100),
+          placeId: z.string().max(160).optional(),
+        }),
+      )
+      .max(5)
+      .default([]),
     amenities: z.array(z.enum(vacationAmenities)).max(7).default([]),
     minStars: z.number().int().min(1).max(5).default(3),
     includeFlights: z.boolean().default(false),
@@ -130,7 +146,7 @@ export function journeyVacationMismatch(
 }
 
 export const journeyActivitySchema = z.object({
-  id: z.string().min(1).max(160),
+  id: z.string().min(1).max(320),
   title: z.string().min(1).max(180),
   description: z.string().max(1600),
   kind: z.enum([
@@ -141,13 +157,40 @@ export const journeyActivitySchema = z.object({
     "departure",
     "note",
   ]),
-  sourceId: z.string().max(160).optional(),
+  sourceId: z.string().max(280).optional(),
+  timeOfDay: z.enum(["morning", "afternoon", "evening", "flexible"]).optional(),
+  planningNote: z.string().trim().max(700).optional(),
 });
+export const journeyDesignSchema = z.object({
+  routeReason: z.string().trim().max(900),
+  travelNotes: z.array(z.string().trim().min(1).max(600)).max(8),
+  extras: z
+    .array(
+      z.object({
+        title: z.string().trim().min(1).max(140),
+        description: z.string().trim().min(1).max(500),
+      }),
+    )
+    .max(6),
+  stays: z
+    .array(
+      z.object({
+        destinationSlug: z.string().max(120),
+        sourceId: z.string().max(160),
+        slug: z.string().max(120),
+        name: z.string().max(160),
+        description: z.string().max(500),
+      }),
+    )
+    .max(10),
+});
+
 export const journeyPlanSchema = z
   .object({
     title: z.string().min(1).max(240),
     summary: z.string().max(1600),
     brief: journeyBriefSchema,
+    design: journeyDesignSchema.optional(),
     days: z
       .array(
         z.object({
@@ -155,6 +198,7 @@ export const journeyPlanSchema = z
           day: z.number().int().min(1).max(31),
           destinationSlug: z.string().max(120),
           title: z.string().min(1).max(180),
+          overview: z.string().trim().max(700).optional(),
           activities: z.array(journeyActivitySchema).max(10),
         }),
       )
@@ -198,6 +242,21 @@ export const journeySelectionSchema = z.object({
   revision: z.number().int().positive(),
 });
 export type JourneySelection = z.infer<typeof journeySelectionSchema>;
+export type JourneyAlternative = {
+  id: "relaxed" | "balanced" | "active";
+  label: string;
+  description: string;
+  plan: JourneyPlan;
+};
+export type JourneyProvenance = {
+  provider: string;
+  model?: string;
+  places: number;
+  generatedAt: string;
+  confirmedFields?: string[];
+  needsChildAges?: boolean;
+  recommendation?: { method: "neural" | "rules"; model?: string };
+};
 export type JourneyRecord = {
   id: string;
   revision: number;
@@ -205,11 +264,16 @@ export type JourneyRecord = {
   plan: JourneyPlan;
   messages: { role: "user" | "assistant"; content: string }[];
   shareToken?: string;
+  shortlists?: z.infer<typeof vacationShortlistSchema>[];
+  alternatives?: JourneyAlternative[];
+  provenance?: JourneyProvenance;
+  feedback?: "helpful" | "needs_work";
 };
 export const journeySnapshotSchema = z.object({
   planId: z.string().uuid(),
   revision: z.number().int().positive(),
   plan: journeyPlanSchema,
+  shortlists: z.array(vacationShortlistSchema).max(5).optional(),
 });
 export type JourneySnapshot = z.infer<typeof journeySnapshotSchema>;
 
@@ -229,6 +293,8 @@ export function publicJourney(plan: JourneyPlan) {
     startDate: plan.brief.startDate,
     nights: plan.brief.nights,
     destinationSlugs: plan.brief.destinationSlugs,
+    destinationDetails: plan.brief.destinationDetails,
+    ...(plan.design ? { design: plan.design } : {}),
     days: plan.days.map((day) => ({
       ...day,
       activities: day.activities.filter((activity) => activity.kind !== "note"),

@@ -58,6 +58,9 @@ const server = spawn(
       TBO_API_USERNAME: "",
       TBO_API_PASSWORD: "",
       TLC_AI_PROVIDER: "disabled",
+      TLC_ITINERARY_PROVIDER: "disabled",
+      GOOGLE_PLACES_API_KEY: "",
+      OPENAI_API_KEY: "",
     },
     stdio: ["ignore", "ignore", "pipe"],
   },
@@ -88,12 +91,20 @@ try {
   page.on("pageerror", (error) => errors.push(error.message));
   await page.goto(`${origin}/plan-my-trip?mode=search`);
   await page.locator("select[name=destination]").selectOption("dubai");
+  await page.getByRole("button", { name: "Add a child or infant" }).click();
   await page
-    .getByLabel("Children's ages in room 1", { exact: true })
-    .fill("1, 7");
+    .getByLabel("Child 1 age in room 1", { exact: true })
+    .selectOption("1");
+  await page.getByRole("button", { name: "Add a child or infant" }).click();
+  await page
+    .getByLabel("Child 2 age in room 1", { exact: true })
+    .selectOption("7");
   await page.getByRole("button", { name: "Add a room" }).click();
   await page.getByLabel("Adults in room 2", { exact: true }).fill("1");
   await page.getByLabel("Total holiday budget").fill("250000");
+  await page
+    .getByText("Hotel preferences, meals & flights", { exact: true })
+    .click();
   await page.getByLabel("Family time", { exact: true }).check();
   const searchResponse = page.waitForResponse((response) =>
     response.url().endsWith("/api/vacations/search"),

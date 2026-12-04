@@ -198,12 +198,15 @@ describe("public and content rules", () => {
 
   it("allows editors to review content while keeping audited writes server-owned", async () => {
     const database = environment
-      .authenticatedContext("editor", { role: "content_editor", orgId: "tlc-vacations" })
+      .authenticatedContext("editor", {
+        role: "content_editor",
+        orgId: "tlc-vacations",
+      })
       .firestore();
     await assertFails(
       setDoc(doc(database, "destinations", "new"), {
         orgId: "tlc-vacations",
-      status: "draft",
+        status: "draft",
         name: "New",
       }),
     );
@@ -325,15 +328,28 @@ describe("CRM and audit rules", () => {
       .authenticatedContext("sales", { role: "sales", orgId: "tlc-vacations" })
       .firestore();
     const owner = environment
-      .authenticatedContext("owner-conversation", { role: "owner", orgId: "tlc-vacations" })
+      .authenticatedContext("owner-conversation", {
+        role: "owner",
+        orgId: "tlc-vacations",
+      })
       .firestore();
-    await assertSucceeds(getDoc(doc(sales, "conversations", "assigned-thread")));
+    await assertSucceeds(
+      getDoc(doc(sales, "conversations", "assigned-thread")),
+    );
     await assertFails(getDoc(doc(sales, "conversations", "other-thread")));
-    await assertFails(updateDoc(doc(sales, "conversations", "assigned-thread"), { status: "closed" }));
+    await assertFails(
+      updateDoc(doc(sales, "conversations", "assigned-thread"), {
+        status: "closed",
+      }),
+    );
     await assertSucceeds(getDoc(doc(sales, "personas", "tara")));
     await assertFails(getDoc(doc(sales, "personas", "tara", "versions", "1")));
-    await assertSucceeds(getDoc(doc(owner, "personas", "tara", "versions", "1")));
-    await assertFails(updateDoc(doc(owner, "personas", "tara"), { active: false }));
+    await assertSucceeds(
+      getDoc(doc(owner, "personas", "tara", "versions", "1")),
+    );
+    await assertFails(
+      updateDoc(doc(owner, "personas", "tara"), { active: false }),
+    );
   });
 
   it("lets marketing inspect its own intelligence but never forge workflow state", async () => {
@@ -364,11 +380,33 @@ describe("CRM and audit rules", () => {
     await assertFails(getDoc(doc(database, "vacationSearches", "one")));
     for (const collection of ["journeyPlans", "journeyShares"]) {
       await assertFails(getDoc(doc(database, collection, "one")));
-      await assertFails(setDoc(doc(database, collection, "forged"), { orgId: "tlc-vacations" }));
-      await assertFails(getDoc(doc(environment.unauthenticatedContext().firestore(), collection, "one")));
+      await assertFails(
+        setDoc(doc(database, collection, "forged"), { orgId: "tlc-vacations" }),
+      );
+      await assertFails(
+        getDoc(
+          doc(
+            environment.unauthenticatedContext().firestore(),
+            collection,
+            "one",
+          ),
+        ),
+      );
     }
-    await assertFails(setDoc(doc(database, "vacationSearches", "forged"), { orgId: "tlc-vacations" }));
-    await assertFails(getDoc(doc(environment.unauthenticatedContext().firestore(), "vacationSearches", "one")));
+    await assertFails(
+      setDoc(doc(database, "vacationSearches", "forged"), {
+        orgId: "tlc-vacations",
+      }),
+    );
+    await assertFails(
+      getDoc(
+        doc(
+          environment.unauthenticatedContext().firestore(),
+          "vacationSearches",
+          "one",
+        ),
+      ),
+    );
     await assertFails(
       setDoc(doc(database, "inventoryOffers", "forged"), {
         orgId: "tlc-vacations",
@@ -473,50 +511,141 @@ describe("CRM and audit rules", () => {
   });
 });
 
-
-describe("hardened role boundaries",()=>{
-  it("rejects CRM mutations even for owners and readonly inquiry updates",async()=>{
-    for(const role of ["owner","sales","readonly"]){const db=environment.authenticatedContext("sales",{role,orgId:"tlc-vacations"}).firestore();
-      await assertFails(updateDoc(doc(db,"inquiries","one"),{orgId:"another-org",status:"closed"}));
-      await assertFails(updateDoc(doc(db,"leads","assigned-sales"),{assignedUid:"other",status:"won"}));
-      await assertFails(updateDoc(doc(db,"customers","customer-one"),{clv:{score:100}}));
+describe("hardened role boundaries", () => {
+  it("rejects CRM mutations even for owners and readonly inquiry updates", async () => {
+    for (const role of ["owner", "sales", "readonly"]) {
+      const db = environment
+        .authenticatedContext("sales", { role, orgId: "tlc-vacations" })
+        .firestore();
+      await assertFails(
+        updateDoc(doc(db, "inquiries", "one"), {
+          orgId: "another-org",
+          status: "closed",
+        }),
+      );
+      await assertFails(
+        updateDoc(doc(db, "leads", "assigned-sales"), {
+          assignedUid: "other",
+          status: "won",
+        }),
+      );
+      await assertFails(
+        updateDoc(doc(db, "customers", "customer-one"), {
+          clv: { score: 100 },
+        }),
+      );
     }
   });
-  it("prevents another organization's editor from opening drafts",async()=>{
-    const db=environment.authenticatedContext("foreign-editor",{role:"content_editor",orgId:"other-org"}).firestore();
-    await assertFails(getDoc(doc(db,"destinations","draft")));
-    await assertFails(getDoc(doc(db,"hotels","draft")));
+  it("prevents another organization's editor from opening drafts", async () => {
+    const db = environment
+      .authenticatedContext("foreign-editor", {
+        role: "content_editor",
+        orgId: "other-org",
+      })
+      .firestore();
+    await assertFails(getDoc(doc(db, "destinations", "draft")));
+    await assertFails(getDoc(doc(db, "hotels", "draft")));
   });
-  it("keeps client access on the verified server projection",async()=>{
-    const db=environment.authenticatedContext("client",{role:"customer",orgId:"tlc-vacations",email_verified:true}).firestore();
-    for(const collection of ["customers","quotes","bookings","payments","financeJournals","supportRequests","publicRateLimits","financeLocks","conversationBotJobs","communicationOutbox","communicationReceipts","communicationStatusEvents","marketingUnsubscribes","integrationHealth"])
-      await assertFails(getDoc(doc(db,collection,"one")));
+  it("keeps client access on the verified server projection", async () => {
+    const db = environment
+      .authenticatedContext("client", {
+        role: "customer",
+        orgId: "tlc-vacations",
+        email_verified: true,
+      })
+      .firestore();
+    for (const collection of [
+      "customers",
+      "quotes",
+      "bookings",
+      "payments",
+      "financeJournals",
+      "supportRequests",
+      "publicRateLimits",
+      "financeLocks",
+      "conversationBotJobs",
+      "communicationOutbox",
+      "communicationReceipts",
+      "communicationStatusEvents",
+      "marketingUnsubscribes",
+      "integrationHealth",
+    ])
+      await assertFails(getDoc(doc(db, collection, "one")));
   });
 });
 
 describe("private personal travel records", () => {
   it("denies direct browser reads and writes to personal plans, rates and advisor sessions", async () => {
-    const db = environment.authenticatedContext("client", { role: "customer", orgId: "tlc-vacations", email_verified: true }).firestore();
-    for (const collection of ["planningRates", "personalTripPlans", "clientAdvisorSessions", "personalChannelLinks", "whatsappSearchLimits", "whatsappAccountLinks"]) {
+    const db = environment
+      .authenticatedContext("client", {
+        role: "customer",
+        orgId: "tlc-vacations",
+        email_verified: true,
+      })
+      .firestore();
+    for (const collection of [
+      "planningPlaceReferences",
+      "planningExposures",
+      "journeyPlans",
+      "journeyShares",
+      "planningRates",
+      "personalTripPlans",
+      "clientAdvisorSessions",
+      "personalChannelLinks",
+      "whatsappSearchLimits",
+      "whatsappAccountLinks",
+    ]) {
       await assertFails(getDoc(doc(db, collection, "private")));
-      await assertFails(setDoc(doc(db, collection, "private"), { orgId: "tlc-vacations", clientUid: "client" }));
+      await assertFails(
+        setDoc(doc(db, collection, "private"), {
+          orgId: "tlc-vacations",
+          clientUid: "client",
+        }),
+      );
     }
   });
 });
 
-
-describe("dashboard domain permission boundaries",()=>{
- it("does not turn assigned customer access into lead, quote or booking access",async()=>{
-  await environment.withSecurityRulesDisabled(async context=>{
-   await setDoc(doc(context.firestore(),"leads","domain-owned"),{orgId:"tlc-vacations",assignedUid:"domain-user"});
-   await setDoc(doc(context.firestore(),"inquiries","domain-owned"),{orgId:"tlc-vacations",assignedUid:"domain-user"});
-   for(const collection of ["quotes","bookings"])await setDoc(doc(context.firestore(),collection,"domain-owned"),{orgId:"tlc-vacations",leadId:"domain-owned"});
+describe("dashboard domain permission boundaries", () => {
+  it("does not turn assigned customer access into lead, quote or booking access", async () => {
+    await environment.withSecurityRulesDisabled(async (context) => {
+      await setDoc(doc(context.firestore(), "leads", "domain-owned"), {
+        orgId: "tlc-vacations",
+        assignedUid: "domain-user",
+      });
+      await setDoc(doc(context.firestore(), "inquiries", "domain-owned"), {
+        orgId: "tlc-vacations",
+        assignedUid: "domain-user",
+      });
+      for (const collection of ["quotes", "bookings"])
+        await setDoc(doc(context.firestore(), collection, "domain-owned"), {
+          orgId: "tlc-vacations",
+          leadId: "domain-owned",
+        });
+    });
+    const marketing = environment
+      .authenticatedContext("domain-user", {
+        role: "marketing",
+        orgId: "tlc-vacations",
+      })
+      .firestore();
+    for (const collection of ["inquiries", "leads", "quotes", "bookings"])
+      await assertFails(getDoc(doc(marketing, collection, "domain-owned")));
+    const accounts = environment
+      .authenticatedContext("domain-user", {
+        role: "accounts",
+        orgId: "tlc-vacations",
+      })
+      .firestore();
+    await assertFails(getDoc(doc(accounts, "leads", "domain-owned")));
+    await assertSucceeds(getDoc(doc(accounts, "bookings", "domain-owned")));
+    const reader = environment
+      .authenticatedContext("domain-user", {
+        role: "readonly",
+        orgId: "tlc-vacations",
+      })
+      .firestore();
+    await assertSucceeds(getDoc(doc(reader, "leads", "domain-owned")));
+    await assertSucceeds(getDoc(doc(reader, "quotes", "domain-owned")));
   });
-  const marketing=environment.authenticatedContext("domain-user",{role:"marketing",orgId:"tlc-vacations"}).firestore();
-  for(const collection of ["inquiries","leads","quotes","bookings"])await assertFails(getDoc(doc(marketing,collection,"domain-owned")));
-  const accounts=environment.authenticatedContext("domain-user",{role:"accounts",orgId:"tlc-vacations"}).firestore();
-  await assertFails(getDoc(doc(accounts,"leads","domain-owned")));await assertSucceeds(getDoc(doc(accounts,"bookings","domain-owned")));
-  const reader=environment.authenticatedContext("domain-user",{role:"readonly",orgId:"tlc-vacations"}).firestore();
-  await assertSucceeds(getDoc(doc(reader,"leads","domain-owned")));await assertSucceeds(getDoc(doc(reader,"quotes","domain-owned")));
- });
 });

@@ -6768,6 +6768,7 @@ snapshots:
   '@tlc/ai-core@file:apps/functions/vendor/ai-core(seedrandom@3.0.5)':
     dependencies:
       '@tensorflow/tfjs': 4.22.0(seedrandom@3.0.5)
+      '@tlc/shared': file:apps/functions/vendor/shared
     transitivePeerDependencies:
       - encoding
       - seedrandom

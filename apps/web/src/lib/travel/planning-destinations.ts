@@ -75,7 +75,9 @@ function withRoutes(
     .filter((trip) => trip.destinationSlug === destination.slug)
     .slice(0, 6)
     .map((trip) => {
-      const itinerary = [...(trip.itinerary || [])].sort((a, b) => a.day - b.day);
+      const itinerary = [...(trip.itinerary || [])].sort(
+        (a, b) => a.day - b.day,
+      );
       return {
         slug: trip.slug,
         title: trip.title,
@@ -89,7 +91,11 @@ function withRoutes(
               !travelDay.test(day.title),
           )
           .slice(0, 14)
-          .map((day) => ({ day: day.day, title: day.title, note: day.description })),
+          .map((day) => ({
+            day: day.day,
+            title: day.title,
+            note: day.description,
+          })),
       };
     })
     .filter((route) => route.days.length);

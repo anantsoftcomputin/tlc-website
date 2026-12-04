@@ -18,6 +18,7 @@
 @import "./styles/15-accessibility-and-marketing.css";
 @import "./styles/16-supplier-catalogue.css";
 @import "./styles/17-vacation-designer.css";
+@import "./styles/20-itinerary-refresh.css";
 
 .preference-options { display: flex; flex-wrap: wrap; gap: 1rem; margin: 1rem 0; }
 .preference-options label { display: inline-flex; align-items: center; gap: .5rem; text-transform: capitalize; }

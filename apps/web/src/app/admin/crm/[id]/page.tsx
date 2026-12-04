@@ -86,13 +86,19 @@ export default async function LeadDetailPage({
           {lead.requirement.journey && (
             <JourneyPlanPanel journey={lead.requirement.journey} />
           )}
-          {lead.requirement.vacationShortlist && (
+          {(
+            lead.requirement.vacationShortlists ||
+            (lead.requirement.vacationShortlist
+              ? [lead.requirement.vacationShortlist]
+              : [])
+          ).map((shortlist) => (
             <VacationShortlistPanel
+              key={shortlist.searchId}
               canQuote={hasPermission(user.role, "quotes:write")}
-              shortlist={lead.requirement.vacationShortlist}
+              shortlist={shortlist}
               leadId={lead.id}
             />
-          )}
+          ))}
           <section className="profile-panel">
             <header>
               <div>

@@ -1,0 +1,289 @@
+{
+  "plan": {
+    "title": "Romantic Rajasthan Honeymoon: Jaipur, Jaisalmer & Udaipur",
+    "summary": "Enjoy two nights each in Jaipur, Jaisalmer and Udaipur on a classic Rajasthan honeymoon route. The plan blends fort-and-palace sightseeing with lake time and a desert-focused stop, while keeping the transfer days light because the routing needs checking.",
+    "brief": {
+      "destinationSlugs": [
+        "jaipur",
+        "jaisalmer",
+        "udaipur"
+      ],
+      "nights": 6,
+      "stopNights": [
+        2,
+        2,
+        2
+      ],
+      "startDate": null,
+      "rooms": [
+        {
+          "adults": 2,
+          "childrenAges": []
+        }
+      ],
+      "nationality": "IN",
+      "budget": null,
+      "pace": "balanced",
+      "interests": [
+        "romance"
+      ],
+      "amenities": [],
+      "minStars": 3,
+      "includeFlights": false,
+      "notes": "All three cities are kept in the requested order with 2 nights each. The route and transfer timing need checking, so the two transfer days are left light and flexible rather than loaded with sightseeing."
+    },
+    "days": [
+      {
+        "id": "day-1",
+        "day": 1,
+        "destinationSlug": "jaipur",
+        "title": "Hello, Jaipur",
+        "overview": "Ease into the trip with time to check in and unwind together. Keep the evening free for a relaxed first night in the Pink City.",
+        "activities": [
+          {
+            "id": "movement-0",
+            "title": "Arrive in Jaipur",
+            "description": "Arrive and settle into your stay in Jaipur. Keep the first part of the day free for your arrival, transfer and check-in; any outing depends on when you reach the hotel.",
+            "kind": "arrival",
+            "timeOfDay": "flexible"
+          },
+          {
+            "id": "experience-jaipur:4",
+            "title": "Jal Mahal photo stop",
+            "description": "Pause for views of the palace from the lakeside; this suggestion does not include entering the palace.",
+            "kind": "experience",
+            "sourceId": "jaipur:4",
+            "timeOfDay": "flexible",
+            "planningNote": "If arrival is early enough, pause at the lakeside for a quick look before check-in. Keep it brief so the rest of the day stays easy."
+          },
+          {
+            "id": "rest-0",
+            "title": "Settle into your stay",
+            "description": "Keep the rest of the evening free for a leisurely meal and time together, without another scheduled outing.",
+            "kind": "free_time",
+            "timeOfDay": "evening"
+          }
+        ]
+      },
+      {
+        "id": "day-2",
+        "day": 2,
+        "destinationSlug": "jaipur",
+        "title": "Palaces and old-city icons",
+        "overview": "Today focuses on Jaipur’s signature heritage, with time for fort architecture and the city-centre sights without criss-crossing the city too much. The pace leaves space for a romantic evening after sightseeing.",
+        "activities": [
+          {
+            "id": "experience-jaipur:0",
+            "title": "Amber Fort",
+            "description": "Explore the fort's courtyards and palace architecture. Keep time for the approach and walking; choose access arrangements to suit your comfort.",
+            "kind": "experience",
+            "sourceId": "jaipur:0",
+            "timeOfDay": "morning",
+            "planningNote": "Start with Amber Fort while energy is fresh, and allow time for the approach and walking through the complex. Plan the rest of the morning around a slower heritage pace."
+          },
+          {
+            "id": "experience-jaipur:1",
+            "title": "City Palace and Jantar Mantar",
+            "description": "Pair the palace visit with the observatory in the city centre rather than crossing the city between visits.",
+            "kind": "experience",
+            "sourceId": "jaipur:1",
+            "timeOfDay": "afternoon",
+            "planningNote": "Pair the palace and observatory together in the city centre so you are not moving back and forth across Jaipur. This keeps the day neat and leaves the evening open."
+          },
+          {
+            "id": "experience-jaipur:2",
+            "title": "Hawa Mahal photo stop",
+            "description": "Enjoy the palace façade as a separate photo stop while exploring the old city. An interior visit can be discussed if you want more time here.",
+            "kind": "experience",
+            "sourceId": "jaipur:2",
+            "timeOfDay": "evening",
+            "planningNote": "Finish with a short photo stop at Hawa Mahal as the old city softens in the evening light. Keep it as a simple pause rather than a long extra visit."
+          },
+          {
+            "id": "rest-1",
+            "title": "An evening for two",
+            "description": "Keep the rest of the evening free for a leisurely meal and time together, without another scheduled outing.",
+            "kind": "free_time",
+            "timeOfDay": "evening"
+          }
+        ]
+      },
+      {
+        "id": "day-3",
+        "day": 3,
+        "destinationSlug": "jaisalmer",
+        "title": "Next stop: Jaisalmer",
+        "overview": "This is a transfer day, so the main focus is on getting to Jaisalmer comfortably and settling in. Keep the evening free unless arrival is unexpectedly early and you want a very short optional stop.",
+        "activities": [
+          {
+            "id": "movement-2",
+            "title": "Continue to Jaisalmer",
+            "description": "Check out of your Jaipur stay and continue to Jaisalmer. Reserve this day for travel and check-in; the sightseeing suggestion is optional if you arrive with time and energy. TLC will confirm a suitable transport option before booking.",
+            "kind": "transfer",
+            "timeOfDay": "flexible"
+          },
+          {
+            "id": "rest-2",
+            "title": "Rest after the journey",
+            "description": "Keep the rest of the evening free for a leisurely meal and time together, without another scheduled outing.",
+            "kind": "free_time",
+            "timeOfDay": "evening"
+          }
+        ]
+      },
+      {
+        "id": "day-4",
+        "day": 4,
+        "destinationSlug": "jaisalmer",
+        "title": "Fort lanes and old-city heritage",
+        "overview": "Jaisalmer’s day is built around its fort, carved haveli and the lake setting, giving you a concentrated heritage experience. The balance leaves room for a desert-style evening if you choose to add one separately.",
+        "activities": [
+          {
+            "id": "experience-jaisalmer:0",
+            "title": "Jaisalmer Fort",
+            "description": "Explore the fort and its lanes on a dedicated heritage outing, allowing time to wander rather than rushing straight through.",
+            "kind": "experience",
+            "sourceId": "jaisalmer:0",
+            "timeOfDay": "morning",
+            "planningNote": "Give the fort proper time so you can wander the lanes without rushing. Keep the visit unhurried and let the old-city atmosphere be part of the experience."
+          },
+          {
+            "id": "experience-jaisalmer:1",
+            "title": "Patwon ki Haveli",
+            "description": "Look closely at the carved architecture on an old-city heritage visit.",
+            "kind": "experience",
+            "sourceId": "jaisalmer:1",
+            "timeOfDay": "afternoon",
+            "planningNote": "Continue with the haveli so the architecture stays in one heritage thread through the day. It works best once you have already absorbed the fort area."
+          },
+          {
+            "id": "experience-jaisalmer:2",
+            "title": "Gadisar Lake",
+            "description": "Keep some time for the lakeside setting. Any boating depends on local operations and is an optional extra.",
+            "kind": "experience",
+            "sourceId": "jaisalmer:2",
+            "timeOfDay": "evening",
+            "planningNote": "End by the lake for a slower finish and time to sit by the water. If you want boating, treat it as optional and confirm it separately."
+          },
+          {
+            "id": "rest-3",
+            "title": "An evening for two",
+            "description": "Keep the rest of the evening free for a leisurely meal and time together, without another scheduled outing.",
+            "kind": "free_time",
+            "timeOfDay": "evening"
+          }
+        ]
+      },
+      {
+        "id": "day-5",
+        "day": 5,
+        "destinationSlug": "udaipur",
+        "title": "Next stop: Udaipur",
+        "overview": "Another transfer day, so keep expectations light and let the journey take priority over sightseeing. Once you arrive, settle in and leave the evening free for rest.",
+        "activities": [
+          {
+            "id": "movement-4",
+            "title": "Continue to Udaipur",
+            "description": "Check out of your Jaisalmer stay and continue to Udaipur. Reserve this day for travel and check-in; the sightseeing suggestion is optional if you arrive with time and energy. TLC will confirm a suitable transport option before booking.",
+            "kind": "transfer",
+            "timeOfDay": "flexible"
+          },
+          {
+            "id": "rest-4",
+            "title": "Rest after the journey",
+            "description": "Keep the rest of the evening free for a leisurely meal and time together, without another scheduled outing.",
+            "kind": "free_time",
+            "timeOfDay": "evening"
+          }
+        ]
+      },
+      {
+        "id": "day-6",
+        "day": 6,
+        "destinationSlug": "udaipur",
+        "title": "Lakeside palaces and a relaxed close",
+        "overview": "Udaipur finishes the journey with lake scenery, palace heritage and time to slow down together. The day is designed to feel romantic without overloading the schedule.",
+        "activities": [
+          {
+            "id": "experience-udaipur:0",
+            "title": "City Palace, Udaipur",
+            "description": "Spend an unhurried part of the day exploring the palace complex before continuing to the lake area.",
+            "kind": "experience",
+            "sourceId": "udaipur:0",
+            "timeOfDay": "morning",
+            "planningNote": "Begin with the palace complex while the day is still fresh, then move onward to the lake area rather than doubling back. This keeps the sightseeing flow smooth."
+          },
+          {
+            "id": "experience-udaipur:1",
+            "title": "Lake Pichola",
+            "description": "Enjoy the lake setting and consider a boat outing if you wish. Boat type, operating conditions, departure time and charges need checking; a private boat is not assumed.",
+            "kind": "experience",
+            "sourceId": "udaipur:1",
+            "timeOfDay": "afternoon",
+            "planningNote": "Spend unhurried time by the lake and decide on a boat outing only if the local conditions suit your plans. Keep it flexible, as the setup and charges need checking."
+          },
+          {
+            "id": "experience-udaipur:2",
+            "title": "Saheliyon ki Bari",
+            "description": "Add a leisurely garden visit to the day, with room to pause rather than treating it as a quick photograph stop.",
+            "kind": "experience",
+            "sourceId": "udaipur:2",
+            "timeOfDay": "evening",
+            "planningNote": "Add the garden visit as a calm final stop so the day winds down rather than building into a second busy program. It works well as a gentle last outing."
+          },
+          {
+            "id": "rest-5",
+            "title": "An evening for two",
+            "description": "Keep the rest of the evening free for a leisurely meal and time together, without another scheduled outing.",
+            "kind": "free_time",
+            "timeOfDay": "evening"
+          }
+        ]
+      },
+      {
+        "id": "day-7",
+        "day": 7,
+        "destinationSlug": "udaipur",
+        "title": "One last look, then home",
+        "activities": [
+          {
+            "id": "rest-6",
+            "title": "Time to head home",
+            "description": "Keep your departure flexible until flights and transfers are confirmed.",
+            "kind": "departure",
+            "timeOfDay": "flexible"
+          }
+        ]
+      }
+    ],
+    "design": {
+      "routeReason": "The 2/2/2 split gives you one full sightseeing day in each city, with light transfer days in between so the journey stays comfortable for a honeymoon pace. Jaipur and Udaipur have strong romance-friendly sightseeing options, while Jaisalmer adds the desert contrast; the intercity routing still needs checking, especially because the road timing between the stops is not confirmed here.",
+      "travelNotes": [
+        "Jaipur to Jaisalmer needs a proper transport check before confirming the flow of the trip.",
+        "Jaisalmer to Udaipur also needs checking; keep the transfer day flexible and avoid packing in sightseeing.",
+        "If you want, we can add one optional romantic upgrade in each city, such as a sunset viewpoint, a lake outing, or a special dinner, but these should be confirmed separately."
+      ],
+      "extras": [
+        {
+          "title": "Sunset or viewpoint moment in Jaipur",
+          "description": "Request a late-afternoon romantic stop if timings work, so you have an unhurried evening together after sightseeing."
+        },
+        {
+          "title": "Lake outing in Udaipur",
+          "description": "Ask for a gentle lake-focused add-on if you’d like more time by the water, subject to local operating conditions."
+        },
+        {
+          "title": "Desert dinner experience in Jaisalmer",
+          "description": "Request a special dinner or camp-style evening if you want a more celebratory honeymoon moment, confirmed separately."
+        }
+      ],
+      "stays": []
+    }
+  },
+  "provider": {
+    "provider": "openai",
+    "model": "gpt-5.4-mini"
+  },
+  "message": "A romantic Rajasthan honeymoon with heritage palaces, lake evenings, and desert scenery. The route needs checking between Jaipur–Jaisalmer and Jaisalmer–Udaipur, so I’ve kept those transfer days light and sensible.",
+  "question": "Would you like us to include one optional special experience in each city, such as a sunset viewpoint, a boat outing, or a desert camp dinner?"
+}

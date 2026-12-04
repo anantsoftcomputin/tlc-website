@@ -9,7 +9,7 @@
   },
   "scripts": {
     "build": "tsc -p tsconfig.json",
-    "prepare:deploy": "pnpm --filter @tlc/shared build && pnpm --filter @tlc/ai-core build && pnpm --filter @tlc/integrations build && node scripts/vendor-shared.mjs && pnpm install --offline --filter @tlc/functions... && pnpm build",
+    "prepare:deploy": "pnpm --filter @tlc/shared build && pnpm --filter @tlc/ai-core build && pnpm --filter @tlc/integrations build && node scripts/vendor-shared.mjs && pnpm install --offline --filter @tlc/functions... --frozen-lockfile && pnpm build",
     "lint": "tsc --noEmit",
     "typecheck": "tsc --noEmit",
     "test": "vitest run src",

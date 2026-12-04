@@ -9,6 +9,8 @@ const require = createRequire(
 );
 const { initializeApp } = require("firebase-admin/app");
 const { getFirestore } = require("firebase-admin/firestore");
+const { getAuth } = require("firebase-admin/auth");
+process.env.FIREBASE_AUTH_EMULATOR_HOST ||= "127.0.0.1:9195";
 const projectId = process.env.GCLOUD_PROJECT || "demo-tlc-holidays";
 if (!process.env.FIRESTORE_EMULATOR_HOST || !projectId.startsWith("demo-"))
   throw new Error("Use a demo Firestore emulator only");
@@ -60,6 +62,19 @@ await db.doc(`hotels/${orgId}-hotel`).set({
   summary: "A family stay with a pool and children’s facilities.",
   image: "/images/destinations/dubai.jpg",
 });
+await db.doc(`hotels/${orgId}-singapore-hotel`).set({
+  orgId,
+  status: "published",
+  slug: "singapore-family-stay",
+  name: "Singapore Family Stay",
+  destinationSlug: "singapore",
+  starRating: 4,
+  amenities: ["Swimming pool"],
+  styleSlugs: [],
+  supplierRef: "tbo:456",
+  summary: "A family stay for a city break.",
+  image: "/images/destinations/dubai.jpg",
+});
 const server = spawn(
   process.execPath,
   ["node_modules/next/dist/bin/next", "start", "-p", "3105", "-H", "127.0.0.1"],
@@ -76,6 +91,9 @@ const server = spawn(
       TBO_API_PASSWORD: "",
       OPENAI_API_KEY: "",
       TLC_AI_PROVIDER: "disabled",
+      TLC_ITINERARY_PROVIDER: "disabled",
+      GOOGLE_PLACES_API_KEY: "",
+      OPENAI_API_KEY: "",
     },
     stdio: ["ignore", "ignore", "pipe"],
   },
@@ -165,9 +183,33 @@ try {
   assert.equal(response.status(), 200, await response.text());
   let record = (await response.json()).record;
   assert(record, "Plan was not returned");
+  await page.locator(".journey-day-content").first().waitFor();
+  assert.equal(
+    await page.getByLabel("Day 1 title", { exact: true }).count(),
+    0,
+  );
+  await page.getByRole("button", { name: "Collapse all", exact: true }).click();
+  const initiallyOpen = await page
+    .locator(".journey-day-content[open]")
+    .count();
+  await page.evaluate(() => window.dispatchEvent(new Event("beforeprint")));
+  assert.equal(
+    await page.locator(".journey-day-content[open]").count(),
+    record.plan.days.length,
+  );
+  await page.evaluate(() => window.dispatchEvent(new Event("afterprint")));
+  assert.equal(
+    await page.locator(".journey-day-content[open]").count(),
+    initiallyOpen,
+  );
+
   await page
     .getByRole("heading", { name: "Dubai · 6 days", exact: true })
     .waitFor();
+  await page.getByRole("button", { name: "Expand all", exact: true }).click();
+  await page
+    .getByRole("button", { name: "Edit itinerary", exact: true })
+    .click();
   await page
     .getByRole("button", { name: "Add a note or an idea" })
     .first()
@@ -182,7 +224,58 @@ try {
   );
   await page.getByRole("button", { name: "Save changes", exact: true }).click();
   record = (await (await saved).json()).record;
+  // Styles preserve manually added notes; retrying the same action is idempotent.
+  const actionHeaders = {
+    origin,
+    cookie: (await page.context().cookies())
+      .map((cookie) => `${cookie.name}=${cookie.value}`)
+      .join("; "),
+  };
+  const choiceRequestId = crypto.randomUUID();
+  const choiceBody = {
+    sessionId: (await page.context().cookies())
+      .find((cookie) => cookie.name === "tlc_concierge")
+      .value.split(".")[0],
+    planId: record.id,
+    revision: record.revision,
+    requestId: choiceRequestId,
+    action: "choose",
+    alternativeId: "active",
+  };
+  const selectedStyle = await page.request.post(
+    `${origin}/api/concierge/plan`,
+    { headers: actionHeaders, data: choiceBody },
+  );
+  assert.equal(selectedStyle.status(), 200, await selectedStyle.text());
+  const styled = (await selectedStyle.json()).record;
+  assert.equal(styled.plan.brief.pace, "active");
+  assert(
+    styled.plan.days
+      .flatMap((day) => day.activities)
+      .some((item) => item.description === "Private family note for TLC"),
+  );
+  const replay = await page.request.post(`${origin}/api/concierge/plan`, {
+    headers: actionHeaders,
+    data: choiceBody,
+  });
+  assert.equal(replay.status(), 200, await replay.text());
+  assert.equal((await replay.json()).record.revision, styled.revision);
+  const undone = await page.request.post(`${origin}/api/concierge/plan`, {
+    headers: actionHeaders,
+    data: {
+      ...choiceBody,
+      requestId: crypto.randomUUID(),
+      revision: styled.revision,
+      action: "undo",
+    },
+  });
+  assert.equal(undone.status(), 200, await undone.text());
+  record = (await undone.json()).record;
+  assert.equal(record.plan.brief.pace, "relaxed");
   await page.reload();
+  await page
+    .getByRole("button", { name: "Edit itinerary", exact: true })
+    .click();
   await page.getByLabel("Note details on day 1").waitFor();
   assert.equal(
     await page.getByLabel("Note details on day 1").inputValue(),
@@ -294,9 +387,15 @@ try {
   );
   assert.equal(
     await page
-      .getByLabel("Children's ages in room 1", { exact: true })
+      .getByLabel("Child 1 age in room 1", { exact: true })
       .inputValue(),
-    "4, 9",
+    "4",
+  );
+  assert.equal(
+    await page
+      .getByLabel("Child 2 age in room 1", { exact: true })
+      .inputValue(),
+    "9",
   );
   await page.getByLabel("Adults in room 1", { exact: true }).fill("1");
   await page.locator('.vacation-search button[type="submit"]').click();
@@ -312,6 +411,124 @@ try {
   assert.equal(searchResponse.status(), 200, await searchResponse.text());
   const search = await searchResponse.json();
   assert(search.options.length);
+  const shortlisted = page.waitForResponse(
+    (response) =>
+      response.url().endsWith("/api/concierge/plan") &&
+      response.request().method() === "POST",
+  );
+  await page
+    .getByRole("button", { name: "Shortlist", exact: true })
+    .first()
+    .click();
+  const shortlistResponse = await shortlisted;
+  assert.equal(shortlistResponse.status(), 200, await shortlistResponse.text());
+  record = (await shortlistResponse.json()).record;
+  assert.equal(record.shortlists.length, 1);
+  await page.getByRole("tab", { name: "Day by day", exact: true }).click();
+  await page.getByRole("tab", { name: "Stays & flights", exact: true }).click();
+  await page
+    .getByLabel("Choose a stop", { exact: false })
+    .selectOption("dubai");
+  await page
+    .getByRole("button", { name: "Shortlisted", exact: true })
+    .first()
+    .waitFor();
+  const forged = await page.request.post(`${origin}/api/concierge/plan`, {
+    headers: actionHeaders,
+    data: {
+      sessionId,
+      planId: record.id,
+      revision: record.revision,
+      requestId: crypto.randomUUID(),
+      action: "shortlist",
+      vacationSelection: {
+        searchId: search.searchId,
+        optionIds: ["forged-option"],
+      },
+    },
+  });
+  assert.equal(forged.status(), 400);
+  await page
+    .getByLabel("Choose a stop", { exact: false })
+    .selectOption("singapore");
+  const secondSearchResponse = page.waitForResponse((response) =>
+    response.url().endsWith("/api/vacations/search"),
+  );
+  await page.locator('.vacation-search button[type="submit"]').click();
+  assert.equal((await secondSearchResponse).status(), 200);
+  const secondShortlist = page.waitForResponse(
+    (response) =>
+      response.url().endsWith("/api/concierge/plan") &&
+      response.request().method() === "POST",
+  );
+  await page
+    .getByRole("button", { name: "Shortlist", exact: true })
+    .first()
+    .click();
+  record = (await (await secondShortlist).json()).record;
+  assert.equal(record.shortlists.length, 2);
+  await page.reload();
+  await page.getByRole("tab", { name: "TLC quote", exact: true }).click();
+  await page
+    .getByRole("link", { name: "Log in to get a quote", exact: true })
+    .waitFor();
+  assert.equal(await page.getByLabel("Full name").count(), 0);
+  const email = `${orgId}@example.test`;
+  await getAuth().createUser({
+    email,
+    password: "Emulator-only-123!",
+    emailVerified: true,
+  });
+  const signIn = await fetch(
+    `http://${process.env.FIREBASE_AUTH_EMULATOR_HOST}/identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=demo-api-key`,
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        email,
+        password: "Emulator-only-123!",
+        returnSecureToken: true,
+      }),
+    },
+  );
+  const { idToken } = await signIn.json();
+  assert.ok(idToken);
+  const loggedIn = await page.request.post(`${origin}/api/auth/session`, {
+    headers: { origin },
+    data: { idToken },
+  });
+  assert.equal(loggedIn.status(), 200, await loggedIn.text());
+  actionHeaders.cookie = (await page.context().cookies())
+    .map((cookie) => `${cookie.name}=${cookie.value}`)
+    .join("; ");
+  await page.goto(`${origin}/plan-my-trip?plan=${record.id}&view=quote`);
+  await page
+    .locator(".journey-quote")
+    .getByText("Family Beach Hotel", { exact: true })
+    .waitFor();
+  await page
+    .locator(".journey-quote")
+    .getByText("Singapore Family Stay", { exact: true })
+    .waitFor();
+  await page.getByLabel("Full name").fill("Draft Traveller");
+  await page.getByRole("tab", { name: "Day by day", exact: true }).click();
+  const styleChange = page.waitForResponse(
+    (response) =>
+      response.url().endsWith("/api/concierge/plan") &&
+      response.request().method() === "POST",
+  );
+  await page.locator(".journey-style-picker > summary").click();
+  await page
+    .locator(".journey-alternatives button")
+    .filter({ hasText: "See more" })
+    .click();
+  record = (await (await styleChange).json()).record;
+  await page.getByRole("tab", { name: "TLC quote", exact: true }).click();
+  assert.equal(
+    await page.getByLabel("Full name").inputValue(),
+    "Draft Traveller",
+  );
+
   await page.getByRole("tab", { name: "Day by day", exact: true }).click();
   await page.setViewportSize({ width: 390, height: 844 });
   assert(
@@ -320,6 +537,7 @@ try {
     ),
     "Mobile horizontal overflow",
   );
+  await page.getByRole("button", { name: "My itinerary", exact: true }).click();
   await page.screenshot({ path: `${output}/mobile.png` });
   await page.getByRole("button", { name: "Talk to Tara", exact: true }).click();
   await page.getByLabel("Message Tara").fill("Make the pace more active");
@@ -348,11 +566,35 @@ try {
     await db.doc(`leads/inquiry-${inquiry.inquiryId}`).get()
   ).data();
   assert.equal(lead.requirement.journey.revision, record.revision);
+  assert.equal(lead.requirement.vacationShortlists.length, 2);
+  assert.equal(lead.requirement.journey.shortlists.length, 2);
   assert.deepEqual(lead.requirement.destinations, ["singapore", "dubai"]);
   assert.equal(lead.requirement.pax.children, 2);
   assert.equal(lead.requirement.budgetMax, 250000);
   assert.deepEqual(lead.requirement.journey.plan.brief.stopNights, [4, 2]);
   const payload = response.request().postDataJSON();
+  const oldExpiry = (
+    await db.doc(`vacationSearches/${search.searchId}`).get()
+  ).data().expiresAt;
+  await db
+    .doc(`vacationSearches/${search.searchId}`)
+    .update({ expiresAt: new Date(Date.now() - 1000).toISOString() });
+  const expiredQuote = await page.request.post(
+    `${origin}/api/concierge/plan/quote`,
+    {
+      headers: {
+        ...actionHeaders,
+        "x-forwarded-for": `${orgId}-expired-check`,
+      },
+      data: payload,
+    },
+  );
+  assert.equal(expiredQuote.status(), 400);
+  assert.match((await expiredQuote.json()).error, /needs refreshing/);
+  await db
+    .doc(`vacationSearches/${search.searchId}`)
+    .update({ expiresAt: oldExpiry });
+
   const headers = {
     origin,
     cookie: (await page.context().cookies())
@@ -453,6 +695,7 @@ try {
         "hero handoff with blocked session storage",
         "prompt to itinerary",
         "day edits",
+        "print expands all days and restores the reading view",
         "reload persistence",
         "private share projection",
         "cross-session access",
@@ -464,7 +707,15 @@ try {
         "prefilled inventory",
         "itinerary and supplier shortlist consistency",
         "mobile chat edits",
+        "quote requires login and returns to the same trip",
         "CRM quote handoff",
+        "itinerary alternatives preserve private notes",
+        "idempotent mutation retries and undo",
+        "shortlists persist across tabs, stops and reloads",
+        "forged shortlist rejection",
+        "all stops included in the consultant quote",
+        "contact draft survives itinerary refinements",
+        "expired saved searches require refresh before quoting",
       ],
       screenshots: output,
     }),

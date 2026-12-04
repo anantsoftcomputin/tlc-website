@@ -1,7 +1,14 @@
-import { onRequestName } from "@/lib/travel/journey-planner";
+import {
+  onRequestName,
+  onRequestDestinations,
+} from "@/lib/travel/journey-planner";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import {
+  JourneyRouteAdvice,
+  JourneyProposalDetails,
+} from "@/components/journey/journey-proposal-details";
 import { ItineraryDays } from "@/components/journey/itinerary-days";
 import { planningDestinations } from "@/lib/travel/planning-destinations";
 import { getPublicDestinations } from "@/lib/public-content";
@@ -20,7 +27,11 @@ export default async function SharedJourneyPage({
   const { token } = await params;
   const plan = await readSharedJourney(token).catch(() => null);
   if (!plan) notFound();
-  const destinations = planningDestinations(await getPublicDestinations());
+  const published = planningDestinations(await getPublicDestinations());
+  const destinations = [
+    ...published,
+    ...onRequestDestinations(plan, published),
+  ];
   const names = Object.fromEntries(
     destinations.map((destination) => [destination.slug, destination.name]),
   );
@@ -32,7 +43,9 @@ export default async function SharedJourneyPage({
         <p>{plan.summary}</p>
         <p>
           {plan.nights} nights · {plan.startDate || "Flexible dates"} ·{" "}
-          {plan.destinationSlugs.map((slug) => names[slug] || onRequestName(slug)).join(" → ")}
+          {plan.destinationSlugs
+            .map((slug) => names[slug] || onRequestName(slug))
+            .join(" → ")}
         </p>
         <small>
           This is a shared planning snapshot. Availability, transport,
@@ -43,11 +56,13 @@ export default async function SharedJourneyPage({
           Create my own holiday
         </Link>
       </header>
+      <JourneyRouteAdvice design={plan.design} />
       <ItineraryDays
         days={plan.days}
         startDate={plan.startDate}
         names={names}
       />
+      <JourneyProposalDetails design={plan.design} names={names} />
     </div>
   );
 }

@@ -1,5 +1,6 @@
 "use client";
 import Image from "next/image";
+import { TravelImage } from "@/components/ui/travel-image";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import {
@@ -7,6 +8,12 @@ import {
   ArrowUp,
   Bookmark,
   CalendarDays,
+  ChevronDown,
+  Route,
+  BedDouble,
+  ClipboardList,
+  ClipboardCopy,
+  LockKeyhole,
   Check,
   Download,
   Globe2,
@@ -19,6 +26,9 @@ import {
   Sparkles,
   Users,
   X,
+  ThumbsUp,
+  ThumbsDown,
+  RotateCcw,
 } from "lucide-react";
 import {
   journeyDate,
@@ -27,6 +37,7 @@ import {
   type JourneyPlan,
   type JourneyRecord,
 } from "@tlc/shared";
+import { journeyText } from "@/lib/travel/journey-export";
 import { publicRequestHeaders } from "@/lib/firebase/client";
 import {
   isOnRequest,
@@ -36,6 +47,11 @@ import {
 import { VacationDesigner } from "@/components/vacation-designer";
 import { InquiryForm } from "@/components/inquiry-form";
 import { ItineraryDays } from "./itinerary-days";
+import {
+  JourneyRouteAdvice,
+  JourneyProposalDetails,
+} from "./journey-proposal-details";
+import { TripBrief } from "./trip-brief";
 import { JourneyDetails } from "./journey-details";
 
 type Message = { role: "user" | "assistant"; content: string };
@@ -58,10 +74,14 @@ export function JourneyWorkspace({
   destinations: published,
   initialPrompt = "",
   initialPlanId = "",
+  initialView = "itinerary",
+  signedIn = false,
 }: {
   destinations: PlanningDestination[];
   initialPrompt?: string;
   initialPlanId?: string;
+  initialView?: "itinerary" | "quote";
+  signedIn?: boolean;
 }) {
   const [sessionId, setSessionId] = useState("");
   const [record, setRecord] = useState<JourneyRecord>();
@@ -71,20 +91,33 @@ export function JourneyWorkspace({
   const [busy, setBusy] = useState(false);
   const [booting, setBooting] = useState(true);
   const [error, setError] = useState("");
-  const [tab, setTab] = useState("itinerary");
-  const [mobilePane, setMobilePane] = useState("plan");
+  const [tab, setTab] = useState<string>(initialView);
+  const [mobilePane, setMobilePane] = useState(
+    initialView === "quote" ? "plan" : "chat",
+  );
   const [details, setDetails] = useState(false);
   const [savedOpen, setSavedOpen] = useState(false);
   const [saved, setSaved] = useState<JourneyRecord[]>([]);
   const [shareUrl, setShareUrl] = useState("");
+  const [copied, setCopied] = useState(false);
+  useEffect(() => {
+    if (!copied) return;
+    const timer = window.setTimeout(() => setCopied(false), 3000);
+    return () => window.clearTimeout(timer);
+  }, [copied]);
   const [question, setQuestion] = useState("");
   const [suggestions, setSuggestions] = useState<
-    { slug: string; name: string; reason: string }[]
+    { slug: string; name: string; reason: string; query?: string }[]
   >([]);
   const [journeys, setJourneys] = useState<
     { slug: string; title: string; days: number }[]
   >([]);
   const [inventoryStop, setInventoryStop] = useState("");
+  const [changes, setChanges] = useState<string[]>([]);
+  const [recommendation, setRecommendation] = useState<{
+    method: string;
+    model?: string;
+  }>();
   const thread = useRef<HTMLDivElement>(null);
   const composer = useRef<HTMLTextAreaElement>(null);
   // The message box grows with the text and shrinks again once it is sent.
@@ -106,6 +139,10 @@ export function JourneyWorkspace({
     plan && record && JSON.stringify(plan) !== JSON.stringify(record.plan),
   );
   function accept(next: JourneyRecord) {
+    setQuestion("");
+    setSuggestions([]);
+    setJourneys([]);
+    setRecommendation(undefined);
     setRecord(next);
     setPlan(next.plan);
     setMessages([greeting, ...next.messages]);
@@ -168,11 +205,13 @@ export function JourneyWorkspace({
       if (result.record) {
         accept(result.record);
         setTab("itinerary");
+        setChanges(result.changes || []);
       } else
         setMessages((items) => [
           ...items,
           { role: "assistant", content: result.message },
         ]);
+      setRecommendation(result.recommendation);
       setQuestion(result.question || "");
       setSuggestions(result.suggestions || []);
       setJourneys(result.journeys || []);
@@ -196,6 +235,16 @@ export function JourneyWorkspace({
       setBusy(false);
     }
   }
+  useEffect(() => {
+    const ended = () => {
+      try {
+        localStorage.removeItem("tlc-last-journey");
+      } catch {}
+      window.location.replace("/plan-my-trip");
+    };
+    window.addEventListener("tlc-session-ended", ended);
+    return () => window.removeEventListener("tlc-session-ended", ended);
+  }, []);
   useEffect(() => {
     let active = true;
     let prompt =
@@ -232,8 +281,14 @@ export function JourneyWorkspace({
           const previous = data.records?.find(
             (item: JourneyRecord) => item.id === id,
           );
-          if (previous) accept(previous);
-          else if (initialPlanId)
+          if (previous) {
+            const opened = await fetch(
+              `/api/concierge/plan?sessionId=${session.sessionId}&id=${previous.id}`,
+              { cache: "no-store" },
+            );
+            if (opened.ok) accept((await opened.json()).record);
+            else accept(previous);
+          } else if (initialPlanId)
             setError(
               "This trip is not available in this browser session. Choose a saved trip or start a new one.",
             );
@@ -274,6 +329,7 @@ export function JourneyWorkspace({
           : { action: "save", plan: next }),
       });
       accept(result.record);
+      setChanges(result.changes || []);
     } catch (reason) {
       setError(
         reason instanceof Error ? reason.message : "Could not save changes.",
@@ -281,6 +337,33 @@ export function JourneyWorkspace({
     } finally {
       setBusy(false);
     }
+  }
+  async function updateTrip(data: Record<string, unknown>) {
+    if (!record || busy)
+      throw new Error("Please wait for the current change to finish.");
+    setBusy(true);
+    setError("");
+    try {
+      const result = await action({
+        planId: record.id,
+        revision: record.revision,
+        ...data,
+      });
+      accept(result.record);
+      setChanges(result.changes || []);
+    } catch (reason) {
+      setError(
+        reason instanceof Error
+          ? reason.message
+          : "Could not save this change.",
+      );
+      throw reason;
+    } finally {
+      setBusy(false);
+    }
+  }
+  function changeTrip(data: Record<string, unknown>) {
+    void updateTrip(data).catch(() => undefined);
   }
   async function openSaved(id: string) {
     setBusy(true);
@@ -334,6 +417,11 @@ export function JourneyWorkspace({
     }
   }
   function newTrip() {
+    setChanges([]);
+    setSuggestions([]);
+    setJourneys([]);
+    setRecommendation(undefined);
+    setMobilePane("chat");
     setRecord(undefined);
     setPlan(undefined);
     setMessages([greeting]);
@@ -347,6 +435,8 @@ export function JourneyWorkspace({
     } catch {}
     window.history.replaceState(null, "", "/plan-my-trip");
   }
+  const quoteReturnTo = `/plan-my-trip?${new URLSearchParams({ ...(record ? { plan: record.id } : {}), view: "quote" })}`;
+  const loginHref = `/login?${new URLSearchParams({ next: quoteReturnTo })}`;
   const selectedDestination = destinations.find(
     (destination) => destination.slug === plan?.brief.destinationSlugs[0],
   );
@@ -384,12 +474,14 @@ export function JourneyWorkspace({
       </header>
       <div className="journey-mobile-switch">
         <button
+          aria-pressed={mobilePane === "chat"}
           className={mobilePane === "chat" ? "active" : ""}
           onClick={() => setMobilePane("chat")}
         >
           <MessageCircle size={16} /> Talk to Tara
         </button>
         <button
+          aria-pressed={mobilePane === "plan"}
           className={mobilePane === "plan" ? "active" : ""}
           onClick={() => setMobilePane("plan")}
         >
@@ -424,8 +516,35 @@ export function JourneyWorkspace({
             ))}
             {busy && (
               <div className="journey-thinking" role="status">
-                <LoaderCircle className="spin" size={16} /> Shaping your trip…
+                <LoaderCircle className="spin" size={16} />{" "}
+                {tab === "inventory"
+                  ? "Saving your trip choices…"
+                  : "Preparing your trip update…"}
               </div>
+            )}
+            {!plan && messages.length === 1 && !busy && (
+              <div className="journey-chat-options">
+                <p>Start with a place, or let’s find your fit.</p>
+                {[
+                  "Help me choose a destination",
+                  "A relaxed family trip to Dubai for 6 days",
+                  "A romantic week in Bali",
+                ].map((prompt) => (
+                  <button
+                    key={prompt}
+                    disabled={!sessionId}
+                    onClick={() => void send(prompt)}
+                  >
+                    {prompt}
+                  </button>
+                ))}
+              </div>
+            )}
+            {recommendation?.method === "neural" && !plan && (
+              <p className="journey-next-question">
+                These destination suggestions also reflect your saved travel
+                preferences.
+              </p>
             )}
             {suggestions.length > 0 && !busy && !plan && (
               <div className="journey-chat-options">
@@ -433,7 +552,9 @@ export function JourneyWorkspace({
                   <button
                     key={item.slug}
                     disabled={busy}
-                    onClick={() => void send(`Plan a trip to ${item.name}`)}
+                    onClick={() =>
+                      void send(`Plan a trip to ${item.query || item.name}`)
+                    }
                   >
                     <b>{item.name}</b>
                     {item.reason && <small>{item.reason}</small>}
@@ -471,6 +592,9 @@ export function JourneyWorkspace({
             )}
           </div>
           <div className="journey-chat-compose">
+            <Link className="journey-personal-link" href="/client/preferences">
+              Manage saved preferences & learning permission
+            </Link>
             {plan && (
               <div className="journey-chat-suggestions">
                 {[
@@ -580,11 +704,12 @@ export function JourneyWorkspace({
                       )
                     }
                   >
-                    <Image
+                    <TravelImage
+                      fallbackSrc="/images/destination-panorama.png"
                       src={destination.image}
                       alt={destination.name}
                       fill
-                      sizes="(max-width: 700px) 80vw, 25vw"
+                      sizes="(max-width: 700px) 75vw, (max-width: 1100px) 30vw, 22vw"
                     />
                     <span>
                       <small>MAKE IT YOURS</small>
@@ -603,15 +728,14 @@ export function JourneyWorkspace({
           ) : (
             <>
               <div className="journey-cover">
-                {selectedDestination?.image && (
-                  <Image
-                    src={selectedDestination.image}
-                    alt={selectedDestination.name}
-                    fill
-                    sizes="(max-width: 900px) 100vw, 70vw"
-                    priority
-                  />
-                )}
+                <TravelImage
+                  src={selectedDestination?.image}
+                  fallbackSrc="/images/destination-panorama.png"
+                  alt={selectedDestination?.name || "Your holiday"}
+                  fill
+                  sizes="(max-width: 900px) 100vw, 70vw"
+                  priority
+                />
                 <div>
                   <span className="journey-eyebrow">
                     YOUR HOLIDAY, TAKING SHAPE
@@ -660,6 +784,24 @@ export function JourneyWorkspace({
                   <button disabled={busy || dirty} onClick={() => void share()}>
                     <Share2 size={15} /> Share itinerary
                   </button>
+                  <button
+                    disabled={dirty}
+                    onClick={async () => {
+                      try {
+                        await navigator.clipboard.writeText(
+                          journeyText(plan, names),
+                        );
+                        setCopied(true);
+                      } catch {
+                        setError(
+                          "Copy is unavailable in this browser. Use Share itinerary or Print / PDF instead.",
+                        );
+                      }
+                    }}
+                  >
+                    <ClipboardCopy size={15} />
+                    {copied ? "Copied" : "Copy itinerary"}
+                  </button>
                   <button disabled={dirty} onClick={() => window.print()}>
                     <Download size={15} /> Print / PDF
                   </button>
@@ -669,6 +811,30 @@ export function JourneyWorkspace({
                   </span>
                 </div>
               </div>
+              {record && (
+                <TripBrief
+                  record={record}
+                  names={names}
+                  disabled={busy || dirty}
+                  onEdit={() => setDetails(true)}
+                />
+              )}
+              {changes.length > 0 && (
+                <div className="journey-change-summary" role="status">
+                  <span>
+                    <Check size={16} />
+                    {changes.join(" · ")}
+                  </span>
+                  {record && record.revision > 1 && (
+                    <button
+                      disabled={busy || dirty}
+                      onClick={() => changeTrip({ action: "undo" })}
+                    >
+                      <RotateCcw size={14} /> Undo last change
+                    </button>
+                  )}
+                </div>
+              )}
               {shareUrl && (
                 <div className="journey-share">
                   <p>
@@ -701,9 +867,45 @@ export function JourneyWorkspace({
                   <button
                     key={value}
                     role="tab"
+                    disabled={busy}
+                    aria-controls={`journey-panel-${value}`}
+                    id={`journey-tab-${value}`}
                     aria-selected={tab === value}
+                    tabIndex={tab === value ? 0 : -1}
+                    onKeyDown={(event) => {
+                      const tabs = Array.from(
+                        event.currentTarget.parentElement!.querySelectorAll<HTMLButtonElement>(
+                          '[role="tab"]',
+                        ),
+                      );
+                      const index = tabs.indexOf(event.currentTarget);
+                      const next =
+                        event.key === "ArrowRight"
+                          ? (index + 1) % tabs.length
+                          : event.key === "ArrowLeft"
+                            ? (index - 1 + tabs.length) % tabs.length
+                            : event.key === "Home"
+                              ? 0
+                              : event.key === "End"
+                                ? tabs.length - 1
+                                : -1;
+                      if (next >= 0) {
+                        event.preventDefault();
+                        tabs[next].focus();
+                        tabs[next].click();
+                      }
+                    }}
                     onClick={() => setTab(value)}
                   >
+                    {value === "itinerary" ? (
+                      <CalendarDays size={18} />
+                    ) : value === "route" ? (
+                      <Route size={18} />
+                    ) : value === "inventory" ? (
+                      <BedDouble size={18} />
+                    ) : (
+                      <ClipboardList size={18} />
+                    )}
                     {label}
                   </button>
                 ))}
@@ -723,44 +925,183 @@ export function JourneyWorkspace({
                   </button>
                 </div>
               )}
-              <div hidden={tab !== "itinerary"} className="journey-tab-panel">
+              <div
+                hidden={tab !== "itinerary"}
+                className="journey-tab-panel"
+                role="tabpanel"
+                id="journey-panel-itinerary"
+                aria-labelledby="journey-tab-itinerary"
+              >
+                {Boolean(record?.alternatives?.length) && (
+                  <details className="journey-style-picker">
+                    <summary>
+                      <span>
+                        <Sparkles size={18} /> Your travel style:{" "}
+                        <b>{plan.brief.pace}</b>
+                      </span>
+                      <span>
+                        Compare styles <ChevronDown size={18} />
+                      </span>
+                    </summary>
+                    <section
+                      className="journey-alternatives"
+                      aria-label="Compare itinerary styles"
+                    >
+                      <header>
+                        <div>
+                          <small>THREE WAYS TO MAKE IT YOURS</small>
+                          <h2>Choose your kind of holiday</h2>
+                        </div>
+                        <p>
+                          Same dates, people and budget. A different rhythm to
+                          your days.
+                        </p>
+                      </header>
+                      <div>
+                        {record!.alternatives!.map((option) => (
+                          <button
+                            key={option.id}
+                            disabled={busy || dirty}
+                            aria-pressed={plan.brief.pace === option.id}
+                            onClick={() =>
+                              changeTrip({
+                                action: "choose",
+                                alternativeId: option.id,
+                              })
+                            }
+                          >
+                            <small>
+                              {plan.brief.pace === option.id
+                                ? "YOUR CURRENT STYLE"
+                                : "EXPLORE THIS STYLE"}
+                            </small>
+                            <b>{option.label}</b>
+                            <p>{option.description}</p>
+                            <span>
+                              {
+                                option.plan.days
+                                  .flatMap((day) => day.activities)
+                                  .filter(
+                                    (activity) =>
+                                      activity.kind === "experience",
+                                  ).length
+                              }{" "}
+                              sightseeing suggestions ·{" "}
+                              {option.plan.brief.nights} nights
+                            </span>
+                          </button>
+                        ))}
+                      </div>
+                      <small>
+                        Planning alternatives · stays and full prices are
+                        confirmed in your TLC quote.
+                      </small>
+                    </section>
+                  </details>
+                )}
+                <header className="journey-itinerary-heading">
+                  <div>
+                    <span className="journey-eyebrow">
+                      A LITTLE DISCOVERY, EVERY DAY
+                    </span>
+                    <h2>Your days, your way.</h2>
+                  </div>
+                  <span>
+                    {plan.days.length} days ·{" "}
+                    {plan.brief.destinationSlugs.length}{" "}
+                    {plan.brief.destinationSlugs.length === 1
+                      ? "destination"
+                      : "destinations"}
+                  </span>
+                </header>
                 <p className="journey-plan-intro">{plan.summary}</p>
                 {plan.brief.originCity && (
-                  <p>Starting from {plan.brief.originCity}</p>
+                  <p className="journey-origin">
+                    <MapPin size={15} /> Starting from {plan.brief.originCity}
+                  </p>
                 )}
-                {destinations
-                  .filter(
-                    (destination) =>
-                      plan.brief.destinationSlugs.includes(destination.slug) &&
-                      destination.sources?.length,
-                  )
-                  .map((destination) => (
-                    <p key={destination.slug}>
-                      <small>
-                        Sightseeing guide sources:{" "}
-                        {destination.sources!.map((source, index) => (
-                          <span key={source.url}>
-                            {index > 0 && " · "}
-                            <a
-                              href={source.url}
-                              target="_blank"
-                              rel="noreferrer"
-                            >
-                              {source.title}
-                            </a>
-                          </span>
-                        ))}
-                      </small>
-                    </p>
-                  ))}
+                <JourneyRouteAdvice design={plan.design} />
                 <fieldset className="journey-editable" disabled={busy}>
                   <ItineraryDays
                     days={plan.days}
                     startDate={plan.brief.startDate}
                     names={names}
                     onChange={(days) => setPlan({ ...plan, days })}
+                    onReplace={
+                      dirty
+                        ? undefined
+                        : (activityId) =>
+                            changeTrip({ action: "replace", activityId })
+                    }
                   />
                 </fieldset>
+                <JourneyProposalDetails design={plan.design} names={names} />
+                {destinations.some(
+                  (destination) =>
+                    plan.brief.destinationSlugs.includes(destination.slug) &&
+                    destination.sources?.length,
+                ) && (
+                  <details className="journey-guide-sources">
+                    <summary>Sightseeing guide sources</summary>
+                    {destinations
+                      .filter(
+                        (destination) =>
+                          plan.brief.destinationSlugs.includes(
+                            destination.slug,
+                          ) && destination.sources?.length,
+                      )
+                      .map((destination) => (
+                        <p key={destination.slug}>
+                          <small>
+                            {destination.name}:{" "}
+                            {destination.sources!.map((source, index) => (
+                              <span key={source.url}>
+                                {index > 0 && " · "}
+                                <a
+                                  href={source.url}
+                                  target="_blank"
+                                  rel="noreferrer"
+                                >
+                                  {source.title}
+                                </a>
+                              </span>
+                            ))}
+                          </small>
+                        </p>
+                      ))}
+                  </details>
+                )}
+                {record && (
+                  <div className="journey-feedback">
+                    <span>How does this plan feel?</span>
+                    <button
+                      disabled={busy || dirty}
+                      aria-pressed={record.feedback === "helpful"}
+                      onClick={() =>
+                        changeTrip({ action: "feedback", feedback: "helpful" })
+                      }
+                    >
+                      <ThumbsUp size={15} /> It fits my trip
+                    </button>
+                    <button
+                      disabled={busy || dirty}
+                      aria-pressed={record.feedback === "needs_work"}
+                      onClick={() =>
+                        changeTrip({
+                          action: "feedback",
+                          feedback: "needs_work",
+                        })
+                      }
+                    >
+                      <ThumbsDown size={15} /> Needs a rethink
+                    </button>
+                    {record.feedback && (
+                      <small>
+                        Feedback saved. Tell Tara what you’d change.
+                      </small>
+                    )}
+                  </div>
+                )}
                 <div className="journey-quote-nudge">
                   <Sparkles />
                   <div>
@@ -793,6 +1134,25 @@ export function JourneyWorkspace({
                   >
                     Edit route and nights
                   </button>
+                  {stops.length > 1 && (
+                    <a
+                      className="journey-route-map"
+                      target="_blank"
+                      rel="noreferrer"
+                      href={`https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent(names[stops[0].destinationSlug])}&destination=${encodeURIComponent(names[stops.at(-1)!.destinationSlug])}${
+                        stops.length > 2
+                          ? `&waypoints=${encodeURIComponent(
+                              stops
+                                .slice(1, -1)
+                                .map((item) => names[item.destinationSlug])
+                                .join("|"),
+                            )}`
+                          : ""
+                      }`}
+                    >
+                      Explore the full route on Google Maps
+                    </a>
+                  )}
                   {stops.map(
                     (
                       { destinationSlug: slug, nights, checkIn, checkOut },
@@ -804,7 +1164,8 @@ export function JourneyWorkspace({
                       return (
                         <article key={slug}>
                           <b>{index + 1}</b>
-                          <Image
+                          <TravelImage
+                            fallbackSrc="/images/destination-panorama.png"
                             src={destination.image}
                             alt={destination.name}
                             width={100}
@@ -870,7 +1231,12 @@ export function JourneyWorkspace({
                       confirmed with TLC.
                     </p>
                   )}
-                  {dirty ? (
+                  {record?.provenance?.needsChildAges ? (
+                    <p className="journey-notice">
+                      Please add the children’s ages in Trip details so the room
+                      search uses the correct guests.
+                    </p>
+                  ) : dirty ? (
                     <p>Save your itinerary before searching.</p>
                   ) : isOnRequest(stop || "") ? (
                     <p className="journey-notice">
@@ -880,11 +1246,23 @@ export function JourneyWorkspace({
                     </p>
                   ) : (
                     <VacationDesigner
-                      key={`${record?.id}-${record?.revision}-${stop}`}
+                      key={`${record?.id}-${stop}`}
                       destinations={destinations.filter(
                         (destination) => destination.slug === stop,
                       )}
                       journeyBrief={plan.brief}
+                      savedShortlist={record?.shortlists?.find(
+                        (item) => item.brief.destinationSlug === stop,
+                      )}
+                      onReview={() => setTab("quote")}
+                      onSaveShortlist={(selection) =>
+                        updateTrip({
+                          action: "shortlist",
+                          ...(selection
+                            ? { vacationSelection: selection }
+                            : { clearStop: stop }),
+                        })
+                      }
                       initialBrief={{
                         destinationSlug: stop,
                         rooms: plan.brief.rooms,
@@ -911,33 +1289,135 @@ export function JourneyWorkspace({
                   )}
                 </section>
               )}
-              {tab === "quote" && (
-                <section className="journey-tab-panel journey-quote">
-                  <div>
-                    <span className="journey-eyebrow">
-                      FROM IDEAS TO A REAL HOLIDAY
-                    </span>
-                    <h2>A person who gets your trip.</h2>
+              <section
+                hidden={tab !== "quote"}
+                className={`journey-tab-panel journey-quote${signedIn ? "" : " requires-login"}`}
+              >
+                <div>
+                  <span className="journey-eyebrow">
+                    FROM IDEAS TO A REAL HOLIDAY
+                  </span>
+                  <h2>A person who gets your trip.</h2>
+                  <p>
+                    Your TLC consultant receives this exact itinerary, room
+                    details, preferences and private notes. They’ll confirm
+                    availability and prepare a complete quote.
+                  </p>
+                  <ul>
+                    <li>Hotels and flights checked for your dates</li>
+                    <li>Transfers and experiences brought together</li>
+                    <li>A clear proposal to review before booking</li>
+                  </ul>
+                  <div className="journey-quote-shortlists">
+                    <h3>Your selected alternatives</h3>
+                    {plan.brief.destinationSlugs.map((slug) => {
+                      const shortlist = record?.shortlists?.find(
+                        (item) => item.brief.destinationSlug === slug,
+                      );
+                      return (
+                        <article key={slug}>
+                          <header>
+                            <b>{names[slug]}</b>
+                            <button
+                              disabled={busy}
+                              onClick={() => {
+                                setInventoryStop(slug);
+                                setTab("inventory");
+                              }}
+                            >
+                              {shortlist ? "Change choices" : "Find stays"}
+                            </button>
+                          </header>
+                          {shortlist ? (
+                            <>
+                              <ul>
+                                {shortlist.options.map((option) => (
+                                  <li key={option.id}>
+                                    <b>{option.title}</b>
+                                    <span>
+                                      {option.roomName ||
+                                        option.mealPlan ||
+                                        option.description.slice(0, 100)}
+                                    </span>
+                                  </li>
+                                ))}
+                              </ul>
+                              <button
+                                disabled={busy}
+                                onClick={() =>
+                                  changeTrip({
+                                    action: "shortlist",
+                                    clearStop: slug,
+                                  })
+                                }
+                              >
+                                Remove this shortlist
+                              </button>
+                            </>
+                          ) : (
+                            <p>
+                              Your consultant will source stays for this stop.
+                            </p>
+                          )}
+                        </article>
+                      );
+                    })}
                     <p>
-                      Your TLC consultant receives this exact itinerary, room
-                      details, preferences and private notes. They’ll confirm
-                      availability and prepare a complete quote.
+                      {plan.brief.includeFlights
+                        ? "Flights requested · TLC will confirm routing and fares."
+                        : "Flights are not requested. You can add them in Trip details."}
                     </p>
-                    <ul>
-                      <li>Hotels and flights checked for your dates</li>
-                      <li>Transfers and experiences brought together</li>
-                      <li>A clear proposal to review before booking</li>
-                    </ul>
-                    <p className="journey-fineprint">
-                      This itinerary is a planning draft. Nothing is reserved
-                      and no payment is taken here.
+                    <p>
+                      Selected stays are alternatives. TLC will confirm which
+                      options fit your complete holiday budget.
                     </p>
                   </div>
-                  {dirty ? (
-                    <p>Save your changes before requesting a quote.</p>
+                  <p className="journey-fineprint">
+                    This itinerary is a planning draft. Nothing is reserved and
+                    no payment is taken here.
+                  </p>
+                </div>
+                <fieldset
+                  className="journey-quote-form"
+                  disabled={dirty || busy}
+                >
+                  {dirty && <p>Save your changes before requesting a quote.</p>}
+                  {!signedIn ? (
+                    <div className="journey-quote-login">
+                      <span className="journey-quote-login-icon">
+                        <LockKeyhole size={24} />
+                      </span>
+                      <h3>Your holiday starts with a hello.</h3>
+                      <p>
+                        Log in or create an account to request your personal TLC
+                        quote. We’ll bring you back to this trip to finish your
+                        request.
+                      </p>
+                      {dirty ? (
+                        <p role="status">
+                          Save your itinerary changes before continuing to your
+                          account.
+                        </p>
+                      ) : (
+                        <div>
+                          <Link className="journey-primary" href={loginHref}>
+                            Log in to get a quote
+                          </Link>
+                          <Link
+                            className="journey-register-link"
+                            href={`${loginHref}&mode=register`}
+                          >
+                            Create an account
+                          </Link>
+                        </div>
+                      )}
+                      <small>
+                        Your itinerary stays in this browser while you sign in.
+                      </small>
+                    </div>
                   ) : (
                     <InquiryForm
-                      key={`${record?.id}-${record?.revision}`}
+                      key={record?.id}
                       source="plan_my_trip"
                       title="Make this my holiday."
                       description="Tell us how to reach you. Your itinerary is already included."
@@ -956,8 +1436,8 @@ export function JourneyWorkspace({
                       }}
                     />
                   )}
-                </section>
-              )}
+                </fieldset>
+              </section>
             </>
           )}
         </main>
@@ -973,6 +1453,18 @@ export function JourneyWorkspace({
                 brief.nights !== plan.brief.nights ||
                 brief.stopNights?.join() !== plan.brief.stopNights?.join() ||
                 brief.pace !== plan.brief.pace ||
+                brief.startDate !== plan.brief.startDate ||
+                brief.language !== plan.brief.language ||
+                JSON.stringify(brief.themes) !==
+                  JSON.stringify(plan.brief.themes) ||
+                JSON.stringify(brief.avoid) !==
+                  JSON.stringify(plan.brief.avoid) ||
+                JSON.stringify(brief.mustVisit) !==
+                  JSON.stringify(plan.brief.mustVisit) ||
+                JSON.stringify(brief.interests) !==
+                  JSON.stringify(plan.brief.interests) ||
+                JSON.stringify(brief.rooms) !==
+                  JSON.stringify(plan.brief.rooms) ||
                 brief.destinationSlugs.join() !==
                   plan.brief.destinationSlugs.join();
               setDetails(false);

@@ -77,7 +77,6 @@ export function MobileBottomNav() {
   );
 
   if (
-    pathname === "/plan-my-trip" ||
     pathname.startsWith("/admin") ||
     pathname.startsWith("/client") ||
     pathname.startsWith("/i/") ||
@@ -86,7 +85,10 @@ export function MobileBottomNav() {
     return null;
 
   return (
-    <nav className="mobile-bottom-nav" aria-label="Primary mobile navigation">
+    <nav
+      className={`mobile-bottom-nav${pathname === "/plan-my-trip" ? " journey-bottom-nav" : ""}`}
+      aria-label="Primary mobile navigation"
+    >
       <div className="mobile-nav-dock">
         {items.map(({ label, href, icon: Icon, matches, primary, saved }) => {
           const active = matches.some((prefix) =>

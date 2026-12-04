@@ -8,8 +8,20 @@ import {
   type JourneyRecord,
   type JourneySelection,
   type JourneySnapshot,
+  type JourneyAlternative,
+  type JourneyProvenance,
+  type VacationShortlist,
 } from "@tlc/shared";
 import { getAdminFirestore } from "@/lib/firebase/admin";
+import {
+  persistableJourney,
+  hydrateJourneyPlaces,
+  googlePlaceId,
+} from "@/lib/travel/journey-places";
+import {
+  compatibleShortlists,
+  journeyChanges,
+} from "@/lib/travel/journey-experience";
 import { conversationSession } from "@/lib/security/conversation-session";
 
 const orgId = process.env.TLC_ORG_ID || "tlc-vacations";
@@ -39,11 +51,61 @@ function project(data: FirebaseFirestore.DocumentData): JourneyRecord {
     updatedAt: data.updatedAt,
     plan: journeyPlanSchema.parse(data.plan),
     messages: data.messages || [],
+    shortlists: data.shortlists || [],
+    alternatives: data.alternatives || [],
+    ...(data.provenance ? { provenance: data.provenance } : {}),
+    ...(data.feedback ? { feedback: data.feedback } : {}),
     ...(data.shareToken ? { shareToken: data.shareToken } : {}),
   };
 }
+async function hydrateRecord(record: JourneyRecord) {
+  const plans = [
+    record.plan,
+    ...(record.alternatives || []).map((item) => item.plan),
+  ];
+  const hydrated = await hydrateJourneyPlaces({
+    days: plans.flatMap((plan) => plan.days),
+  });
+  let offset = record.plan.days.length;
+  return {
+    ...record,
+    plan: { ...record.plan, days: hydrated.days.slice(0, offset) },
+    alternatives: (record.alternatives || []).map((item) => {
+      const days = hydrated.days.slice(offset, offset + item.plan.days.length);
+      offset += item.plan.days.length;
+      return { ...item, plan: { ...item.plan, days } };
+    }),
+  };
+}
 export async function readJourney(id: string, sessionId: string) {
-  return project(owned((await collection().doc(id).get()).data(), sessionId));
+  return hydrateRecord(
+    project(owned((await collection().doc(id).get()).data(), sessionId)),
+  );
+}
+export async function replayedJourney(
+  id: string,
+  sessionId: string,
+  requestId: string,
+) {
+  const data = owned((await collection().doc(id).get()).data(), sessionId);
+  return data.lastRequestId === requestId ? hydrateRecord(project(data)) : null;
+}
+export async function previousJourney(
+  id: string,
+  sessionId: string,
+  revision: number,
+) {
+  owned((await collection().doc(id).get()).data(), sessionId);
+  const data = (
+    await collection()
+      .doc(id)
+      .collection("revisions")
+      .doc(String(revision - 1))
+      .get()
+  ).data();
+  if (!data)
+    throw new JourneyConflict("There is no earlier revision to restore.");
+  return hydrateRecord(project(owned(data, sessionId)));
 }
 export async function listJourneys(sessionId: string) {
   const result = await collection()
@@ -66,37 +128,128 @@ export async function saveJourney(input: {
   requestId: string;
   plan: JourneyPlan;
   messages: JourneyRecord["messages"];
+  alternatives?: JourneyAlternative[];
+  provenance?: JourneyProvenance;
+  shortlists?: VacationShortlist[];
+  feedback?: "helpful" | "needs_work";
+  event?: string;
+  personalCustomer?: { id: string; uid: string };
 }) {
   const ref = collection().doc(input.id);
-  return getAdminFirestore().runTransaction(async (transaction) => {
-    const snapshot = await transaction.get(ref);
-    const current = snapshot.exists
-      ? owned(snapshot.data(), input.sessionId)
-      : undefined;
-    if (current?.lastRequestId === input.requestId) return project(current);
-    if ((current?.revision || 0) !== input.revision)
-      throw new JourneyConflict(
-        "This trip changed in another tab. Reload it before editing.",
-      );
-    const expiresAt = new Date(Date.now() + 90 * 86400000).toISOString();
-    const data = json({
-      id: input.id,
-      orgId,
-      sessionId: input.sessionId,
-      revision: input.revision + 1,
-      plan: input.plan,
-      messages: input.messages.slice(-24),
-      lastRequestId: input.requestId,
-      updatedAt: new Date().toISOString(),
-      expiresAt,
-      ...(current?.shareToken ? { shareToken: current.shareToken } : {}),
-    });
-    transaction.set(ref, {
-      ...data,
-      deleteAfter: Timestamp.fromMillis(Date.parse(expiresAt)),
-    });
-    return project(data);
-  });
+  const saved = await getAdminFirestore().runTransaction(
+    async (transaction) => {
+      const snapshot = await transaction.get(ref);
+      const customerRef = input.personalCustomer
+        ? getAdminFirestore()
+            .collection("customers")
+            .doc(input.personalCustomer.id)
+        : undefined;
+      const customer = customerRef
+        ? await transaction.get(customerRef)
+        : undefined;
+      const current = snapshot.exists
+        ? owned(snapshot.data(), input.sessionId)
+        : undefined;
+      if (current?.lastRequestId === input.requestId) return project(current);
+      if ((current?.revision || 0) !== input.revision)
+        throw new JourneyConflict(
+          "This trip changed in another tab. Reload it before editing.",
+        );
+      const expiresAt = new Date(Date.now() + 90 * 86400000).toISOString();
+      const data = json({
+        id: input.id,
+        orgId,
+        sessionId: input.sessionId,
+        revision: input.revision + 1,
+        plan: persistableJourney(input.plan),
+        shortlists: compatibleShortlists(
+          input.plan,
+          input.shortlists ?? current?.shortlists ?? [],
+        ),
+        alternatives: (input.alternatives ?? current?.alternatives ?? []).map(
+          (item: JourneyAlternative) => ({
+            ...item,
+            plan: persistableJourney(item.plan),
+          }),
+        ),
+        ...(input.provenance || current?.provenance
+          ? { provenance: input.provenance || current?.provenance }
+          : {}),
+        ...(input.feedback || current?.feedback
+          ? { feedback: input.feedback || current?.feedback }
+          : {}),
+        messages: input.messages.slice(-24),
+        lastRequestId: input.requestId,
+        updatedAt: new Date().toISOString(),
+        expiresAt,
+        ...(current?.shareToken ? { shareToken: current.shareToken } : {}),
+      });
+      if (current)
+        transaction.set(
+          ref.collection("revisions").doc(String(current.revision)),
+          {
+            ...current,
+            deleteAfter: Timestamp.fromMillis(Date.parse(expiresAt)),
+          },
+        );
+      transaction.create(ref.collection("events").doc(input.requestId), {
+        orgId,
+        sessionId: input.sessionId,
+        revision: data.revision,
+        type: input.event || "save",
+        changes: journeyChanges(current?.plan, input.plan),
+        placeIds: [
+          ...new Set(
+            input.plan.days.flatMap((day) =>
+              day.activities
+                .map((activity) => googlePlaceId(activity.sourceId))
+                .filter(Boolean),
+            ),
+          ),
+        ],
+        ...(input.feedback ? { feedback: input.feedback } : {}),
+        selectedOptions: data.shortlists.map((item: VacationShortlist) => ({
+          searchId: item.searchId,
+          optionIds: item.options.map((option) => option.id),
+        })),
+        createdAt: data.updatedAt,
+        deleteAfter: Timestamp.fromMillis(Date.parse(expiresAt)),
+      });
+      if (
+        customerRef &&
+        customer?.data()?.orgId === orgId &&
+        customer.data()?.communicationPreferences?.personalization === true &&
+        input.event === "generate"
+      ) {
+        transaction.create(
+          customerRef.collection("events").doc(`planning-${input.requestId}`),
+          {
+            id: `planning-${input.requestId}`,
+            orgId,
+            type: "chatMessage",
+            channel: "website",
+            ts: data.updatedAt,
+            payload: {
+              planId: input.id,
+              revision: data.revision,
+              source: "journey-planner",
+            },
+            createdAt: data.updatedAt,
+            updatedAt: data.updatedAt,
+            createdBy: input.personalCustomer!.uid,
+            updatedBy: input.personalCustomer!.uid,
+            deleteAfter: Timestamp.fromMillis(Date.parse(expiresAt)),
+          },
+        );
+      }
+      transaction.set(ref, {
+        ...data,
+        deleteAfter: Timestamp.fromMillis(Date.parse(expiresAt)),
+      });
+      return project(data);
+    },
+  );
+  return hydrateRecord(saved);
 }
 export async function shareJourney(
   id: string,
@@ -122,7 +275,9 @@ export async function shareJourney(
       orgId,
       planId: id,
       revision,
-      view: publicJourney(journeyPlanSchema.parse(data.plan)),
+      view: publicJourney(
+        persistableJourney(journeyPlanSchema.parse(data.plan)),
+      ),
       expiresAt: new Date(Date.now() + 30 * 86400000).toISOString(),
       deleteAfter: Timestamp.fromMillis(Date.now() + 30 * 86400000),
     });
@@ -139,7 +294,7 @@ export async function readSharedJourney(token: string) {
       .get()
   ).data();
   return data?.orgId === orgId && Date.parse(data.expiresAt) > Date.now()
-    ? (data.view as ReturnType<typeof publicJourney>)
+    ? await hydrateJourneyPlaces(data.view as ReturnType<typeof publicJourney>)
     : null;
 }
 export async function resolveJourney(
@@ -152,5 +307,10 @@ export async function resolveJourney(
     throw new JourneyConflict(
       "Your itinerary changed. Reload it before requesting a quote.",
     );
-  return { planId: saved.id, revision: saved.revision, plan: saved.plan };
+  return {
+    planId: saved.id,
+    revision: saved.revision,
+    plan: persistableJourney(saved.plan),
+    shortlists: saved.shortlists || [],
+  };
 }

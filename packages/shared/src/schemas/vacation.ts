@@ -119,6 +119,33 @@ const optionSchema = z.object({
   title: z.string().max(240),
   description: z.string().max(1800),
   image: z.string().max(1000).optional(),
+  gallery: z.array(z.string().max(1000)).max(6).optional(),
+  location: z.string().max(180).optional(),
+  flight: z
+    .object({
+      cabin: z.string().max(100),
+      baggage: z.string().max(400),
+      legs: z
+        .array(
+          z.object({
+            durationMinutes: z.number().nonnegative(),
+            segments: z
+              .array(
+                z.object({
+                  carrierCode: z.string().max(10),
+                  flightNumber: z.string().max(20),
+                  origin: z.string().max(10),
+                  destination: z.string().max(10),
+                  departureAt: z.string().max(60),
+                  arrivalAt: z.string().max(60),
+                }),
+              )
+              .max(8),
+          }),
+        )
+        .max(4),
+    })
+    .optional(),
   href: z.string().max(240).optional(),
   reasons: z.array(z.string().max(240)).max(10),
   availability: z.enum(["live", "test", "on_request"]),

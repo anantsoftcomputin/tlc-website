@@ -1,4 +1,5 @@
 "use client";
+import { ChildrenAges } from "./children-ages";
 import { useEffect, useRef, useState } from "react";
 import { ArrowUp, ArrowDown, X } from "lucide-react";
 import {
@@ -18,6 +19,11 @@ export function JourneyDetails({
   onClose: () => void;
 }) {
   const [draft, setDraft] = useState(brief);
+  const [themeText, setThemeText] = useState(brief.themes?.join(", ") || "");
+  const [avoidText, setAvoidText] = useState(brief.avoid?.join("\n") || "");
+  const [mustVisitText, setMustVisitText] = useState(
+    brief.mustVisit?.join("\n") || "",
+  );
   const [ages, setAges] = useState(
     brief.rooms.map((room) => room.childrenAges.join(", ")),
   );
@@ -78,6 +84,18 @@ export function JourneyDetails({
           event.preventDefault();
           const parsed = journeyBriefSchema.safeParse({
             ...draft,
+            themes: themeText
+              .split(",")
+              .map((value) => value.trim())
+              .filter(Boolean),
+            avoid: avoidText
+              .split("\n")
+              .map((value) => value.trim())
+              .filter(Boolean),
+            mustVisit: mustVisitText
+              .split("\n")
+              .map((value) => value.trim())
+              .filter(Boolean),
             rooms: draft.rooms.map((room, index) => ({
               ...room,
               childrenAges: ages[index]?.trim()
@@ -304,6 +322,39 @@ export function JourneyDetails({
             />
           </label>
         </div>
+        <fieldset className="journey-specific-preferences">
+          <legend>Your kind of trip</legend>
+          <label>
+            Interests or theme
+            <input
+              value={themeText}
+              maxLength={610}
+              onChange={(event) => setThemeText(event.target.value)}
+              placeholder="Anime, vegetarian food, contemporary architecture…"
+            />
+            <small>Separate up to six interests with commas.</small>
+          </label>
+          <label>
+            Places you don’t want to miss
+            <textarea
+              value={mustVisitText}
+              maxLength={1120}
+              rows={3}
+              onChange={(event) => setMustVisitText(event.target.value)}
+              placeholder="One place per line"
+            />
+          </label>
+          <label>
+            Things to avoid or access needs
+            <textarea
+              value={avoidText}
+              maxLength={1120}
+              rows={3}
+              onChange={(event) => setAvoidText(event.target.value)}
+              placeholder="For example: no nightclubs, avoid stairs. One preference per line."
+            />
+          </label>
+        </fieldset>
         {draft.rooms.map((room, index) => (
           <fieldset key={index}>
             <legend>Room {index + 1}</legend>
@@ -328,21 +379,13 @@ export function JourneyDetails({
                   }
                 />
               </label>
-              <label>
-                Children’s ages at arrival
-                <input
-                  aria-label={`Room ${index + 1} ages`}
-                  value={ages[index] || ""}
-                  placeholder="e.g. 4, 9"
-                  onChange={(event) =>
-                    setAges(
-                      ages.map((value, i) =>
-                        i === index ? event.target.value : value,
-                      ),
-                    )
-                  }
-                />
-              </label>
+              <ChildrenAges
+                room={index + 1}
+                value={ages[index] || ""}
+                onChange={(value) =>
+                  setAges(ages.map((age, i) => (i === index ? value : age)))
+                }
+              />
             </div>
             {draft.rooms.length > 1 && (
               <button
@@ -397,8 +440,8 @@ export function JourneyDetails({
         </label>
         {error && <p role="alert">{error}</p>}
         <p className="journey-fineprint">
-          Changing the route, duration or pace rebuilds your daily itinerary.
-          Other details keep your day edits.
+          Changing the route, dates, travellers or interests reshapes your daily
+          itinerary. Your private notes are preserved.
         </p>
         <button className="journey-primary" type="submit">
           Update my trip

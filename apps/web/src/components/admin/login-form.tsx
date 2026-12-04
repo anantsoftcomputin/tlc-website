@@ -24,11 +24,14 @@ import { useEffect, useRef, useState } from "react";
 import { getFirebaseAuth, isFirebaseConfigured } from "@/lib/firebase/client";
 import { internationalPhone, loginError } from "@/lib/auth/login-errors";
 
-export function AdminLoginForm({ returnTo }: { returnTo?: string } = {}) {
+export function AdminLoginForm({
+  returnTo,
+  initialRegister = false,
+}: { returnTo?: string; initialRegister?: boolean } = {}) {
   const router = useRouter();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [register, setRegister] = useState(false);
+  const [register, setRegister] = useState(initialRegister);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [loading, setLoading] = useState(false);
@@ -241,8 +244,12 @@ export function AdminLoginForm({ returnTo }: { returnTo?: string } = {}) {
           : resolver
             ? "Enter the code from your authenticator."
             : register
-              ? "Create a client account with the email you use for TLC bookings."
-              : "Sign in to your personal travel or team dashboard."}
+              ? returnTo?.startsWith("/plan-my-trip")
+                ? "Create your TLC account to request a personal quote for your trip."
+                : "Create a client account with the email you use for TLC bookings."
+              : returnTo?.startsWith("/plan-my-trip")
+                ? "Sign in to request your personal quote. Your itinerary will be waiting."
+                : "Sign in to your personal travel or team dashboard."}
       </p>
       {!resolver && !secret && (
         <>

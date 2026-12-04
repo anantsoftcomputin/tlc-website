@@ -99,6 +99,7 @@ export const leadSchema = z
       travellers: z.array(travellerPreferenceInputSchema).max(50).optional(),
       sharedPreferences: sharedTravelPreferenceSchema.optional(),
       vacationShortlist: vacationShortlistSchema.optional(),
+      vacationShortlists: z.array(vacationShortlistSchema).max(5).optional(),
       journey: journeySnapshotSchema.optional(),
       notes: z.string().trim().max(10000).default(""),
     }),

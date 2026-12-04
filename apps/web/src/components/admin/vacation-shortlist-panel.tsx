@@ -74,7 +74,7 @@ export function VacationShortlistPanel({
       {canQuote && (
         <Link
           className="button primary"
-          href={`/admin/inventory?leadId=${encodeURIComponent(leadId)}`}
+          href={`/admin/inventory?leadId=${encodeURIComponent(leadId)}&stop=${encodeURIComponent(brief.destinationSlug)}`}
         >
           Search inventory with this brief
         </Link>

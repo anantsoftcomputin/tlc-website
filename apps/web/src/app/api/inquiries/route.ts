@@ -1,3 +1,5 @@
+import { getSessionUser } from "@/lib/auth/session";
+import { planningExposureIds } from "@/lib/ai/planning-neural";
 import { NextResponse } from "next/server";
 import { journeyVacationMismatch } from "@tlc/shared";
 import { isFirebaseAdminConfigured } from "@/lib/firebase/admin";
@@ -40,6 +42,21 @@ export async function POST(request: Request) {
           issues: result.error.flatten().fieldErrors,
         },
         { status: 400 },
+      );
+    }
+
+    if (
+      (result.data.journeySelection ||
+        new URL(request.url).pathname === "/api/concierge/plan/quote") &&
+      !(await getSessionUser())
+    ) {
+      return NextResponse.json(
+        {
+          error:
+            "Please log in or create an account before requesting your itinerary quote.",
+          code: "login-required",
+        },
+        { status: 401 },
       );
     }
 
@@ -102,9 +119,51 @@ export async function POST(request: Request) {
       if (mismatch)
         return NextResponse.json({ error: mismatch }, { status: 400 });
     }
+    const vacations = [];
+    for (const saved of journey?.shortlists || []) {
+      try {
+        const resolved = await resolveVacationShortlist({
+          searchId: saved.searchId,
+          optionIds: saved.options.map((option) => option.id),
+        });
+        const mismatch = journeyVacationMismatch(
+          journey!.plan.brief,
+          resolved.shortlist.brief,
+        );
+        if (mismatch) throw new Error(mismatch);
+        vacations.push(resolved);
+      } catch {
+        return NextResponse.json(
+          {
+            error:
+              "A saved shortlist needs refreshing. Open Stays & flights and search again, or remove that shortlist before requesting a quote.",
+          },
+          { status: 400 },
+        );
+      }
+    }
+    if (vacation) {
+      const index = vacations.findIndex(
+        (item) =>
+          item.shortlist.brief.destinationSlug ===
+          vacation!.shortlist.brief.destinationSlug,
+      );
+      if (index >= 0) vacations[index] = vacation;
+      else vacations.push(vacation);
+    }
+    if (journey) journey.shortlists = vacations.map((item) => item.shortlist);
+    const exposureIds =
+      journey && result.data.journeySelection
+        ? await planningExposureIds(
+            result.data.journeySelection.sessionId,
+            journey.plan.brief.destinationSlugs,
+          ).catch(() => [])
+        : [];
     const inquiry = await repository.create(result.data, {
-      vacation,
+      vacation: vacations[0],
+      vacations,
       journey,
+      planningExposureIds: exposureIds,
       idempotencyKey:
         request.headers.get("Idempotency-Key")?.slice(0, 128) || undefined,
       userAgent: request.headers.get("user-agent") || undefined,

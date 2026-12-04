@@ -45,7 +45,8 @@ export function modelConfiguration(
           effort: ["low", "medium", "high", "xhigh", "max"].includes(
             env.ANTHROPIC_EFFORT || "",
           )
-            ? (env.ANTHROPIC_EFFORT as "low" | "medium" | "high" | "xhigh" | "max")
+            ? (env.ANTHROPIC_EFFORT as
+                "low" | "medium" | "high" | "xhigh" | "max")
             : ("low" as const),
         }
       : null;
@@ -86,19 +87,30 @@ export function claudeOutputSchema(schema: unknown): unknown {
   if (Array.isArray(schema)) return schema.map(claudeOutputSchema);
   if (!schema || typeof schema !== "object") return schema;
   const unsupported = new Set([
-    "minimum", "maximum", "exclusiveMinimum", "exclusiveMaximum", "multipleOf",
-    "minLength", "maxLength", "pattern", "minItems", "maxItems", "uniqueItems",
-    "$schema", "default",
+    "minimum",
+    "maximum",
+    "exclusiveMinimum",
+    "exclusiveMaximum",
+    "multipleOf",
+    "minLength",
+    "maxLength",
+    "pattern",
+    "minItems",
+    "maxItems",
+    "uniqueItems",
+    "$schema",
+    "default",
   ]);
   const result: Record<string, unknown> = {};
-  for (const [key, value] of Object.entries(schema as Record<string, unknown>)) {
+  for (const [key, value] of Object.entries(
+    schema as Record<string, unknown>,
+  )) {
     // Property names are data, not keywords: keep a field that happens to be called "pattern".
     if (key === "properties" && value && typeof value === "object")
       result[key] = Object.fromEntries(
-        Object.entries(value as Record<string, unknown>).map(([name, child]) => [
-          name,
-          claudeOutputSchema(child),
-        ]),
+        Object.entries(value as Record<string, unknown>).map(
+          ([name, child]) => [name, claudeOutputSchema(child)],
+        ),
       );
     else if (!unsupported.has(key)) result[key] = claudeOutputSchema(value);
   }
@@ -108,7 +120,11 @@ export function claudeOutputSchema(schema: unknown): unknown {
 
 async function generateClaudeResponse(
   input: ModelRequest,
-  config: { model: string; key: string; effort: "low" | "medium" | "high" | "xhigh" | "max" },
+  config: {
+    model: string;
+    key: string;
+    effort: "low" | "medium" | "high" | "xhigh" | "max";
+  },
 ): Promise<ModelResult> {
   const client = new Anthropic({
     apiKey: config.key,
@@ -143,7 +159,10 @@ async function generateClaudeResponse(
       throw new Error(`Model request failed (${error.status ?? "network"}).`);
     throw error;
   }
-  if (response.stop_reason === "refusal" || response.stop_reason === "max_tokens")
+  if (
+    response.stop_reason === "refusal" ||
+    response.stop_reason === "max_tokens"
+  )
     throw new Error("Model response is incomplete or refused.");
   const text = response.content
     .flatMap((block) => (block.type === "text" ? [block.text] : []))
@@ -167,27 +186,34 @@ async function generateGeminiResponse(
   input: ModelRequest,
   config: { model: string; key: string; url: string },
 ): Promise<ModelResult> {
-  const response = await fetch(`${config.url}/${config.model}:generateContent`, {
-    method: "POST",
-    redirect: "error",
-    signal: AbortSignal.timeout(40_000),
-    // The key travels in a header so it never appears in URLs or logs.
-    headers: { "Content-Type": "application/json", "x-goog-api-key": config.key },
-    body: JSON.stringify({
-      systemInstruction: { parts: [{ text: input.instructions }] },
-      contents: input.messages.map((message) => ({
-        role: message.role === "assistant" ? "model" : "user",
-        parts: [{ text: message.content }],
-      })),
-      generationConfig: {
-        responseMimeType: "application/json",
-        responseJsonSchema: claudeOutputSchema(input.schema),
-        // Thinking shares this ceiling with the answer, so leave it room.
-        maxOutputTokens: input.maxTokens + 8000,
+  const response = await fetch(
+    `${config.url}/${config.model}:generateContent`,
+    {
+      method: "POST",
+      redirect: "error",
+      signal: AbortSignal.timeout(40_000),
+      // The key travels in a header so it never appears in URLs or logs.
+      headers: {
+        "Content-Type": "application/json",
+        "x-goog-api-key": config.key,
       },
-    }),
-  });
-  if (!response.ok) throw new Error(`Model request failed (${response.status}).`);
+      body: JSON.stringify({
+        systemInstruction: { parts: [{ text: input.instructions }] },
+        contents: input.messages.map((message) => ({
+          role: message.role === "assistant" ? "model" : "user",
+          parts: [{ text: message.content }],
+        })),
+        generationConfig: {
+          responseMimeType: "application/json",
+          responseJsonSchema: claudeOutputSchema(input.schema),
+          // Thinking shares this ceiling with the answer, so leave it room.
+          maxOutputTokens: input.maxTokens + 8000,
+        },
+      }),
+    },
+  );
+  if (!response.ok)
+    throw new Error(`Model request failed (${response.status}).`);
   const payload = (await response.json()) as {
     candidates?: {
       finishReason?: string;
@@ -225,10 +251,16 @@ async function generateGeminiResponse(
 
 export async function generateModelResponse(
   input: ModelRequest,
+  options: { provider?: string } = {},
 ): Promise<ModelResult> {
-  const config = modelConfiguration();
+  const config = modelConfiguration(
+    options.provider
+      ? { ...process.env, TLC_AI_PROVIDER: options.provider }
+      : process.env,
+  );
   if (!config) throw new Error("TLC inference is not configured.");
-  if (config.provider === "gemini") return generateGeminiResponse(input, config);
+  if (config.provider === "gemini")
+    return generateGeminiResponse(input, config);
   if (config.provider === "anthropic")
     return generateClaudeResponse(input, config);
   const body =

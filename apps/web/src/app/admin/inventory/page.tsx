@@ -8,11 +8,34 @@ import { VacationShortlistPanel } from "@/components/admin/vacation-shortlist-pa
 
 export const metadata: Metadata = { title: "Live inventory" };
 
-export default async function InventoryPage({ searchParams }: { searchParams: Promise<{ leadId?: string }> }) {
+export default async function InventoryPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ leadId?: string; stop?: string }>;
+}) {
   const user = await requireAdminUser("quotes:write");
-  const { leadId } = await searchParams;
-  const detail = leadId ? await new FirestoreLeadRepository(user.orgId, { uid: user.uid, canViewAll: isManagerRole(user.role) }).getLead(leadId) : null;
+  const { leadId, stop } = await searchParams;
+  const detail = leadId
+    ? await new FirestoreLeadRepository(user.orgId, {
+        uid: user.uid,
+        canViewAll: isManagerRole(user.role),
+      }).getLead(leadId)
+    : null;
   if (leadId && !detail) notFound();
-  const shortlist = detail?.lead.requirement.vacationShortlist;
-  return <>{shortlist && <VacationShortlistPanel canQuote={true} shortlist={shortlist} leadId={leadId!} />}<InventorySearch initialBrief={shortlist?.brief} initialLeadId={leadId} /></>;
+  const shortlist =
+    detail?.lead.requirement.vacationShortlists?.find(
+      (item) => item.brief.destinationSlug === stop,
+    ) || detail?.lead.requirement.vacationShortlist;
+  return (
+    <>
+      {shortlist && (
+        <VacationShortlistPanel
+          canQuote={true}
+          shortlist={shortlist}
+          leadId={leadId!}
+        />
+      )}
+      <InventorySearch initialBrief={shortlist?.brief} initialLeadId={leadId} />
+    </>
+  );
 }

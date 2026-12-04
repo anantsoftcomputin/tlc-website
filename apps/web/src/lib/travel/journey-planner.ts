@@ -1,4 +1,4 @@
-import { journeyDates } from "./journey-dates";
+import { journeyDates, JourneyInputError } from "./journey-dates";
 import {
   journeyStops,
   journeyBriefSchema,
@@ -10,11 +10,14 @@ import {
 export type PlanningDestination = {
   slug: string;
   name: string;
+  parentSlug?: string;
   country: string;
+  placeId?: string;
+  location?: { lat: number; lng: number };
   image: string;
   description: string;
   styles: string[];
-  experiences: { title: string; note: string }[];
+  experiences: { title: string; note: string; signature?: boolean }[];
   aliases?: string[];
   sources?: { title: string; url: string }[];
   tagline?: string;
@@ -36,7 +39,12 @@ export function onRequestSlug(name: string) {
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-+|-+$/g, "")
     .slice(0, 80);
-  return slug ? `x-${slug}` : "";
+  // A non-Latin destination still needs a stable, schema-safe identity.
+  const unicode = [...name]
+    .map((letter) => letter.codePointAt(0)!.toString(36))
+    .join("-")
+    .slice(0, 76);
+  return slug ? `x-${slug}` : unicode ? `x-place-${unicode}` : "";
 }
 export function onRequestName(slug: string) {
   return slug
@@ -51,19 +59,34 @@ export function onRequestName(slug: string) {
 }
 /** Stand-ins for the on-request stops of a saved trip, so names and checks keep working. */
 export function onRequestDestinations(
-  brief: Pick<JourneyBrief, "destinationSlugs"> | undefined,
+  brief:
+    | (Pick<JourneyBrief, "destinationSlugs"> &
+        Partial<Pick<JourneyBrief, "destinationDetails">>)
+    | undefined,
   known: PlanningDestination[] = [],
 ): PlanningDestination[] {
   return (brief?.destinationSlugs || [])
     .filter(
       (slug) =>
-        isOnRequest(slug) && !known.some((destination) => destination.slug === slug),
+        isOnRequest(slug) &&
+        !known.some((destination) => destination.slug === slug),
     )
     .map((slug) => ({
       slug,
-      name: onRequestName(slug),
-      country: "",
-      image: "/images/destination-panorama.png",
+      name:
+        brief?.destinationDetails?.find((item) => item.slug === slug)?.name ||
+        onRequestName(slug),
+      country:
+        brief?.destinationDetails?.find((item) => item.slug === slug)
+          ?.country || "",
+      ...(brief?.destinationDetails?.find((item) => item.slug === slug)?.placeId
+        ? {
+            placeId: brief.destinationDetails.find(
+              (item) => item.slug === slug,
+            )!.placeId,
+          }
+        : {}),
+      image: "",
       description: "",
       styles: [],
       experiences: [],
@@ -81,9 +104,19 @@ export type PlanningPlace = {
   interests: string[];
   /** Popularity-weighted rating used for ordering. */
   score: number;
+  openingHours?: string[];
 };
 /** One day chosen by the model: catalogue IDs in visiting order. */
-export type DayPlan = { title?: string | null; experienceIds: string[] };
+export type DayPlan = {
+  title?: string | null;
+  overview?: string | null;
+  experienceIds: string[];
+  visits?: {
+    experienceId: string;
+    timeOfDay: "morning" | "afternoon" | "evening" | "flexible";
+    planningNote: string;
+  }[];
+};
 export type PlanningRoute = {
   slug: string;
   title: string;
@@ -96,6 +129,7 @@ type CatalogueItem = {
   destinationSlug: string;
   title: string;
   description: string;
+  signature?: boolean;
   /** Set when the idea comes from a published TLC journey. */
   route?: string;
   /** Set for a Google place. */
@@ -124,6 +158,7 @@ export function experienceCatalogue(
       destinationSlug: destination.slug,
       title: experience.title,
       description: experience.note,
+      ...(experience.signature ? { signature: true } : {}),
     })),
     ...(destination.routes || []).flatMap((route) =>
       route.days.map((day) => ({
@@ -147,14 +182,16 @@ export function experienceCatalogue(
 type Interest = JourneyBrief["interests"][number];
 /** Words that signal an interest, in a request or in catalogue copy. */
 const interestWords: Record<Interest, RegExp> = {
-  family: /\b(famil(?:y|ies)|kids?|child(?:ren)?|parents|toddler|teen(?:ager)?s?)\b/,
+  family:
+    /\b(famil(?:y|ies)|kids?|child(?:ren)?|parents|toddler|teen(?:ager)?s?)\b/,
   beach:
     /\b(beach(?:es)?|sea|seaside|coast(?:al|line)?|islands?|snorkel(?:ling|ing)?|ocean|lagoon|sandbank)\b/,
   culture:
     /\b(cultur(?:e|al)|histor(?:y|ic|ical)|temples?|heritage|forts?|palaces?|museums?|food|cuisine|old town|markets?)\b/,
   adventure:
     /\b(adventur(?:e|ous)|trek(?:king|s)?|hik(?:e|es|ing)|rafting|scuba|diving|safari|road ?trip|biking|zip ?line|desert)\b/,
-  wellness: /\b(spa|wellness|yoga|ayurved(?:a|ic)|rejuvenat\w*|detox|retreat)\b/,
+  wellness:
+    /\b(spa|wellness|yoga|ayurved(?:a|ic)|rejuvenat\w*|detox|retreat)\b/,
   romance:
     /\b(couples?|honeymoon(?:ers)?|romantic|romance|anniversary|newly ?weds?|sunset)\b/,
   nature:
@@ -238,7 +275,9 @@ function seasonIncludes(bestTime: string | undefined, month: number) {
     const start = found[index];
     const end = found[index + 1] ?? start;
     if (
-      start <= end ? month >= start && month <= end : month >= start || month <= end
+      start <= end
+        ? month >= start && month <= end
+        : month >= start || month <= end
     )
       return true;
   }
@@ -247,17 +286,46 @@ function seasonIncludes(bestTime: string | undefined, month: number) {
 
 const regions: Record<string, string[]> = {
   europe: [
-    "switzerland", "france", "italy", "spain", "greece", "austria", "germany",
-    "netherlands", "united kingdom", "portugal", "czech republic", "iceland",
-    "norway", "croatia", "turkey",
+    "switzerland",
+    "france",
+    "italy",
+    "spain",
+    "greece",
+    "austria",
+    "germany",
+    "netherlands",
+    "united kingdom",
+    "portugal",
+    "czech republic",
+    "iceland",
+    "norway",
+    "croatia",
+    "turkey",
   ],
   asia: [
-    "thailand", "singapore", "indonesia", "japan", "vietnam", "malaysia",
-    "sri lanka", "maldives", "nepal", "bhutan", "cambodia", "south korea",
+    "thailand",
+    "singapore",
+    "indonesia",
+    "japan",
+    "vietnam",
+    "malaysia",
+    "sri lanka",
+    "maldives",
+    "nepal",
+    "bhutan",
+    "cambodia",
+    "south korea",
   ],
-  "middle east": ["united arab emirates", "oman", "qatar", "saudi arabia", "jordan"],
+  "middle east": [
+    "united arab emirates",
+    "oman",
+    "qatar",
+    "saudi arabia",
+    "jordan",
+  ],
 };
 export type DestinationSuggestion = {
+  query?: string;
   slug: string;
   name: string;
   reason: string;
@@ -265,14 +333,20 @@ export type DestinationSuggestion = {
 /** Ranks published destinations against what the traveller has said so far. Explainable rules, no model. */
 export function suggestDestinations(
   destinations: PlanningDestination[],
-  wish: { interests?: Interest[]; month?: number; nights?: number; text?: string },
+  wish: {
+    interests?: Interest[];
+    month?: number;
+    nights?: number;
+    text?: string;
+  },
   limit = 3,
 ): DestinationSuggestion[] {
   const text = (wish.text || "").toLowerCase();
-  const domestic = /\b(india|domestic|within india|nearby|weekend)\b/.test(text);
-  const abroad = /\b(abroad|international|overseas|foreign|outside india)\b/.test(
+  const domestic = /\b(india|domestic|within india|nearby|weekend)\b/.test(
     text,
   );
+  const abroad =
+    /\b(abroad|international|overseas|foreign|outside india)\b/.test(text);
   return destinations
     .map((destination, order) => {
       const styles = [
@@ -304,7 +378,9 @@ export function suggestDestinations(
       const india = country === "india";
       if (domestic) score += india ? 3 : -3;
       if (abroad) score += india ? -3 : 3;
-      const ideal = (destination.idealDuration || "").match(/\d+/g)?.map(Number);
+      const ideal = (destination.idealDuration || "")
+        .match(/\d+/g)
+        ?.map(Number);
       if (
         wish.nights &&
         ideal?.length &&
@@ -321,11 +397,19 @@ export function suggestDestinations(
           : destination.bestTime && !wish.month
             ? `best ${destination.bestTime}`
             : "",
-        destination.idealDuration ? `ideal for ${destination.idealDuration}` : "",
+        destination.idealDuration
+          ? `ideal for ${destination.idealDuration}`
+          : "",
       ]
         .filter(Boolean)
         .join("; ");
-      return { slug: destination.slug, name: destination.name, reason, score, order };
+      return {
+        slug: destination.slug,
+        name: destination.name,
+        reason,
+        score,
+        order,
+      };
     })
     .sort((a, b) => b.score - a.score || a.order - b.order)
     .slice(0, limit)
@@ -419,9 +503,15 @@ export function parseJourneyMessage(
     .filter(
       (value) =>
         !/\d/.test(value) &&
-        !/^(?:the|a|an|some|any|my|our|this|next|early|mid|late)\b/i.test(value) &&
-        !/^(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?|summer|winter|monsoon|spring|autumn)\b/i.test(value) &&
-        !/^(?:india|europe|asia|africa|abroad|overseas|mountains?|hills?|beach(?:es)?|nature|snow|peace|style|luxury|mind|total|all)$/i.test(value),
+        !/^(?:the|a|an|some|any|my|our|this|next|early|mid|late)\b/i.test(
+          value,
+        ) &&
+        !/^(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?|summer|winter|monsoon|spring|autumn)\b/i.test(
+          value,
+        ) &&
+        !/^(?:india|europe|asia|africa|abroad|overseas|mountains?|hills?|beach(?:es)?|nature|snow|peace|style|luxury|mind|total|all)$/i.test(
+          value,
+        ),
     )
     .at(-1);
   if (requested)
@@ -438,9 +528,54 @@ export function parseJourneyMessage(
             ...new Set([...(current.destinationSlugs || []), ...mentioned]),
           ].slice(0, 5)
         : mentioned.slice(0, 5);
+  if (patch.destinationSlugs) {
+    const parents = new Set(
+      patch.destinationSlugs
+        .map(
+          (slug) => destinations.find((item) => item.slug === slug)?.parentSlug,
+        )
+        .filter(Boolean),
+    );
+    patch.destinationSlugs = patch.destinationSlugs.filter(
+      (slug) => !parents.has(slug),
+    );
+  }
+  const allocationPhrases: string[] = [];
+  const allocations = (
+    patch.destinationSlugs ||
+    current?.destinationSlugs ||
+    []
+  ).map((slug) => {
+    const destination = destinations.find((item) => item.slug === slug);
+    for (const name of [
+      destination?.name || slug,
+      ...(destination?.aliases || []),
+    ]) {
+      const escaped = name.toLowerCase().replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      const match = new RegExp(
+        String.raw`\b${escaped}\s*[-:–]?\s*\(?([0-9]{1,2})\s*(?:nights?|n)\b`,
+        "i",
+      ).exec(message);
+      if (match) {
+        allocationPhrases.push(match[0]);
+        return Number(match[1]);
+      }
+    }
+    return undefined;
+  });
+  if (
+    allocations.length &&
+    allocations.every((nights) => nights && nights >= 1 && nights <= 30)
+  ) {
+    patch.stopNights = allocations as number[];
+  }
   // "the last 2 days" points at part of the trip; it is not the trip's length.
+  const durationText = allocationPhrases.reduce(
+    (value, phrase) => value.replace(phrase.toLowerCase(), " "),
+    text,
+  );
   const duration = [
-    ...text.matchAll(
+    ...durationText.matchAll(
       /(?<!\b(?:last|first|final|next|other|those|these|the|every)\s)\b(\d{1,2})[ -]*(days?|nights?)\b/g,
     ),
   ].at(-1);
@@ -454,22 +589,21 @@ export function parseJourneyMessage(
     );
   else {
     const weeks = /\b(\d|a|one)\s+(?:[a-z]+\s+)?weeks?\b/.exec(text);
-    if (weeks)
-      patch.nights = Math.min(
-        30,
-        (Number(weeks[1]) || 1) * 7 - 1,
-      );
+    if (weeks) patch.nights = Math.min(30, (Number(weeks[1]) || 1) * 7 - 1);
     else if (/\blong weekend\b/.test(text)) patch.nights = 3;
     else if (/\bweekend\b/.test(text)) patch.nights = 2;
   }
-  Object.assign(patch, journeyDates(message, now));
+  const calendar = journeyDates(message, now);
+  Object.assign(patch, calendar);
   // An amount counts as a budget when it has a money marker or an Indian unit.
   const budget =
     /(?:budget(?:\s+(?:of|is|around|about|under|within|upto|up to))?|₹|inr|rs\.?)\s*(?:₹|inr|rs\.?)?\s*(\d[\d,.]*)\s*(lakhs?|lacs?|k|thousand)?/i.exec(
       text,
     ) ||
     /(\d[\d,.]*)\s*(lakhs?|lacs?)\b/i.exec(text) ||
-    /\b(?:under|within|around|about|upto|up to)\s+(\d{2,3})\s*(k)\b/i.exec(text);
+    /\b(?:under|within|around|about|upto|up to)\s+(\d{2,3})\s*(k)\b/i.exec(
+      text,
+    );
   if (budget)
     patch.budget =
       Number(budget[1].replace(/,/g, "")) *
@@ -510,8 +644,9 @@ export function parseJourneyMessage(
     ];
   // "4 people" with no children mentioned: two adults to a room until the traveller says otherwise.
   const group =
-    /\b(\d{1,2})\s*(?:people|persons?|pax|friends|travell?ers|of us)\b/.exec(text) ||
-    /\b(?:family|group|party|team)\s+of\s+(\d{1,2})\b/.exec(text);
+    /\b(\d{1,2})\s*(?:people|persons?|pax|friends|travell?ers|of us)\b/.exec(
+      text,
+    ) || /\b(?:family|group|party|team)\s+of\s+(\d{1,2})\b/.exec(text);
   if (
     group &&
     !adults &&
@@ -527,6 +662,17 @@ export function parseJourneyMessage(
     }));
   }
   if (/\bsolo\b/.test(text)) patch.rooms = [{ adults: 1, childrenAges: [] }];
+  if (patch.stopNights) {
+    const total = patch.stopNights.reduce((sum, nights) => sum + nights, 0);
+    if (
+      (calendar.nights !== undefined && calendar.nights !== total) ||
+      (duration && patch.nights !== total)
+    )
+      throw new JourneyInputError(
+        "The nights in each city do not add up to your trip length or dates. Please confirm the city nights or the total duration.",
+      );
+    patch.nights = total;
+  }
   return patch;
 }
 
@@ -535,6 +681,7 @@ export function buildJourney(
   destinations: PlanningDestination[],
   orderedIds: string[] = [],
   dayPlan: DayPlan[] = [],
+  longTransfers: string[] = [],
 ): JourneyPlan {
   const brief = journeyBriefSchema.parse(briefInput);
   const selected = brief.destinationSlugs.map((slug) =>
@@ -544,6 +691,12 @@ export function buildJourney(
     throw new Error("Choose destinations from TLC’s published collection.");
   const catalogue = experienceCatalogue(destinations);
   const used = new Set<string>();
+  const usedNames = new Set<string>();
+  const sightKey = (item: CatalogueItem) =>
+    `${item.destinationSlug}:${item.title
+      .toLowerCase()
+      .normalize("NFKD")
+      .replace(/[^\p{L}\p{N}]/gu, "")}`;
   const perDay = brief.pace === "relaxed" ? 1 : brief.pace === "active" ? 3 : 2;
   const stops = journeyStops(brief);
   const route = stops.flatMap((stop) =>
@@ -562,12 +715,15 @@ export function buildJourney(
       (_, index) => stop.offset + index,
     );
     const available = catalogue.filter(
-      (item) => item.destinationSlug === stop.destinationSlug && !used.has(item.id),
+      (item) =>
+        item.destinationSlug === stop.destinationSlug && !used.has(item.id),
     );
     const journey = matchingRoute(destination, brief.interests, stop.nights);
     const relevance = (item: CatalogueItem) =>
       brief.interests.filter((interest) =>
-        interestWords[interest].test(`${item.title} ${item.description}`.toLowerCase()),
+        interestWords[interest].test(
+          `${item.title} ${item.description}`.toLowerCase(),
+        ),
       ).length;
     const journeyDays = available.filter(
       (item) => journey && item.route === journey.slug,
@@ -594,9 +750,13 @@ export function buildJourney(
         order,
         score:
           item.place!.interests.filter((interest) =>
+            [...brief.themes, ...brief.mustVisit].includes(interest),
+          ).length *
+            100 +
+          item.place!.interests.filter((interest) =>
             (brief.interests as string[]).includes(interest),
           ).length *
-            3 +
+            5 +
           item.place!.score,
       }))
       .sort((a, b) => b.score - a.score || a.order - b.order)
@@ -610,13 +770,30 @@ export function buildJourney(
     let planned = false;
     for (const day of days) {
       // Arrival and transfer days stay light whatever the model proposes.
-      const limit = day === stop.offset ? 2 : perDay + 1;
+      const longTransfer =
+        day > 0 && longTransfers.includes(`${route[day - 1]}>${route[day]}`);
+      const limit = longTransfer ? 0 : day === stop.offset ? 1 : perDay + 1;
       for (const raw of dayPlan[day]?.experienceIds || []) {
         // Accept the ID as shown in a saved plan ("experience-…") as well as the catalogue ID.
         const id = raw.replace(/^experience-/, "");
         const item = available.find((entry) => entry.id === id);
-        if (!item || used.has(item.id) || ideas[day].length >= limit) continue;
+        if (
+          !item ||
+          used.has(item.id) ||
+          usedNames.has(sightKey(item)) ||
+          ideas[day].length >= limit
+        )
+          continue;
+        if (
+          ideas[day].some((entry) => entry.route) ||
+          (item.route && ideas[day].length)
+        )
+          continue;
+        const anchor = ideas[day].find((entry) => entry.place)?.place;
+        if (anchor && item.place && kilometres(anchor, item.place) > 40)
+          continue;
         used.add(item.id);
+        usedNames.add(sightKey(item));
         ideas[day].push(item);
         planned = true;
       }
@@ -637,6 +814,10 @@ export function buildJourney(
     if (!chosen.length && !planned && journeyDays.length && journey)
       followed.push(journey.title);
     const give = (day: number) => {
+      if (day > 0 && longTransfers.includes(`${route[day - 1]}>${route[day]}`))
+        return false;
+      for (let position = queue.length - 1; position >= 0; position--)
+        if (usedNames.has(sightKey(queue[position]))) queue.splice(position, 1);
       // Keep a day in one area: prefer the nearest place to what is already planned.
       const anchor = ideas[day].find((item) => item.place)?.place;
       let index = 0;
@@ -659,12 +840,19 @@ export function buildJourney(
       const [item] = queue.splice(index, 1);
       if (!item) return false;
       used.add(item.id);
+      usedNames.add(sightKey(item));
       ideas[day].push(item);
       return true;
     };
     if (planned) {
       // Never leave a day empty because the model skipped it.
-      days.filter((day) => !ideas[day].length).forEach(give);
+      days
+        .filter(
+          (day) =>
+            !ideas[day].length &&
+            (!dayPlan[day] || dayPlan[day].experienceIds.length > 0),
+        )
+        .forEach(give);
       continue;
     }
     days.forEach((day, position) => {
@@ -683,7 +871,7 @@ export function buildJourney(
   }
   const names = selected.map((destination) => destination!.name);
   return journeyPlanSchema.parse({
-    title: `${names.join(" & ")} · ${brief.nights + 1} days`,
+    title: `${names.join(" & ")} · ${brief.nights + 1} days${brief.interests.includes("romance") ? " for two" : ""}`,
     summary: `A ${brief.pace} starting point for ${names.join(" and ")}, shaped from TLC’s destination collection${followed.length ? ` and its “${followed.join("” and “")}” journey${followed.length > 1 ? "s" : ""}` : ""}. Your consultant will confirm timing, transfers and inclusions.`,
     brief,
     days: route.map((slug, index) => {
@@ -698,24 +886,55 @@ export function buildJourney(
           title: arriving
             ? `Arrive in ${destination.name}`
             : `Continue to ${destination.name}`,
-          description:
-            "Arrival times, transport and check-in arrangements to be confirmed by TLC.",
+          timeOfDay: "flexible",
+          description: arriving
+            ? `Arrive${brief.originCity ? ` from ${brief.originCity}` : ""} and settle into your stay in ${destination.name}. Keep the first part of the day free for your arrival, transfer and check-in; any outing depends on when you reach the hotel.`
+            : `Check out of your ${selected.find((item) => item!.slug === route[index - 1])!.name} stay and continue to ${destination.name}. Reserve this day for travel and check-in; the sightseeing suggestion is optional if you arrive with time and energy. TLC will confirm a suitable transport option before booking.`,
           kind: arriving ? "arrival" : "transfer",
         });
-      for (const item of ideas[index])
+      for (const [position, item] of ideas[index].entries()) {
+        const visit = dayPlan[index]?.visits?.find(
+          (visit) => visit.experienceId.replace(/^experience-/, "") === item.id,
+        );
+        const period = /sunset|evening|night|stargaz/i.test(
+          `${item.title} ${item.description}`,
+        )
+          ? "evening"
+          : arriving || transfer
+            ? "flexible"
+            : position === 0
+              ? "morning"
+              : position === 1
+                ? "afternoon"
+                : "evening";
         activities.push({
           id: `experience-${item.id}`,
           sourceId: item.id,
           title: item.title,
           description: item.description,
           kind: "experience",
+          timeOfDay:
+            arriving || transfer ? "flexible" : visit?.timeOfDay || period,
+          ...(visit?.planningNote ? { planningNote: visit.planningNote } : {}),
         });
+      }
       activities.push({
         id: `rest-${index}`,
-        title: leaving ? "Time to head home" : "Time for yourself",
+        title: leaving
+          ? "Time to head home"
+          : transfer
+            ? "Rest after the journey"
+            : arriving
+              ? "Settle into your stay"
+              : brief.interests.includes("romance")
+                ? "An evening for two"
+                : "Time for yourself",
         description: leaving
           ? "Keep your departure flexible until flights and transfers are confirmed."
-          : "Leave room for a leisurely meal, a swim or something you discover along the way.",
+          : brief.interests.includes("romance")
+            ? "Keep the rest of the evening free for a leisurely meal and time together, without another scheduled outing."
+            : "Leave room for a leisurely meal, a quiet walk or time to relax at your stay.",
+        timeOfDay: leaving ? "flexible" : "evening",
         kind: leaving ? "departure" : "free_time",
       });
       return {
@@ -731,6 +950,13 @@ export function buildJourney(
               : dayPlan[index]?.title?.trim().slice(0, 80) ||
                 activities.find((item) => item.kind === "experience")?.title ||
                 `At your own pace in ${destination.name}`,
+        ...(transfer && longTransfers.includes(`${route[index - 1]}>${slug}`)
+          ? {
+              overview: `A travel day from ${selected.find((item) => item!.slug === route[index - 1])!.name} to ${destination.name}. Keep sightseeing off the schedule and settle into your stay on arrival.`,
+            }
+          : dayPlan[index]?.overview
+            ? { overview: dayPlan[index].overview! }
+            : {}),
         activities,
       };
     }),

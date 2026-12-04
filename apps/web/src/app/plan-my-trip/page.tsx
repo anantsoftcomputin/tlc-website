@@ -1,3 +1,4 @@
+import { getSessionUser } from "@/lib/auth/session";
 import type { Metadata } from "next";
 import { VacationDesigner } from "@/components/vacation-designer";
 import { JourneyWorkspace } from "@/components/journey/journey-workspace";
@@ -12,10 +13,15 @@ export const metadata: Metadata = {
 export default async function PlanPage({
   searchParams,
 }: {
-  searchParams: Promise<{ mode?: string; destination?: string; plan?: string }>;
+  searchParams: Promise<{
+    mode?: string;
+    destination?: string;
+    plan?: string;
+    view?: string;
+  }>;
 }) {
   const params = await searchParams;
-  const { destinations } = await getPublicContent();
+  const { destinations, trips } = await getPublicContent();
   if (params.mode === "search")
     return <VacationDesigner destinations={destinations} />;
   const destination = destinations.find(
@@ -23,11 +29,13 @@ export default async function PlanPage({
   );
   return (
     <JourneyWorkspace
-      destinations={planningDestinations(destinations)}
+      destinations={planningDestinations(destinations, trips)}
       initialPrompt={
         destination ? `Plan a relaxed 6-day trip to ${destination.name}` : ""
       }
       initialPlanId={params.plan || ""}
+      initialView={params.view === "quote" ? "quote" : "itinerary"}
+      signedIn={Boolean(await getSessionUser())}
     />
   );
 }

@@ -13,10 +13,14 @@ export type Place = {
   /** Google's editorial one-liner, when it has one. */
   summary?: string;
   country?: string;
+  openingHours?: string[];
 };
 
 export class PlacesError extends Error {
-  constructor(message: string, readonly status?: number) {
+  constructor(
+    message: string,
+    readonly status?: number,
+  ) {
     super(message);
     this.name = "PlacesError";
   }
@@ -29,8 +33,18 @@ export function googlePlacesKey(
 }
 
 const fields = [
-  "id", "displayName", "shortFormattedAddress", "formattedAddress", "location", "rating",
-  "userRatingCount", "primaryTypeDisplayName", "types", "editorialSummary", "businessStatus",
+  "id",
+  "displayName",
+  "shortFormattedAddress",
+  "formattedAddress",
+  "location",
+  "rating",
+  "userRatingCount",
+  "primaryTypeDisplayName",
+  "types",
+  "editorialSummary",
+  "businessStatus",
+  "regularOpeningHours.weekdayDescriptions",
   "addressComponents",
 ]
   .map((field) => `places.${field}`)
@@ -48,6 +62,7 @@ type RawPlace = {
   types?: string[];
   editorialSummary?: { text?: string };
   businessStatus?: string;
+  regularOpeningHours?: { weekdayDescriptions?: string[] };
   addressComponents?: { longText?: string; types?: string[] }[];
 };
 
@@ -58,6 +73,7 @@ export async function searchPlaces(
     limit?: number;
     languageCode?: string;
     timeoutMs?: number;
+    locationBias?: { lat: number; lng: number; radius?: number };
     http?: typeof fetch;
   },
 ): Promise<Place[]> {
@@ -72,6 +88,22 @@ export async function searchPlaces(
       },
       body: JSON.stringify({
         textQuery: query.slice(0, 300),
+        ...(options.locationBias
+          ? {
+              locationBias: {
+                circle: {
+                  center: {
+                    latitude: options.locationBias.lat,
+                    longitude: options.locationBias.lng,
+                  },
+                  radius: Math.min(
+                    50000,
+                    Math.max(1, options.locationBias.radius || 30000),
+                  ),
+                },
+              },
+            }
+          : {}),
         languageCode: options.languageCode || "en",
         maxResultCount: Math.max(1, Math.min(20, options.limit ?? 20)),
       }),
@@ -91,30 +123,69 @@ export async function searchPlaces(
         place.displayName?.text &&
         (!place.businessStatus || place.businessStatus === "OPERATIONAL"),
     )
-    .map((place) => ({
-      id: place.id!,
-      name: place.displayName!.text!,
-      address: place.shortFormattedAddress || place.formattedAddress || "",
-      ...(typeof place.location?.latitude === "number" &&
-      typeof place.location.longitude === "number"
-        ? { location: { lat: place.location.latitude, lng: place.location.longitude } }
-        : {}),
-      ...(typeof place.rating === "number" ? { rating: place.rating } : {}),
-      ...(typeof place.userRatingCount === "number"
-        ? { ratingCount: place.userRatingCount }
-        : {}),
-      ...(place.primaryTypeDisplayName?.text
-        ? { type: place.primaryTypeDisplayName.text }
-        : {}),
-      types: place.types || [],
-      ...(place.editorialSummary?.text
-        ? { summary: place.editorialSummary.text }
-        : {}),
-      ...(() => {
-        const country = place.addressComponents?.find((part) =>
-          part.types?.includes("country"),
-        )?.longText;
-        return country ? { country } : {};
-      })(),
-    }));
+    .map(placeFromRaw);
+}
+
+function placeFromRaw(place: RawPlace): Place {
+  return {
+    id: place.id!,
+    name: place.displayName!.text!,
+    address: place.shortFormattedAddress || place.formattedAddress || "",
+    ...(typeof place.location?.latitude === "number" &&
+    typeof place.location.longitude === "number"
+      ? {
+          location: {
+            lat: place.location.latitude,
+            lng: place.location.longitude,
+          },
+        }
+      : {}),
+    ...(typeof place.rating === "number" ? { rating: place.rating } : {}),
+    ...(typeof place.userRatingCount === "number"
+      ? { ratingCount: place.userRatingCount }
+      : {}),
+    ...(place.primaryTypeDisplayName?.text
+      ? { type: place.primaryTypeDisplayName.text }
+      : {}),
+    types: place.types || [],
+    ...(place.regularOpeningHours?.weekdayDescriptions?.length
+      ? { openingHours: place.regularOpeningHours.weekdayDescriptions }
+      : {}),
+    ...(place.editorialSummary?.text
+      ? { summary: place.editorialSummary.text }
+      : {}),
+    ...(() => {
+      const country = place.addressComponents?.find((part) =>
+        part.types?.includes("country"),
+      )?.longText;
+      return country ? { country } : {};
+    })(),
+  };
+}
+
+/** Refresh durable Place IDs with current content; no persistent details cache. */
+export async function placeDetails(
+  id: string,
+  options: { key: string; http?: typeof fetch; timeoutMs?: number },
+): Promise<Place | null> {
+  if (!/^[A-Za-z0-9_-]{1,150}$/.test(id)) return null;
+  const response = await (options.http || fetch)(
+    `https://places.googleapis.com/v1/places/${encodeURIComponent(id)}`,
+    {
+      headers: {
+        "X-Goog-Api-Key": options.key,
+        "X-Goog-FieldMask": fields.replaceAll("places.", ""),
+      },
+      signal: AbortSignal.timeout(options.timeoutMs ?? 6000),
+    },
+  );
+  if (!response.ok) return null;
+  const place = (await response.json()) as RawPlace;
+  if (
+    !place.id ||
+    !place.displayName?.text ||
+    (place.businessStatus && place.businessStatus !== "OPERATIONAL")
+  )
+    return null;
+  return placeFromRaw(place);
 }

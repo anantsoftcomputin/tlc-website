@@ -442,3 +442,197 @@
     justify-content: center;
   }
 }
+.vacation-preferences {
+  border-bottom: 1px solid var(--border);
+  margin: 0 0 22px;
+}
+.vacation-preferences > summary {
+  cursor: pointer;
+  padding: 10px 0 22px;
+  font-size: 17px;
+  font-weight: 700;
+}
+.vacation-preferences fieldset:first-of-type {
+  padding-top: 18px;
+}
+.children-ages {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 14px;
+}
+.children-ages > div {
+  display: flex;
+  gap: 8px;
+}
+.children-ages select {
+  min-width: 0;
+  width: 100%;
+  min-height: 44px;
+  border: 1px solid #dfd3ca;
+  border-radius: 9px;
+  padding: 8px;
+  background: white;
+  font: inherit;
+}
+.children-ages button {
+  min-height: 40px;
+  text-align: left;
+  border: 0;
+  background: none;
+  color: #a3303b;
+  font: inherit;
+  padding: 4px 0;
+}
+.children-ages small,
+.vacation-fields label small {
+  font-size: 12px;
+  color: #7b6c62;
+  font-weight: 400;
+  line-height: 1.5;
+}
+.vacation-results-tools {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 14px;
+  margin: 22px 0;
+}
+.vacation-results-tools select,
+.vacation-results-tools button {
+  border: 1px solid #dfd3ca;
+  background: white;
+  border-radius: 10px;
+  padding: 11px;
+  font: inherit;
+  font-size: 14px;
+}
+.vacation-results-tools label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+}
+.vacation-compare {
+  overflow: auto;
+  margin-bottom: 24px;
+  border: 1px solid #dfd3ca;
+  border-radius: 14px;
+}
+.vacation-compare table {
+  border-collapse: collapse;
+  min-width: 600px;
+  width: 100%;
+  background: white;
+  text-align: left;
+  font-size: 14px;
+  line-height: 1.6;
+}
+.vacation-compare caption {
+  padding: 16px;
+  font-size: 14px;
+  text-align: left;
+}
+.vacation-compare th,
+.vacation-compare td {
+  min-width: 160px;
+  padding: 16px;
+  vertical-align: top;
+  border: 1px solid #eee5df;
+}
+.vacation-compare thead {
+  background: #f6eee8;
+}
+.vacation-stars {
+  display: block;
+  color: #b68121;
+  letter-spacing: 2px;
+  margin: 12px 0;
+}
+.vacation-stars small {
+  color: #77665f;
+  letter-spacing: 0;
+  font-size: 13px;
+}
+.vacation-checked {
+  display: block;
+  color: #77665f;
+  font-size: 12px;
+  line-height: 1.6;
+  margin: 10px 0;
+}
+.vacation-fields label,
+.vacation-rooms label {
+  font-size: 14px;
+}
+.vacation-option-body p,
+.vacation-reasons li {
+  font-size: 15px;
+  line-height: 1.7;
+}
+.concierge-plan-handoff {
+  color: #96363e;
+  font-weight: 700;
+}
+@media (max-width: 700px) {
+  .vacation-results-tools {
+    align-items: stretch;
+    flex-direction: column;
+  }
+  .vacation-results-tools button {
+    min-height: 44px;
+  }
+  .vacation-rooms > div {
+    grid-template-columns: 1fr 1fr;
+  }
+  .vacation-rooms .children-ages {
+    grid-column: 1 / -1;
+  }
+}
+.vacation-photo-controls {
+  position: absolute;
+  inset: auto 10px 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  color: white;
+  font-size: 13px;
+}
+.vacation-photo-controls button,
+.vacation-photo-controls span {
+  border: 0;
+  background: #292525d9;
+  color: white;
+  padding: 9px 11px;
+  border-radius: 10px;
+  font: inherit;
+}
+.vacation-option-location {
+  color: #77665f;
+}
+.vacation-flight-details section {
+  border: 1px solid #e6dcd4;
+  border-radius: 12px;
+  padding: 14px;
+  margin: 12px 0;
+}
+.vacation-flight-details header {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 12px;
+  font-size: 14px;
+}
+.vacation-flight-details section > div {
+  display: grid;
+  gap: 6px;
+  margin-top: 12px;
+  font-size: 14px;
+}
+.vacation-flight-details small {
+  font-size: 12px;
+  line-height: 1.6;
+  color: #77665f;
+}

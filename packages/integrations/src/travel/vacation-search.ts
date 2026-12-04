@@ -173,6 +173,10 @@ export async function findVacationOptions(input: {
       title: property.name,
       description: property.summary,
       image: property.image,
+      gallery: [
+        ...new Set([property.image, ...(property.gallery || [])]),
+      ].slice(0, 6),
+      location: property.location,
       href: `/hotels/${property.slug}`,
       starRating: property.starRating,
     };
@@ -277,6 +281,26 @@ export async function findVacationOptions(input: {
         id,
         kind: "flight",
         title: `${brief.flights!.origin} ↔ ${brief.flights!.destination}`,
+        refundable: offer.refundable,
+        flight: {
+          cabin: offer.cabinClass.slice(0, 100),
+          baggage: offer.baggage.slice(0, 400),
+          legs: offer.itineraries
+            .slice(0, 4)
+            .map((leg) => ({
+              durationMinutes: leg.durationMinutes,
+              segments: leg.segments
+                .slice(0, 8)
+                .map((segment) => ({
+                  carrierCode: segment.carrierCode,
+                  flightNumber: segment.flightNumber,
+                  origin: segment.origin,
+                  destination: segment.destination,
+                  departureAt: segment.departureAt,
+                  arrivalAt: segment.arrivalAt,
+                })),
+            })),
+        },
         description: segments
           .map((leg) => `${leg.carrierCode} ${leg.flightNumber}`)
           .join(" · ")

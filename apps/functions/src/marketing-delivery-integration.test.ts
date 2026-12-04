@@ -70,41 +70,33 @@ describe.skipIf(!enabled)("personalised campaign delivery", () => {
       modelTrainingAllowed: true,
       averageSpend: 100,
     };
-    await db
-      .doc(`campaignDeliveries/${campaignId}`)
-      .set({
-        orgId,
-        campaignId,
-        customerId,
-        createdAt: "2024-01-01T00:00:01Z",
-        trainingSnapshot: snapshot,
-      });
-    await db
-      .doc(`customers/${customerId}/events/converted`)
-      .set({
-        orgId,
-        type: "campaignConverted",
-        payload: { campaignId },
-        ts: "2024-01-03T00:00:00Z",
-      });
-    await db
-      .doc(`bookings/${campaignId}`)
-      .set({
-        orgId,
-        customerId,
-        approvedAt: "2024-01-03T00:00:00Z",
-        totals: { currency: "INR", sell: 200 },
-        status: "confirmed",
-      });
-    await db
-      .doc(`bookings/${campaignId}-other`)
-      .set({
-        orgId,
-        customerId: "another-customer",
-        approvedAt: "2024-01-03T00:00:00Z",
-        totals: { currency: "INR", sell: 999999 },
-        status: "confirmed",
-      });
+    await db.doc(`campaignDeliveries/${campaignId}`).set({
+      orgId,
+      campaignId,
+      customerId,
+      createdAt: "2024-01-01T00:00:01Z",
+      trainingSnapshot: snapshot,
+    });
+    await db.doc(`customers/${customerId}/events/converted`).set({
+      orgId,
+      type: "campaignConverted",
+      payload: { campaignId },
+      ts: "2024-01-03T00:00:00Z",
+    });
+    await db.doc(`bookings/${campaignId}`).set({
+      orgId,
+      customerId,
+      approvedAt: "2024-01-03T00:00:00Z",
+      totals: { currency: "INR", sell: 200 },
+      status: "confirmed",
+    });
+    await db.doc(`bookings/${campaignId}-other`).set({
+      orgId,
+      customerId: "another-customer",
+      approvedAt: "2024-01-03T00:00:00Z",
+      totals: { currency: "INR", sell: 999999 },
+      status: "confirmed",
+    });
     const rows = await buildMarketingDataset(orgId);
     expect(rows).toHaveLength(1);
     expect(rows[0].labels).toEqual({
@@ -114,6 +106,57 @@ describe.skipIf(!enabled)("personalised campaign delivery", () => {
       clv12m: 0.0002,
       upgrade: 1,
     });
+    await db
+      .doc(`customers/${customerId}`)
+      .update({ modelTrainingAllowed: false });
+    expect(await buildMarketingDataset(orgId)).toEqual([]);
+  });
+  it("learns from mature planning enquiries without inventing booking labels and rechecks consent", async () => {
+    const db = getFirestore();
+    await db
+      .doc(`customers/${customerId}`)
+      .update({ modelTrainingAllowed: true });
+    const trainingSnapshot = {
+      version: "event-time-v2",
+      customer: Array(120).fill(0),
+      offer: Array(48).fill(0),
+      capturedAt: "2024-01-01T00:00:00Z",
+      modelTrainingAllowed: true,
+      averageSpend: 100,
+    };
+    await db
+      .doc(`planningExposures/${campaignId}`)
+      .set({
+        orgId,
+        customerId,
+        createdAt: "2024-01-01T00:00:01Z",
+        quoteRequestedAt: "2024-01-02T00:00:00Z",
+        trainingSnapshot,
+      });
+    await db
+      .doc(`planningExposures/${campaignId}-click-only`)
+      .set({
+        orgId,
+        customerId,
+        createdAt: "2024-01-01T00:00:01Z",
+        clickedAt: "2024-01-02T00:00:00Z",
+        trainingSnapshot,
+      });
+    const recent = new Date(Date.now() - 86400000).toISOString();
+    await db
+      .doc(`planningExposures/${campaignId}-immature`)
+      .set({
+        orgId,
+        customerId,
+        createdAt: recent,
+        trainingSnapshot: { ...trainingSnapshot, capturedAt: recent },
+      });
+    const rows = await buildMarketingDataset(orgId);
+    expect(rows).toHaveLength(2);
+    expect(rows.map((row) => row.labels.propensity).sort()).toEqual([0, 1]);
+    expect(
+      rows.every((row) => row.labels.travel90 === 0 && row.labels.clv12m === 0),
+    ).toBe(true);
     await db
       .doc(`customers/${customerId}`)
       .update({ modelTrainingAllowed: false });

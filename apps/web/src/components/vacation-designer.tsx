@@ -1,8 +1,7 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
-import { useState, type FormEvent } from "react";
+import { useState, useEffect, type FormEvent } from "react";
 import {
   ArrowLeft,
   ArrowRight,
@@ -23,9 +22,13 @@ import {
   type JourneySelection,
   type VacationOption,
   type VacationSearchResponse,
+  type VacationShortlist,
 } from "@tlc/shared";
 import { publicRequestHeaders } from "@/lib/firebase/client";
 import { InquiryForm } from "@/components/inquiry-form";
+import { OptionPhoto, FlightDetails } from "./journey/option-details";
+import { ChildrenAges } from "./journey/children-ages";
+import { AirportField } from "./journey/airport-field";
 import { Planner } from "@/components/planner";
 
 const labels: Record<string, string> = {
@@ -52,15 +55,44 @@ export function VacationDesigner({
   initialBrief,
   journeySelection,
   journeyBrief,
+  savedShortlist,
+  onSaveShortlist,
+  onReview,
 }: {
   destinations: { slug: string; name: string }[];
   initialBrief?: Partial<VacationBrief>;
   journeySelection?: JourneySelection;
   journeyBrief?: JourneyBrief;
+  savedShortlist?: VacationShortlist;
+  onSaveShortlist?: (
+    selection: { searchId: string; optionIds: string[] } | null,
+  ) => Promise<void>;
+  onReview?: () => void;
 }) {
   const [simple, setSimple] = useState(false);
-  const [result, setResult] = useState<VacationSearchResponse>();
-  const [selected, setSelected] = useState<string[]>([]);
+  const [result, setResult] = useState<VacationSearchResponse | undefined>(
+    () =>
+      savedShortlist
+        ? {
+            ...savedShortlist,
+            expiresAt: new Date(
+              Date.parse(savedShortlist.selectedAt) + 48 * 3600000,
+            ).toISOString(),
+            notices: [],
+          }
+        : undefined,
+  );
+  const [selected, setSelected] = useState<string[]>(
+    savedShortlist?.options.map((option) => option.id) || [],
+  );
+  const [saving, setSaving] = useState(false);
+  const [compare, setCompare] = useState(false);
+  const [sort, setSort] = useState("recommended");
+  const [now, setNow] = useState(Date.now());
+  useEffect(() => {
+    const timer = setInterval(() => setNow(Date.now()), 30000);
+    return () => clearInterval(timer);
+  }, []);
   const [review, setReview] = useState(false);
   const [sent, setSent] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -77,7 +109,13 @@ export function VacationDesigner({
   const [amenities, setAmenities] = useState<VacationBrief["amenities"]>(
     initialBrief?.amenities || [],
   );
-  const [includeFlights, setIncludeFlights] = useState(false);
+  const [includeFlights, setIncludeFlights] = useState(
+    Boolean(initialBrief?.flights) ||
+      Boolean(
+        journeyBrief?.includeFlights &&
+        journeyBrief.destinationSlugs.length === 1,
+      ),
+  );
   const [initialDates] = useState(() => ({
     start: initialBrief?.checkIn || dateAfter(30),
     end:
@@ -161,10 +199,29 @@ export function VacationDesigner({
     }
   }
 
-  function toggle(option: VacationOption) {
-    if (selected.includes(option.id))
-      setSelected(selected.filter((id) => id !== option.id));
-    else if (selected.length < 8) setSelected([...selected, option.id]);
+  async function toggle(option: VacationOption) {
+    if (saving || !result) return;
+    const next = selected.includes(option.id)
+      ? selected.filter((id) => id !== option.id)
+      : selected.length < 8
+        ? [...selected, option.id]
+        : selected;
+    setSaving(true);
+    setError("");
+    try {
+      await onSaveShortlist?.(
+        next.length ? { searchId: result.searchId, optionIds: next } : null,
+      );
+      setSelected(next);
+    } catch (reason) {
+      setError(
+        reason instanceof Error
+          ? reason.message
+          : "Could not save your shortlist. Please try again.",
+      );
+    } finally {
+      setSaving(false);
+    }
   }
 
   if (simple)
@@ -249,11 +306,15 @@ export function VacationDesigner({
 
   return (
     <div className="vacation-designer">
-      <header className="vacation-hero">
+      <header className={`vacation-hero ${journeyBrief ? "is-embedded" : ""}`}>
         <span className="eyebrow">
           <Sparkles size={16} /> Designed around you
         </span>
-        <h1>Your holiday. Your kind of stay.</h1>
+        {journeyBrief ? (
+          <h3>Stays for this stop</h3>
+        ) : (
+          <h1>Your holiday. Your kind of stay.</h1>
+        )}
         <p>
           Tell us what matters, explore suitable stays and flights, and choose
           the options you’d like TLC to turn into a personal quote.
@@ -278,6 +339,7 @@ export function VacationDesigner({
             <label>
               Destination
               <select
+                aria-readonly={Boolean(journeyBrief)}
                 name="destination"
                 required
                 defaultValue={initialBrief?.destinationSlug || ""}
@@ -296,6 +358,7 @@ export function VacationDesigner({
               Arrival date
               <input
                 type="date"
+                readOnly={Boolean(journeyBrief?.startDate)}
                 name="checkIn"
                 min={initialDates.min}
                 defaultValue={initialDates.start}
@@ -306,6 +369,7 @@ export function VacationDesigner({
               Departure date
               <input
                 type="date"
+                readOnly={Boolean(journeyBrief?.startDate)}
                 name="checkOut"
                 min={initialDates.min}
                 defaultValue={initialDates.end}
@@ -375,23 +439,17 @@ export function VacationDesigner({
                     required
                   />
                 </label>
-                <label>
-                  Children’s ages at arrival
-                  <input
-                    aria-label={`Children's ages in room ${index + 1}`}
-                    value={room.ages}
-                    placeholder="e.g. 4, 9 (include infants)"
-                    onChange={(event) =>
-                      setRooms(
-                        rooms.map((item, i) =>
-                          i === index
-                            ? { ...item, ages: event.target.value }
-                            : item,
-                        ),
-                      )
-                    }
-                  />
-                </label>
+                <ChildrenAges
+                  value={room.ages}
+                  room={index + 1}
+                  onChange={(ages) =>
+                    setRooms(
+                      rooms.map((item, i) =>
+                        i === index ? { ...item, ages } : item,
+                      ),
+                    )
+                  }
+                />
                 {rooms.length > 1 && (
                   <button
                     type="button"
@@ -416,110 +474,101 @@ export function VacationDesigner({
             </button>
           )}
         </fieldset>
-        <fieldset disabled={busy}>
-          <legend>2. Make it yours</legend>
-          <p>What would you enjoy?</p>
-          <div className="vacation-chips">
-            {vacationInterests.map((interest) => (
-              <label key={interest}>
-                <input
-                  type="checkbox"
-                  checked={interests.includes(interest)}
-                  onChange={(event) =>
-                    setInterests(
-                      event.target.checked
-                        ? [...interests, interest]
-                        : interests.filter((item) => item !== interest),
-                    )
-                  }
-                />
-                <span>{labels[interest]}</span>
-              </label>
-            ))}
-          </div>
-          <p>Facilities you prefer</p>
-          <div className="vacation-chips">
-            {vacationAmenities.map((amenity) => (
-              <label key={amenity}>
-                <input
-                  type="checkbox"
-                  checked={amenities.includes(amenity)}
-                  onChange={(event) =>
-                    setAmenities(
-                      event.target.checked
-                        ? [...amenities, amenity]
-                        : amenities.filter((item) => item !== amenity),
-                    )
-                  }
-                />
-                <span>{labels[amenity]}</span>
-              </label>
-            ))}
-          </div>
-          <div className="vacation-fields">
-            <label>
-              Meals
-              <select name="mealPlan" defaultValue="any">
-                <option value="any">Any meal plan</option>
-                <option value="breakfast">Breakfast included</option>
-                <option value="allInclusive">All inclusive</option>
-              </select>
-            </label>
-            <label className="vacation-check">
-              <input type="checkbox" name="refundable" /> Prefer refundable
-              rooms only
-            </label>
-          </div>
-        </fieldset>
-        <fieldset disabled={busy}>
-          <legend>3. Add flights, if you’d like</legend>
-          <label className="vacation-check">
-            <input
-              type="checkbox"
-              checked={includeFlights}
-              onChange={(event) => setIncludeFlights(event.target.checked)}
-            />{" "}
-            Find return flights for these dates
-          </label>
-          {includeFlights && (
+        <details className="vacation-preferences">
+          <summary>Hotel preferences, meals & flights</summary>
+          <fieldset disabled={busy}>
+            <legend>2. Make it yours</legend>
+            <p>What would you enjoy?</p>
+            <div className="vacation-chips">
+              {vacationInterests.map((interest) => (
+                <label key={interest}>
+                  <input
+                    type="checkbox"
+                    checked={interests.includes(interest)}
+                    onChange={(event) =>
+                      setInterests(
+                        event.target.checked
+                          ? [...interests, interest]
+                          : interests.filter((item) => item !== interest),
+                      )
+                    }
+                  />
+                  <span>{labels[interest]}</span>
+                </label>
+              ))}
+            </div>
+            <p>Facilities you prefer</p>
+            <div className="vacation-chips">
+              {vacationAmenities.map((amenity) => (
+                <label key={amenity}>
+                  <input
+                    type="checkbox"
+                    checked={amenities.includes(amenity)}
+                    onChange={(event) =>
+                      setAmenities(
+                        event.target.checked
+                          ? [...amenities, amenity]
+                          : amenities.filter((item) => item !== amenity),
+                      )
+                    }
+                  />
+                  <span>{labels[amenity]}</span>
+                </label>
+              ))}
+            </div>
             <div className="vacation-fields">
               <label>
-                Departure airport code
-                <input
-                  name="origin"
-                  placeholder="DEL"
-                  minLength={3}
-                  maxLength={3}
-                  pattern="[A-Za-z]{3}"
-                  required
-                />
-              </label>
-              <label>
-                Arrival airport code
-                <input
-                  name="arrivalAirport"
-                  placeholder="DXB"
-                  minLength={3}
-                  maxLength={3}
-                  pattern="[A-Za-z]{3}"
-                  required
-                />
-              </label>
-              <label>
-                Cabin
-                <select name="cabin" defaultValue="economy">
-                  <option value="economy">Economy</option>
-                  <option value="premiumEconomy">Premium economy</option>
-                  <option value="business">Business</option>
-                  <option value="first">First</option>
+                Meals
+                <select name="mealPlan" defaultValue="any">
+                  <option value="any">Any meal plan</option>
+                  <option value="breakfast">Breakfast included</option>
+                  <option value="allInclusive">All inclusive</option>
                 </select>
               </label>
               <label className="vacation-check">
-                <input type="checkbox" name="direct" /> Direct flights only
+                <input type="checkbox" name="refundable" /> Prefer refundable
+                rooms only
               </label>
             </div>
-          )}
-        </fieldset>
+          </fieldset>
+          <fieldset disabled={busy}>
+            <legend>3. Add flights, if you’d like</legend>
+            <label className="vacation-check">
+              <input
+                type="checkbox"
+                checked={includeFlights}
+                onChange={(event) => setIncludeFlights(event.target.checked)}
+              />{" "}
+              Find return flights for these dates
+            </label>
+            {includeFlights && (
+              <div className="vacation-fields">
+                <AirportField
+                  name="origin"
+                  label="Departure city or airport"
+                  initialCode={initialBrief?.flights?.origin}
+                />
+                <AirportField
+                  name="arrivalAirport"
+                  label="Arrival city or airport"
+                  initialCode={initialBrief?.flights?.destination}
+                />
+                <label>
+                  Cabin
+                  <select name="cabin" defaultValue="economy">
+                    <option value="economy">Economy</option>
+                    <option value="premiumEconomy">Premium economy</option>
+                    <option value="business">Business</option>
+                    <option value="first">First</option>
+                  </select>
+                </label>
+                <label className="vacation-check">
+                  <input type="checkbox" name="direct" /> Direct flights only
+                </label>
+              </div>
+            )}
+          </fieldset>
+        </details>
         <div className="vacation-search-action">
           <p>
             Facilities help us rank stays. TLC will confirm room conditions and
@@ -547,6 +596,12 @@ export function VacationDesigner({
         )}
       </form>
 
+      {error && result && (
+        <p className="form-error" role="alert">
+          {error}
+        </p>
+      )}
+      {saving && <p role="status">Saving your choices to this trip…</p>}
       {result && (
         <section className="vacation-results" aria-live="polite">
           <header>
@@ -560,10 +615,97 @@ export function VacationDesigner({
             </div>
             <span>{selected.length} / 8 shortlisted</span>
           </header>
+          <div className="vacation-results-tools">
+            <label>
+              Show first{" "}
+              <select
+                aria-label="Sort stay options"
+                value={sort}
+                onChange={(event) => setSort(event.target.value)}
+              >
+                <option value="recommended">Best matches</option>
+                <option value="stars">Highest star rating</option>
+                <option value="availability">Available when checked</option>
+              </select>
+            </label>
+            <button
+              type="button"
+              disabled={chosen.length < 2}
+              onClick={() => setCompare(!compare)}
+            >
+              {compare
+                ? "Close comparison"
+                : `Compare shortlisted (${chosen.length})`}
+            </button>
+          </div>
+          {compare && chosen.length > 1 && (
+            <div
+              className="vacation-compare"
+              tabIndex={0}
+              aria-label="Shortlisted options comparison"
+            >
+              <table>
+                <caption>
+                  Compare your alternatives · final prices confirmed by TLC
+                </caption>
+                <thead>
+                  <tr>
+                    <th>What matters</th>
+                    {chosen.map((option) => (
+                      <th key={option.id}>{option.title}</th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {[
+                    [
+                      "Room / option",
+                      (option: VacationOption) =>
+                        option.roomName || option.description,
+                    ],
+                    [
+                      "Hotel rating",
+                      (option: VacationOption) =>
+                        option.starRating ? `${option.starRating} star` : "—",
+                    ],
+                    [
+                      "Meals",
+                      (option: VacationOption) =>
+                        option.mealPlan || "To be confirmed",
+                    ],
+                    [
+                      "Cancellation",
+                      (option: VacationOption) =>
+                        option.refundable === undefined
+                          ? "To be confirmed"
+                          : option.refundable
+                            ? "Refund conditions apply"
+                            : "Non-refundable",
+                    ],
+                    [
+                      "Why it fits",
+                      (option: VacationOption) => option.reasons.join(" · "),
+                    ],
+                  ].map(([label, value]) => (
+                    <tr key={String(label)}>
+                      <th>{String(label)}</th>
+                      {chosen.map((option) => (
+                        <td key={option.id}>
+                          {(value as (option: VacationOption) => string)(
+                            option,
+                          )}
+                        </td>
+                      ))}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
           <p className="vacation-notice">
             {result.recommendation?.method === "tlc-model"
-              ? "Ordered for your preferences by TLC’s travel model. TLC will confirm suitability and availability."
-              : "Matched using your selected preferences. AI ranking is not active for these results."}
+              ? "Ordered around your stated preferences. TLC will confirm suitability and availability."
+              : "Matched to your selected interests and hotel preferences."}
           </p>
           {result.notices.map((notice) => (
             <p className="vacation-notice" key={notice}>
@@ -571,9 +713,22 @@ export function VacationDesigner({
             </p>
           ))}
           {(["hotel", "flight", "trip"] as const).map((kind) => {
-            const options = result.options.filter(
-              (option) => option.kind === kind,
-            );
+            const options = result.options
+              .filter((option) => option.kind === kind)
+              .sort((a, b) =>
+                sort === "stars"
+                  ? (b.starRating || 0) - (a.starRating || 0)
+                  : sort === "availability"
+                    ? Number(
+                        b.availability === "live" &&
+                          Date.parse(b.expiresAt || "") > now,
+                      ) -
+                      Number(
+                        a.availability === "live" &&
+                          Date.parse(a.expiresAt || "") > now,
+                      )
+                    : 0,
+              );
             if (!options.length) return null;
             return (
               <div key={kind}>
@@ -590,16 +745,7 @@ export function VacationDesigner({
                       className={selected.includes(option.id) ? "selected" : ""}
                       key={option.id}
                     >
-                      {option.image && (
-                        <div className="vacation-option-photo">
-                          <Image
-                            src={option.image}
-                            alt={option.title}
-                            fill
-                            sizes="(max-width: 700px) 100vw, 33vw"
-                          />
-                        </div>
-                      )}
+                      <OptionPhoto option={option} />
                       <div className="vacation-option-body">
                         <span
                           className={`vacation-availability ${option.availability}`}
@@ -608,11 +754,43 @@ export function VacationDesigner({
                             ? "Availability on request"
                             : option.availability === "test"
                               ? "Test availability · preview"
-                              : Date.parse(option.expiresAt || "") <= Date.now()
+                              : Date.parse(option.expiresAt || "") <= now
                                 ? "Availability needs a fresh check"
                                 : "Available when searched"}
                         </span>
+                        {option.starRating && (
+                          <span
+                            className="vacation-stars"
+                            aria-label={`${option.starRating} star hotel`}
+                          >
+                            {"★".repeat(
+                              Math.min(5, Math.round(option.starRating)),
+                            )}{" "}
+                            <small>{option.starRating} star</small>
+                          </span>
+                        )}
                         <h4>{option.title}</h4>
+                        {option.location && (
+                          <p className="vacation-option-location">
+                            {option.location}
+                          </p>
+                        )}
+                        <FlightDetails option={option} />
+                        {option.checkedAt && (
+                          <small className="vacation-checked">
+                            Checked{" "}
+                            {new Date(option.checkedAt).toLocaleString(
+                              "en-IN",
+                              {
+                                day: "numeric",
+                                month: "short",
+                                hour: "2-digit",
+                                minute: "2-digit",
+                              },
+                            )}{" "}
+                            · refreshed before TLC quotes
+                          </small>
+                        )}
                         <p>
                           {option.roomName || option.description.slice(0, 180)}
                         </p>
@@ -656,10 +834,11 @@ export function VacationDesigner({
                             type="button"
                             aria-pressed={selected.includes(option.id)}
                             disabled={
-                              !selected.includes(option.id) &&
-                              selected.length >= 8
+                              saving ||
+                              (!selected.includes(option.id) &&
+                                selected.length >= 8)
                             }
-                            onClick={() => toggle(option)}
+                            onClick={() => void toggle(option)}
                           >
                             {selected.includes(option.id) ? (
                               <>
@@ -706,11 +885,17 @@ export function VacationDesigner({
               <button
                 className="button button-gold"
                 onClick={() => {
+                  if (onReview) {
+                    onReview();
+                    return;
+                  }
                   setReview(true);
                   window.scrollTo({ top: 0, behavior: "smooth" });
                 }}
               >
-                Review & request a quote <ArrowRight />
+                {onReview
+                  ? "Review my complete trip"
+                  : "Review & request a quote"}
               </button>
             </div>
           )}

@@ -64,7 +64,7 @@ await writeFile(
       exports: {
         ".": { types: "./dist/index.d.ts", default: "./dist/index.js" },
       },
-      dependencies: { "@tensorflow/tfjs": "^4.22.0" },
+      dependencies: { "@tensorflow/tfjs": "^4.22.0", "@tlc/shared": "file:../shared" },
     },
     null,
     2,

@@ -31,29 +31,40 @@ export async function buildMarketingDataset(
   orgId: string,
 ): Promise<TrainingExample[]> {
   const db = getFirestore();
-  const [deliveries, events, bookings, customers] = await Promise.all([
-    readQueryPages(
-      db
-        .collection("campaignDeliveries")
-        .where("orgId", "==", orgId)
-        .orderBy("__name__"),
-    ),
-    readQueryPages(
-      db
-        .collectionGroup("events")
-        .where("orgId", "==", orgId)
-        .orderBy("__name__"),
-    ),
-    readQueryPages(
-      db.collection("bookings").where("orgId", "==", orgId).orderBy("__name__"),
-    ),
-    readQueryPages(
-      db
-        .collection("customers")
-        .where("orgId", "==", orgId)
-        .orderBy("__name__"),
-    ),
-  ]);
+  const [deliveries, events, bookings, customers, planningExposures] =
+    await Promise.all([
+      readQueryPages(
+        db
+          .collection("campaignDeliveries")
+          .where("orgId", "==", orgId)
+          .orderBy("__name__"),
+      ),
+      readQueryPages(
+        db
+          .collectionGroup("events")
+          .where("orgId", "==", orgId)
+          .where("type", "==", "campaignConverted")
+          .orderBy("__name__"),
+      ),
+      readQueryPages(
+        db
+          .collection("bookings")
+          .where("orgId", "==", orgId)
+          .orderBy("__name__"),
+      ),
+      readQueryPages(
+        db
+          .collection("customers")
+          .where("orgId", "==", orgId)
+          .orderBy("__name__"),
+      ),
+      readQueryPages(
+        db
+          .collection("planningExposures")
+          .where("orgId", "==", orgId)
+          .orderBy("__name__"),
+      ),
+    ]);
   const consent = new Map(
     customers.docs.map((doc) => [
       doc.id,
@@ -116,6 +127,20 @@ export async function buildMarketingDataset(
       bookings: bookingsByCustomer.get(customerId) || [],
       now,
       consent: consent.get(customerId) === true,
+    });
+    if (row) rows.push(row);
+  }
+  // Planning displays share the existing event-time contract. Only a real submitted
+  // quote is an enquiry conversion; clicks/likes are never booking labels.
+  for (const doc of planningExposures.docs) {
+    const exposure = doc.data();
+    const row = historicalTrainingExample({
+      snapshot: exposure.trainingSnapshot,
+      sentAt: exposure.createdAt,
+      conversionAt: exposure.quoteRequestedAt,
+      bookings: bookingsByCustomer.get(String(exposure.customerId)) || [],
+      now,
+      consent: consent.get(String(exposure.customerId)) === true,
     });
     if (row) rows.push(row);
   }

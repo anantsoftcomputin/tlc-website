@@ -2,7 +2,7 @@
 import { publicRequestHeaders } from "@/lib/firebase/client";
 
 import Image from "next/image";
-import { usePathname } from "next/navigation";
+import { useRouter, usePathname } from "next/navigation";
 import {
   ArrowUp,
   CheckCircle2,
@@ -36,6 +36,7 @@ export function ConciergeChat({
   customerId,
 }: { embedded?: boolean; customerId?: string } = {}) {
   const pathname = usePathname();
+  const router = useRouter();
   const [open, setOpen] = useState(embedded);
   const [sessionId, setSessionId] = useState("");
   const [messages, setMessages] = useState<DisplayMessage[]>([greeting]);
@@ -402,6 +403,29 @@ export function ConciergeChat({
             </button>
           </form>
           <footer>
+            {messages.some((message) => message.role === "user") && (
+              <button
+                className="concierge-plan-handoff"
+                onClick={() => {
+                  const prompt = messages
+                    .filter((message) => message.role === "user")
+                    .map((message) => message.content)
+                    .join("\n")
+                    .slice(-2000);
+                  try {
+                    sessionStorage.setItem("tlc-planner-prompt", prompt);
+                    router.push("/plan-my-trip");
+                    setOpen(false);
+                  } catch {
+                    setError(
+                      "Your browser could not carry this conversation over. Open Plan my trip and paste your travel requirements.",
+                    );
+                  }
+                }}
+              >
+                <Sparkles /> Build my day-by-day itinerary
+              </button>
+            )}
             {embedded && (
               <button
                 disabled={busy || !sessionId}

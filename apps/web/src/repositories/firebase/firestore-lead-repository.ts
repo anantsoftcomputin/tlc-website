@@ -102,6 +102,9 @@ function mapLead(
       ...(data.requirement?.sharedPreferences
         ? { sharedPreferences: data.requirement.sharedPreferences }
         : {}),
+      ...(Array.isArray(data.requirement?.vacationShortlists)
+        ? { vacationShortlists: data.requirement.vacationShortlists }
+        : {}),
       ...(data.requirement?.vacationShortlist
         ? { vacationShortlist: data.requirement.vacationShortlist }
         : {}),

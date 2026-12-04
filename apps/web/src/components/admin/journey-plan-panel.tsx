@@ -1,7 +1,13 @@
+import { hydrateJourneyPlaces } from "@/lib/travel/journey-places";
 import { journeyDate, type JourneySnapshot } from "@tlc/shared";
 import { ItineraryDays } from "@/components/journey/itinerary-days";
-export function JourneyPlanPanel({ journey }: { journey: JourneySnapshot }) {
-  const { plan, revision } = journey;
+export async function JourneyPlanPanel({
+  journey,
+}: {
+  journey: JourneySnapshot;
+}) {
+  const plan = await hydrateJourneyPlaces(journey.plan);
+  const { revision } = journey;
   return (
     <section className="profile-panel">
       <header>

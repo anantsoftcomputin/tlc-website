@@ -113,6 +113,8 @@ service cloud.firestore {
     match /personalTripPlans/{id} { allow read, write: if false; }
     match /clientAdvisorSessions/{id} { allow read, write: if false; }
     match /vacationSearches/{id} { allow read, write: if false; }
+    match /planningPlaceReferences/{id} { allow read, write: if false; }
+    match /planningExposures/{id} { allow read, write: if false; }
     match /journeyPlans/{id} { allow read, write: if false; }
     match /journeyShares/{id} { allow read, write: if false; }
     match /conversationBotJobs/{id} { allow read, write: if false; }
