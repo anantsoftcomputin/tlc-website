@@ -16,6 +16,7 @@ export function OptionPhoto({ option }: { option: VacationOption }) {
         src={photos[index] || photos[0]}
         alt={`${option.title} · photo ${index + 1}`}
         fill
+        unoptimized={Boolean(option.source)}
         sizes="(max-width: 700px) 100vw, 33vw"
       />
       {photos.length > 1 && (

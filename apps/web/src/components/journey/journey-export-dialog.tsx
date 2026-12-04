@@ -22,6 +22,15 @@ export function JourneyExportDialog({
   useEffect(() => {
     const previous = document.activeElement as HTMLElement | null;
     const overflow = document.body.style.overflow;
+    const siblings = [...document.body.children]
+      .filter(
+        (element): element is HTMLElement =>
+          element instanceof HTMLElement && element !== dialog.current,
+      )
+      .map((element) => ({ element, inert: element.inert }));
+    siblings.forEach(({ element }) => {
+      element.inert = true;
+    });
     document.body.style.overflow = "hidden";
     close.current?.focus();
     const keyboard = (event: KeyboardEvent) => {
@@ -46,6 +55,9 @@ export function JourneyExportDialog({
     document.addEventListener("keydown", keyboard);
     return () => {
       document.body.style.overflow = overflow;
+      siblings.forEach(({ element, inert }) => {
+        element.inert = inert;
+      });
       document.removeEventListener("keydown", keyboard);
       previous?.focus();
     };

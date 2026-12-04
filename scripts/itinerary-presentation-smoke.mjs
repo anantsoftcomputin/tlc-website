@@ -349,7 +349,7 @@ try {
       await page.goto(`${origin}/plan-my-trip?plan=visual-plan`);
       await page.locator(".journey-cover").waitFor();
       await page
-        .getByRole("button", { name: "Stays & flights", exact: true })
+        .getByRole("tab", { name: "Stays & flights", exact: true })
         .click();
       await page.route("**/api/vacations/search", async (route) => {
         const brief = route.request().postDataJSON();
@@ -411,6 +411,7 @@ try {
           },
         });
       });
+      await page.locator(".vacation-preferences > summary").click();
       const flights = page.getByRole("checkbox", {
         name: "Find return flights for these dates",
       });

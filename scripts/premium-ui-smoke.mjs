@@ -61,30 +61,28 @@ try {
     await auth.setCustomUserClaims(uid, { role, orgId });
     await db.doc(`users/${uid}`).set({ uid, orgId, role, active: true });
     for (let i = 0; i < 3; i++) {
-      await db
-        .doc(`leads/premium-ui-${role}-${i}`)
-        .set({
-          orgId,
-          id: `premium-ui-${role}-${i}`,
-          assignedUid: uid,
-          status: ["new", "contacted", "qualified"][i],
-          priority: "high",
-          title: [
-            "A thoughtful anniversary escape through Japan",
-            "A family holiday with a very long destination name and travel preferences",
-            "A beautiful beginning in Rajasthan",
-          ][i],
-          customerName: "Aanya & Rohan Mehta",
-          createdAt: now,
-          updatedAt: now,
-          requirement: {
-            destinationIds: ["bali"],
-            adults: 2,
-            children: 0,
-            budget: 220000,
-            notes: "Synthetic preview only",
-          },
-        });
+      await db.doc(`leads/premium-ui-${role}-${i}`).set({
+        orgId,
+        id: `premium-ui-${role}-${i}`,
+        assignedUid: uid,
+        status: ["new", "contacted", "qualified"][i],
+        priority: "high",
+        title: [
+          "A thoughtful anniversary escape through Japan",
+          "A family holiday with a very long destination name and travel preferences",
+          "A beautiful beginning in Rajasthan",
+        ][i],
+        customerName: "Aanya & Rohan Mehta",
+        createdAt: now,
+        updatedAt: now,
+        requirement: {
+          destinationIds: ["bali"],
+          adults: 2,
+          children: 0,
+          budget: 220000,
+          notes: "Synthetic preview only",
+        },
+      });
     }
     const response = await fetch(
       `http://127.0.0.1:9099/identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=demo-api-key`,
@@ -133,10 +131,12 @@ try {
           : []),
       ]) {
         await page.goto(`${origin}${route}`, {
-          waitUntil: "networkidle",
+          waitUntil: "domcontentloaded",
           timeout: 90000,
         });
         await page.locator(".admin-main").waitFor();
+        await page.locator(".admin-main h1").first().waitFor();
+        await page.evaluate(() => document.fonts.ready);
         await verifyBounds(page, `${role} ${route} ${width}`);
         const sizes = await page.locator(".admin-main").evaluate((main) =>
           [...main.querySelectorAll("p, label, th, td")]
@@ -212,7 +212,7 @@ try {
     await publicPage.setViewportSize({ width, height: 1000 });
     for (const route of ["/", "/contact", "/terms", "/login"]) {
       await publicPage.goto(`${origin}${route}`, {
-        waitUntil: "networkidle",
+        waitUntil: "domcontentloaded",
         timeout: 90000,
       });
       await verifyBounds(publicPage, `${route} ${width}`);

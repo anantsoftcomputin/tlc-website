@@ -16,8 +16,8 @@ Deliver a coherent, mobile-first TLC experience with subtle gradients, readable 
 - [x] Implement Google hotel discovery and honest rate handling; preserve the existing TBO integration.
 - [x] Repair admin/employee typography, navigation, tables, forms, cards, responsive grids and overflow.
 - [x] Test hotel fallbacks, export privacy and relevant business behavior.
-- [ ] Run production build and inspect representative public/planner/admin pages at phone, tablet and desktop widths.
-- [ ] Save screenshots and sample PDF, document results and remaining configuration, and commit checkpoints.
+- [x] Run production build and inspect representative public/planner/admin pages at phone, tablet and desktop widths.
+- [x] Save screenshots and sample PDF, document results and remaining configuration, and commit checkpoints.
 
 ## Decisions and constraints
 
@@ -66,3 +66,16 @@ Read this file, run `git status --short`, and inspect the latest checkpoint comm
 - Live Google hotel discovery: **passed for Tokyo** with an empty hotel catalogue, actual hotel Place IDs and attributed photo references. This test performs no Firebase or supplier writes. The optional rate API is tested with fixtures because no SerpApi key is configured.
 - First authenticated admin browser run passed **42 screen/width combinations** across owner/employee, CRM board/list, quotes, quote builder, customers, finance, team and marketing. Subsequent refinements are being checked against the production build to avoid development hot-reload races.
 - Final verification in progress: production build, final browser runs, PDF/privacy checks and retained screenshots/artifacts. Temporary previews and emulator data are local only.
+
+### Checkpoint 3 — completed review and handoff
+
+- Second checkpoint committed as `9ecc3a1`; implementation and review history are durable in Git.
+- Final production browser runs passed: **42 authenticated owner/employee page/width combinations**, public home/contact/terms/login at 390/768/1440px, and the itinerary workspace at 390/768/1024/1440px.
+- PDF browser verification passed, including contact details, office address, planning conditions, all days, hiding app chrome and excluding private notes/budget. The retained sample is a six-page synthetic Bali itinerary.
+- Google hotel card verification passed: exact-date comparison display, unavailable rates and hiding stale comparison amounts.
+- Live local API integration passed: **eight real Tokyo hotels**, ID-only persistent snapshots, and a working **302 photo proxy** to Google's image host with no key sent to the browser. Only demo-emulator search/rate-limit records were written; the temporary search was deleted. No customer booking, supplier reservation, payment or message was created.
+- Removed supplier-test notices and neural-ranking claims when Google replaces staging hotel results. Google cards describe the hotels as options to explore, with suitability and availability still to be confirmed.
+- Final production build includes lint and type checking; all applicable unit checks passed. Browser QA waits for actual page content rather than Firebase's long-lived network connections.
+- Review files are in `artifacts/premium-ui/`. See that directory's README for verification and reproducible commands.
+- **External configuration still needed for numeric Google Hotels comparisons:** add `SERPAPI_API_KEY` to the server environment. The adapter and failure/occupancy/stale-price behavior are implemented and tested; no rate-provider account was created and no key was invented. Existing Google Places discovery works without this additional setting.
+- Changes are being committed and pushed to the existing GitHub repository. No manual production deployment has been performed, and the live site's deployment status is not claimed by this log.

@@ -66,7 +66,7 @@ describe("Google hotels while supplier availability is pending", () => {
     expect(result.options[0].image).not.toContain("places-key");
   });
   it("sends exact dates and guests to the rate provider and labels returned rates as comparisons", async () => {
-    const http = vi.fn(async (_request: RequestInfo | URL) =>
+    const http = vi.fn<typeof fetch>().mockResolvedValue(
       Response.json({
         properties: [
           {

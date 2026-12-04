@@ -115,6 +115,20 @@ export async function searchVacations(
           ...google.options,
           ...result.options.filter((option) => option.kind !== "hotel"),
         ];
+        result.recommendation = { method: "rules" };
+        result.notices = result.notices.filter(
+          (notice) =>
+            /flights?/i.test(notice) && !notice.startsWith("Preview:"),
+        );
+        if (
+          result.options.some(
+            (option) =>
+              option.kind === "flight" && option.availability === "test",
+          )
+        )
+          result.notices.push(
+            "Flight options are from the supplier test environment. TLC will check real availability before quoting.",
+          );
         const retainedIds = new Set(result.options.map((option) => option.id));
         result.evidence = result.evidence.filter((item) =>
           retainedIds.has(item.optionId),

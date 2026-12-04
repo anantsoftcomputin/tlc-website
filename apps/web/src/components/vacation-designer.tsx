@@ -709,9 +709,11 @@ export function VacationDesigner({
             </div>
           )}
           <p className="vacation-notice">
-            {result.recommendation?.method === "tlc-model"
-              ? "Ordered around your stated preferences. TLC will confirm suitability and availability."
-              : "Matched to your selected interests and hotel preferences."}
+            {result.options.some((option) => option.source)
+              ? "Hotels found for your destination. TLC will confirm the fit for your rooms, facilities and travel dates."
+              : result.recommendation?.method === "tlc-model"
+                ? "Ordered around your stated preferences. TLC will confirm suitability and availability."
+                : "Matched to your selected interests and hotel preferences."}
           </p>
           {result.notices.map((notice) => (
             <p className="vacation-notice" key={notice}>
@@ -740,7 +742,9 @@ export function VacationDesigner({
               <div key={kind}>
                 <h3>
                   {kind === "hotel"
-                    ? "Stays matched to your preferences"
+                    ? options.some((option) => option.source)
+                      ? "Hotels to explore for your trip"
+                      : "Stays matched to your preferences"
                     : kind === "flight"
                       ? "Flight options"
                       : "Itineraries to make your own"}
