@@ -45,8 +45,14 @@ export function LeadAssistPanel({
 
   async function copyReply() {
     if (!suggestions?.draftReply) return;
-    await navigator.clipboard.writeText(suggestions.draftReply);
-    setNotice("Draft copied. Review it before sending.");
+    try {
+      await navigator.clipboard.writeText(suggestions.draftReply);
+      setNotice("Draft copied. Review it before sending.");
+    } catch {
+      setNotice(
+        "Clipboard access is unavailable. Select the draft text and copy it manually.",
+      );
+    }
   }
 
   return (

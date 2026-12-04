@@ -134,6 +134,10 @@ service cloud.firestore {
       match /inquiries/{inquiryId} { allow read: if isSelf(uid); allow write: if false; }
     }
 
+    // Push signing keys and opaque device endpoints are accessible only through authenticated server APIs.
+    match /orgPushKeys/{orgId} { allow read, write: if false; }
+    match /pushSubscriptions/{id} { allow read, write: if false; }
+
     match /auditLogs/{id} { allow read: if hasRole(['super_admin', 'owner', 'manager', 'admin', 'accounts']) && sameOrg(resource.data); allow create, update, delete: if false; }
     match /analyticsDaily/{id} { allow read: if isCRMReader() && sameOrg(resource.data); allow write: if false; }
     match /analyticsStaff/{id} { allow read: if isCRMReader() && sameOrg(resource.data); allow write: if false; }

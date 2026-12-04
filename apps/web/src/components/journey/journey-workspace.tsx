@@ -54,6 +54,7 @@ import {
 import { TripBrief } from "./trip-brief";
 import { JourneyDetails } from "./journey-details";
 import { JourneyExportDialog } from "./journey-export-dialog";
+import { PlanningLoader } from "./planning-loader";
 
 type Message = { role: "user" | "assistant"; content: string };
 /** "2026-12-02" reads as "2 Dec 2026"; a range in one month reads as "2 – 7 Dec 2026". */
@@ -77,12 +78,14 @@ export function JourneyWorkspace({
   initialPlanId = "",
   initialView = "itinerary",
   signedIn = false,
+  guestName,
 }: {
   destinations: PlanningDestination[];
   initialPrompt?: string;
   initialPlanId?: string;
   initialView?: "itinerary" | "quote";
   signedIn?: boolean;
+  guestName?: string;
 }) {
   const [sessionId, setSessionId] = useState("");
   const [record, setRecord] = useState<JourneyRecord>();
@@ -90,6 +93,14 @@ export function JourneyWorkspace({
   const [messages, setMessages] = useState<Message[]>([greeting]);
   const [text, setText] = useState("");
   const [busy, setBusy] = useState(false);
+  const [planningQuery, setPlanningQuery] = useState("");
+  const mounted = useRef(true);
+  useEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+    };
+  }, []);
   const [booting, setBooting] = useState(true);
   const [error, setError] = useState("");
   const [tab, setTab] = useState<string>(initialView);
@@ -179,8 +190,9 @@ export function JourneyWorkspace({
   async function send(value: string, sid = sessionId, current = record) {
     if (!value.trim() || busy || !sid) return;
     // On a phone the conversation and the itinerary are separate views.
-    setMobilePane("chat");
+    setMobilePane("plan");
     setBusy(true);
+    setPlanningQuery(value);
     setError("");
     setText("");
     setMessages((items) => [...items, { role: "user", content: value }]);
@@ -204,15 +216,18 @@ export function JourneyWorkspace({
         },
         sid,
       );
+      if (!mounted.current) return;
       if (result.record) {
         accept(result.record);
         setTab("itinerary");
         setChanges(result.changes || []);
-      } else
+      } else {
+        setMobilePane("chat");
         setMessages((items) => [
           ...items,
           { role: "assistant", content: result.message },
         ]);
+      }
       setRecommendation(result.recommendation);
       setQuestion(result.question || "");
       setSuggestions(result.suggestions || []);
@@ -234,6 +249,7 @@ export function JourneyWorkspace({
       );
       setText(value);
     } finally {
+      setPlanningQuery("");
       setBusy(false);
     }
   }
@@ -274,7 +290,12 @@ export function JourneyWorkspace({
         if (!active) return;
         setSaved(data.records || []);
         if (prompt) {
-          await send(prompt, session.sessionId, undefined);
+          const previous = initialPlanId
+            ? data.records?.find(
+                (item: JourneyRecord) => item.id === initialPlanId,
+              )
+            : undefined;
+          await send(prompt, session.sessionId, previous);
         } else {
           let id = initialPlanId;
           try {
@@ -320,6 +341,12 @@ export function JourneyWorkspace({
   }, [messages, busy]);
   async function save(next = plan, replanBrief?: JourneyBrief) {
     if (!next || !record) return;
+    if (replanBrief) {
+      setPlanningQuery(
+        `Refining ${next.title} around your updated trip details`,
+      );
+      setMobilePane("plan");
+    }
     setBusy(true);
     setError("");
     try {
@@ -337,6 +364,7 @@ export function JourneyWorkspace({
         reason instanceof Error ? reason.message : "Could not save changes.",
       );
     } finally {
+      setPlanningQuery("");
       setBusy(false);
     }
   }
@@ -676,7 +704,19 @@ export function JourneyWorkspace({
               <Link href="/contact">Contact TLC</Link>
             </div>
           )}
-          {booting && !plan ? (
+          {planningQuery ? (
+            <PlanningLoader
+              query={planningQuery}
+              signedIn={signedIn}
+              guestName={guestName}
+              loginHref={`/login?${new URLSearchParams({ next: record ? `/plan-my-trip?plan=${record.id}&view=itinerary` : "/plan-my-trip?view=itinerary" })}`}
+              onLogin={() => {
+                try {
+                  sessionStorage.setItem("tlc-planner-prompt", planningQuery);
+                } catch {}
+              }}
+            />
+          ) : booting && !plan ? (
             <div className="journey-loading">
               <LoaderCircle className="spin" />
               <p>Getting your planning space ready…</p>

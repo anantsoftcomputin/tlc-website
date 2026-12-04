@@ -1,3 +1,5 @@
+import { getAdminFirestore } from "@/lib/firebase/admin";
+import { readLeadWorkspace } from "@/lib/crm/lead-actions";
 import { JourneyPlanPanel } from "@/components/admin/journey-plan-panel";
 import {
   ArrowLeft,
@@ -8,6 +10,8 @@ import {
   MapPin,
   Phone,
   UserRound,
+  FilePlus2,
+  Route,
 } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -20,7 +24,7 @@ import { FirestoreLeadRepository } from "@/repositories/firebase/firestore-lead-
 
 const managerRoles = new Set(["super_admin", "owner", "manager", "admin"]);
 function formatDate(value?: string) {
-  return value
+  return value && Date.parse(value) > 0
     ? new Intl.DateTimeFormat("en-IN", {
         dateStyle: "medium",
         timeStyle: "short",
@@ -47,13 +51,47 @@ export default async function LeadDetailPage({
   ]);
   if (!detail) notFound();
   const { lead, customer, activities } = detail;
+  const workspace = await readLeadWorkspace(getAdminFirestore(), user, lead.id);
+  const authorIds = [
+    ...new Set([
+      lead.assignedUid,
+      ...activities.map((activity) => activity.by),
+    ]),
+  ].filter((id) => /^[\w-]{1,160}$/.test(id));
+  const authors = authorIds.length
+    ? await getAdminFirestore().getAll(
+        ...authorIds.map((id) =>
+          getAdminFirestore().collection("users").doc(id),
+        ),
+      )
+    : [];
+  const authorNames = new Map(
+    authors
+      .filter((doc) => doc.data()?.orgId === user.orgId)
+      .map((doc) => [
+        doc.id,
+        String(doc.data()?.displayName || doc.data()?.email || "TLC team"),
+      ]),
+  );
+  const canWrite = hasPermission(user.role, "crm:write");
 
   return (
-    <>
-      <Link className="admin-back" href="/admin/crm">
-        <ArrowLeft />
-        Lead pipeline
-      </Link>
+    <div className="lead-detail-page">
+      <nav className="lead-detail-navigation" aria-label="Lead navigation">
+        <Link className="admin-back" href="/admin/crm">
+          <ArrowLeft />
+          Lead pipeline
+        </Link>
+        {hasPermission(user.role, "quotes:write") && (
+          <Link
+            className="button primary"
+            href={`/admin/quotes/new?leadId=${encodeURIComponent(lead.id)}`}
+          >
+            <FilePlus2 size={18} />
+            Create a quote
+          </Link>
+        )}
+      </nav>
       <header className="lead-detail-hero">
         <div>
           <p className="eyebrow">
@@ -72,19 +110,41 @@ export default async function LeadDetailPage({
         </div>
         <aside>
           <span className={`status-pill status-${lead.status}`}>
-            {lead.status}
+            {lead.status.replaceAll("_", " ")}
           </span>
+          <small>Estimated holiday value</small>
           <strong>
             <IndianRupee />
             {lead.valueEstimate.toLocaleString("en-IN")}
           </strong>
-          <small>Expected margin {lead.expectedMargin}%</small>
+          <small>
+            Assigned to {authorNames.get(lead.assignedUid) || "TLC consultant"}
+          </small>
         </aside>
       </header>
       <div className="lead-detail-grid">
-        <main>
+        <div className="lead-detail-primary">
+          <LeadWorkspace
+            key={lead.id}
+            lead={lead}
+            customer={customer}
+            assignees={assignees}
+            canReassign={canReassign}
+            canWrite={canWrite}
+            initialReminders={workspace.reminders}
+            initialConversations={workspace.conversations}
+          />
           {lead.requirement.journey && (
-            <JourneyPlanPanel journey={lead.requirement.journey} />
+            <details className="crm-itinerary">
+              <summary>
+                <Route size={20} />
+                <span>
+                  <b>The client’s itinerary</b>
+                  <small>Open the saved day-by-day travel brief</small>
+                </span>
+              </summary>
+              <JourneyPlanPanel journey={lead.requirement.journey} />
+            </details>
           )}
           {(
             lead.requirement.vacationShortlists ||
@@ -119,11 +179,26 @@ export default async function LeadDetailPage({
                 <h3>{customer.name}</h3>
                 <p>
                   <Phone />
-                  {customer.phones.join(", ") || "No phone"}
+                  {customer.phones.length
+                    ? customer.phones.map((phone) => (
+                        <a
+                          key={phone}
+                          href={`tel:${phone.replace(/[^+\d]/g, "")}`}
+                        >
+                          {phone}
+                        </a>
+                      ))
+                    : "No phone"}
                 </p>
                 <p>
                   <Mail />
-                  {customer.emails.join(", ") || "No email"}
+                  {customer.emails.length
+                    ? customer.emails.map((email) => (
+                        <a key={email} href={`mailto:${email}`}>
+                          {email}
+                        </a>
+                      ))
+                    : "No email"}
                 </p>
                 <p>
                   <MapPin />
@@ -159,7 +234,8 @@ export default async function LeadDetailPage({
                       <b>{activity.type.replace(/([A-Z])/g, " $1")}</b>
                       <p>{activity.body}</p>
                       <small>
-                        {formatDate(activity.ts)} · {activity.by}
+                        {formatDate(activity.ts)} IST ·{" "}
+                        {authorNames.get(activity.by) || "TLC team"}
                       </small>
                     </div>
                   </li>
@@ -175,13 +251,8 @@ export default async function LeadDetailPage({
               </div>
             )}
           </section>
-        </main>
-        <aside>
-          <LeadAssistPanel
-            canGenerate={hasPermission(user.role, "crm:write")}
-            leadId={lead.id}
-            suggestions={lead.aiSuggestions}
-          />
+        </div>
+        <aside className="lead-detail-sidebar">
           <section className="lead-sla-card">
             <h2>
               <CalendarClock />
@@ -270,15 +341,13 @@ export default async function LeadDetailPage({
               </div>
             ) : null}
           </section>
+          <LeadAssistPanel
+            canGenerate={hasPermission(user.role, "crm:write")}
+            leadId={lead.id}
+            suggestions={lead.aiSuggestions}
+          />
         </aside>
       </div>
-      {hasPermission(user.role, "crm:write") && (
-        <LeadWorkspace
-          lead={lead}
-          assignees={assignees}
-          canReassign={canReassign}
-        />
-      )}
-    </>
+    </div>
   );
 }

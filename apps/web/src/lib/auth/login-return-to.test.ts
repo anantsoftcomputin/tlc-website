@@ -10,6 +10,15 @@ describe("login return destination", () => {
       "/plan-my-trip?view=quote",
     );
   });
+  it("returns to personal trip planning after sign-in", () => {
+    expect(loginReturnTo("/plan-my-trip?view=itinerary")).toBe(
+      "/plan-my-trip?view=itinerary",
+    );
+    expect(loginReturnTo("/plan-my-trip?plan=trip_123&view=itinerary")).toBe(
+      "/plan-my-trip?plan=trip_123&view=itinerary",
+    );
+    expect(loginReturnTo("/plan-my-trip")).toBe("/plan-my-trip");
+  });
   it("preserves supported account connection handoffs", () => {
     for (const service of ["travel", "whatsapp"]) {
       const path = `/connect-${service}?token=${"a".repeat(64)}`;

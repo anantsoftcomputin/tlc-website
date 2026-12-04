@@ -21,6 +21,7 @@ export default async function PlanPage({
   }>;
 }) {
   const params = await searchParams;
+  const user = await getSessionUser();
   const { destinations, trips } = await getPublicContent();
   if (params.mode === "search")
     return <VacationDesigner destinations={destinations} />;
@@ -35,7 +36,8 @@ export default async function PlanPage({
       }
       initialPlanId={params.plan || ""}
       initialView={params.view === "quote" ? "quote" : "itinerary"}
-      signedIn={Boolean(await getSessionUser())}
+      signedIn={Boolean(user)}
+      guestName={user?.name?.trim().split(/\s+/)[0]}
     />
   );
 }

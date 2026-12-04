@@ -246,7 +246,7 @@ export class FirestoreLeadRepository implements LeadRepository {
     )
       return null;
     const [customerSnapshot, activitySnapshot] = await Promise.all([
-      this.database.collection("customers").doc(lead.customerId).get(),
+      lead.customerId ? this.database.collection("customers").doc(lead.customerId).get() : Promise.resolve(null),
       snapshot.ref
         .collection("activities")
         .orderBy("ts", "desc")
@@ -254,7 +254,7 @@ export class FirestoreLeadRepository implements LeadRepository {
         .get(),
     ]);
     const customer =
-      customerSnapshot.data()?.orgId === this.orgId
+      customerSnapshot && customerSnapshot.data()?.orgId === this.orgId
         ? mapCustomer(customerSnapshot)
         : null;
     const activities = activitySnapshot.docs

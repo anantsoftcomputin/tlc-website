@@ -1,4 +1,5 @@
 import { refreshCustomerProfile } from "./customer-profile.js";
+import { supervisorAlertKey } from "./supervisor-alert-key.js";
 import { readQueryPages } from "./query-pages.js";
 import { evaluateSupervisor } from "@tlc/ai-core";
 import { getFirestore } from "firebase-admin/firestore";
@@ -63,11 +64,13 @@ async function runSupervisor(orgId?: string) {
       marginPct: data.expectedMargin,
     });
     for (const item of findings) {
-      const dedupeKey = `${item.ruleKey}:${lead.id}`;
+      const { id: alertId, dedupeKey } = supervisorAlertKey(
+        item.ruleKey,
+        lead.id,
+        data.sla?.nextFollowUpAt || data.nextFollowUpAt,
+      );
       activeKeys.add(dedupeKey);
-      const ref = database
-        .collection("alerts")
-        .doc(`${item.ruleKey.toLowerCase()}-${lead.id}`);
+      const ref = database.collection("alerts").doc(alertId);
       const existing = await ref.get();
       if (existing.data()?.status === "resolved") continue;
       const oldSeverity = String(existing.data()?.severity || "LOW");
@@ -180,7 +183,19 @@ export const updateAlertStatus = onCall(
     if (!request.auth)
       throw new HttpsError("unauthenticated", "Authentication is required.");
     const role = String(request.auth.token.role || "");
-    if (!["super_admin", "owner", "manager", "admin", "sales", "travel_consultant", "accounts", "marketing"].includes(role)) throw new HttpsError("permission-denied", "Alert write access required.");
+    if (
+      ![
+        "super_admin",
+        "owner",
+        "manager",
+        "admin",
+        "sales",
+        "travel_consultant",
+        "accounts",
+        "marketing",
+      ].includes(role)
+    )
+      throw new HttpsError("permission-denied", "Alert write access required.");
     const orgId = request.auth.token.orgId;
     if (typeof orgId !== "string")
       throw new HttpsError("failed-precondition", "Organization is missing.");

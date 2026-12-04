@@ -8,6 +8,19 @@ import {
 } from "@firebase/rules-unit-testing";
 import { doc, getDoc, setDoc, updateDoc } from "firebase/firestore";
 
+it("keeps push signing keys and device subscriptions server-only for every role", async () => {
+  await environment.withSecurityRulesDisabled(async context => {
+    await setDoc(doc(context.firestore(), "orgPushKeys", "tlc-vacations"), { publicKey: "fixture-public", privateKey: "fixture-private" });
+    await setDoc(doc(context.firestore(), "pushSubscriptions", "fixture-device"), { orgId: "tlc-vacations", uid: "owner", subscription: { endpoint: "fixture-only" } });
+  });
+  for (const role of ["owner", "sales", "customer"]) {
+    const db = environment.authenticatedContext(role, { role, orgId: "tlc-vacations" }).firestore();
+    await assertFails(getDoc(doc(db, "orgPushKeys", "tlc-vacations")));
+    await assertFails(getDoc(doc(db, "pushSubscriptions", "fixture-device")));
+    await assertFails(updateDoc(doc(db, "pushSubscriptions", "fixture-device"), { uid: role }));
+  }
+});
+
 let environment: RulesTestEnvironment;
 
 beforeAll(async () => {

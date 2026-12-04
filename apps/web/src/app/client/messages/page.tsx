@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { PushPreferences } from "@/components/dashboard/push-preferences";
 import { requireClientUser } from "@/lib/auth/session";
 import { clientConversations } from "@/repositories/firebase/client-communications";
 import {
@@ -29,6 +30,7 @@ export default async function ClientMessagesPage() {
         </p>
         <ClientMessageForm />
       </section>
+      <PushPreferences />
       {!threads.length && (
         <p className="workspace-empty">Your conversations will appear here.</p>
       )}
