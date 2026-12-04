@@ -28,7 +28,7 @@
   gap: 7px;
   margin: 0;
   color: #666;
-  font-size: 13px;
+  font-size: 0.875rem;
 }
 .market-tour-title p svg {
   width: 16px;
@@ -48,7 +48,7 @@
   background: #fff;
   color: #444;
   font: inherit;
-  font-size: 12px;
+  font-size: 0.875rem;
   font-weight: 700;
 }
 .market-tour-title button svg {
@@ -88,7 +88,7 @@
   border-radius: 5px;
   background: #fff;
   color: #333;
-  font-size: 11px;
+  font-size: 0.875rem;
   font-weight: 800;
 }
 .market-tour-nav {
@@ -107,7 +107,7 @@
   padding: 16px 0 13px;
   border-bottom: 3px solid transparent;
   color: #444;
-  font-size: 12px;
+  font-size: 0.875rem;
   font-weight: 750;
 }
 .market-tour-nav a:hover {
@@ -170,12 +170,12 @@
 }
 .market-tour-facts small {
   color: #858585;
-  font-size: 10px;
+  font-size: 0.875rem;
 }
 .market-tour-facts b {
   overflow: hidden;
   color: #333;
-  font-size: 12px;
+  font-size: 0.875rem;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -193,7 +193,7 @@
   border-radius: 5px;
   background: #edf8f2;
   color: #207047;
-  font-size: 11px;
+  font-size: 0.875rem;
   font-weight: 750;
 }
 .market-tour-benefits svg {
@@ -201,7 +201,7 @@
 }
 .market-tour-itinerary > header > span {
   color: var(--tlc-red);
-  font-size: 11px;
+  font-size: 0.875rem;
   font-weight: 800;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -226,7 +226,7 @@
 }
 .market-tour-itinerary summary span {
   color: var(--tlc-red);
-  font-size: 11px;
+  font-size: 0.875rem;
   font-weight: 800;
 }
 .market-tour-itinerary summary b {
@@ -241,7 +241,7 @@
 }
 .market-tour-itinerary details > p {
   margin: 0 25px 18px 82px;
-  font-size: 13px;
+  font-size: 0.875rem;
 }
 .market-tour-included > div {
   display: grid;
@@ -253,7 +253,7 @@
   align-items: flex-start;
   gap: 8px;
   margin: 0;
-  font-size: 13px;
+  font-size: 0.875rem;
 }
 .market-tour-included p svg {
   width: 17px;
@@ -283,7 +283,7 @@
 }
 .market-tour-note p {
   margin: 0;
-  font-size: 13px;
+  font-size: 0.875rem;
 }
 .market-tour-review {
   display: grid;
@@ -326,7 +326,7 @@
 }
 .market-booking-card > span {
   color: var(--tlc-red);
-  font-size: 11px;
+  font-size: 0.875rem;
   font-weight: 800;
   text-transform: uppercase;
   letter-spacing: 0.06em;
@@ -337,7 +337,7 @@
 }
 .market-booking-card > p {
   margin: 0;
-  font-size: 12px;
+  font-size: 0.875rem;
   line-height: 1.55;
 }
 .market-booking-card dl {
@@ -352,11 +352,11 @@
 }
 .market-booking-card dt {
   color: #777;
-  font-size: 11px;
+  font-size: 0.875rem;
 }
 .market-booking-card dd {
   margin: 0;
-  font-size: 11px;
+  font-size: 0.875rem;
   font-weight: 750;
   text-align: right;
 }
@@ -374,7 +374,7 @@
   padding: 11px;
   border: 1px solid #ccc;
   border-radius: 5px;
-  font-size: 12px;
+  font-size: 0.875rem;
   font-weight: 750;
 }
 .market-booking-card > a svg {
@@ -387,7 +387,7 @@
   gap: 6px;
   margin-top: 15px;
   color: #777;
-  font-size: 10px;
+  font-size: 0.875rem;
   line-height: 1.4;
 }
 .market-booking-card > small svg {
@@ -495,13 +495,13 @@
     width: 18px;
   }
   .market-tour-facts b {
-    font-size: 10px;
+    font-size: 0.875rem;
   }
   .market-tour-layout h2 {
     font-size: 22px;
   }
   .market-tour-layout p {
-    font-size: 13px;
+    font-size: 0.875rem;
   }
   .market-tour-itinerary summary {
     grid-template-columns: 54px 1fr 18px;
@@ -545,15 +545,15 @@
   }
   .market-mobile-enquire small {
     color: #777;
-    font-size: 9px;
+    font-size: 0.875rem;
   }
   .market-mobile-enquire b {
-    font-size: 11px;
+    font-size: 0.875rem;
   }
   .market-mobile-enquire .button {
     min-height: 40px;
     padding: 0 14px;
-    font-size: 11px;
+    font-size: 0.875rem;
   }
   .tr-home,
   .market-listing-page,
@@ -600,7 +600,7 @@
   margin: auto;
 }
 .market-place-hero > div > span {
-  font-size: 12px;
+  font-size: 0.875rem;
   font-weight: 800;
   letter-spacing: 0.1em;
   text-transform: uppercase;
@@ -669,12 +669,12 @@
 }
 .market-place-facts small {
   color: #888;
-  font-size: 10px;
+  font-size: 0.875rem;
 }
 .market-place-facts b {
   margin-top: 3px;
   overflow: hidden;
-  font-size: 11px;
+  font-size: 0.875rem;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -686,7 +686,7 @@
 }
 .market-place-intro > div > span {
   color: var(--tlc-red);
-  font-size: 11px;
+  font-size: 0.875rem;
   font-weight: 800;
   text-transform: uppercase;
   letter-spacing: 0.08em;
@@ -714,7 +714,7 @@
 }
 .market-place-intro aside p {
   color: #666;
-  font-size: 12px;
+  font-size: 0.875rem;
 }
 .market-place-intro aside a {
   display: flex;
@@ -725,7 +725,7 @@
   border: 1px solid #ccc;
   border-radius: 5px;
   background: #fff;
-  font-size: 12px;
+  font-size: 0.875rem;
   font-weight: 750;
 }
 .market-place-intro aside svg {
@@ -747,7 +747,7 @@
 }
 .market-place-highlights article > span {
   color: var(--tlc-red);
-  font-size: 11px;
+  font-size: 0.875rem;
   font-weight: 850;
 }
 .market-place-highlights h3 {
@@ -758,7 +758,7 @@
 .market-place-highlights p {
   margin: 0;
   color: #676767;
-  font-size: 12px;
+  font-size: 0.875rem;
   line-height: 1.6;
 }
 .market-place-empty {
@@ -794,7 +794,7 @@
     font-size: 3rem;
   }
   .market-place-hero p {
-    font-size: 13px;
+    font-size: 0.875rem;
   }
   .market-place-hero > small {
     display: none;
@@ -813,7 +813,7 @@
     border-bottom: 1px solid #ddd;
   }
   .market-place-facts b {
-    font-size: 9.5px;
+    font-size: 0.875rem;
   }
   .market-place-facts svg {
     width: 18px;
@@ -834,7 +834,7 @@
     font-size: 15px;
   }
   .market-place-highlights p {
-    font-size: 10.5px;
+    font-size: 0.875rem;
   }
 }
 
@@ -873,7 +873,7 @@
   padding: 10px 16px;
   border-radius: 5px;
   background: var(--tlc-red);
-  font-size: 12px;
+  font-size: 0.875rem;
   font-weight: 800;
 }
 .market-footer-main {
@@ -888,7 +888,7 @@
   margin: 0 0 17px;
   color: #fff;
   font-family: var(--body);
-  font-size: 13px;
+  font-size: 0.875rem;
 }
 .market-footer-main nav {
   display: flex;
@@ -897,7 +897,7 @@
 }
 .market-footer-main nav a {
   color: #bbb;
-  font-size: 12px;
+  font-size: 0.875rem;
 }
 .market-footer-main nav a:hover {
   color: #fff;
@@ -914,7 +914,7 @@
 .market-footer-brand p {
   margin: 0 0 8px;
   color: #bbb;
-  font-size: 12px;
+  font-size: 0.875rem;
   line-height: 1.55;
 }
 .market-footer-brand > a {
@@ -922,7 +922,7 @@
   align-items: center;
   gap: 7px;
   color: #ddd;
-  font-size: 11px;
+  font-size: 0.875rem;
 }
 .market-footer-brand svg {
   width: 14px;
@@ -934,7 +934,7 @@
   gap: 7px;
   margin: 0 0 14px;
   color: #bbb;
-  font-size: 11px;
+  font-size: 0.875rem;
   line-height: 1.6;
 }
 .market-footer-office p svg {
@@ -944,7 +944,7 @@
 }
 .market-footer-office > small {
   color: #888;
-  font-size: 10px;
+  font-size: 0.875rem;
   line-height: 1.5;
 }
 .market-footer-bottom {
@@ -954,7 +954,7 @@
   padding: 17px max(var(--gutter), calc((100% - 1200px) / 2));
   border-top: 1px solid #404040;
   color: #888;
-  font-size: 10px;
+  font-size: 0.875rem;
 }
 @media (max-width: 1000px) {
   .market-footer-main {
@@ -969,7 +969,7 @@
     padding: 20px 14px;
   }
   .market-footer-confidence small {
-    font-size: 9px;
+    font-size: 0.875rem;
   }
   .market-footer-confidence > a {
     flex: none;

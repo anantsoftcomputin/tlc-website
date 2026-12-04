@@ -16,7 +16,7 @@
   overflow: hidden;
 }
 .workspace-kicker {
-  font-size: 10px !important;
+  font-size: 0.875rem !important;
   letter-spacing: 0.18em;
   font-weight: 800;
   color: #95643b !important;
@@ -44,7 +44,7 @@
   flex-shrink: 0;
 }
 .workspace-hero-aside > span {
-  font-size: 12px;
+  font-size: 0.875rem;
   color: #7b7066;
 }
 .workspace-hero-aside a {
@@ -55,7 +55,7 @@
   border-radius: 8px;
   background: #7b252b;
   color: white;
-  font-size: 12px;
+  font-size: 0.875rem;
   font-weight: 700;
 }
 .workspace-stat-grid {
@@ -72,7 +72,7 @@
   gap: 12px;
 }
 .workspace-stat-grid article > span {
-  font-size: 12px;
+  font-size: 0.875rem;
   color: #766e65;
   font-weight: 600;
 }
@@ -84,7 +84,7 @@
   overflow-wrap: anywhere;
 }
 .workspace-stat-grid small {
-  font-size: 11px;
+  font-size: 0.875rem;
   color: #94877c;
 }
 .workspace-pulse {
@@ -94,7 +94,7 @@
   border-bottom: 1px solid #e6e0d6;
   padding: 0 4px 24px;
   color: #88786a;
-  font-size: 12px;
+  font-size: 0.875rem;
 }
 .workspace-pulse b {
   color: #432c29;
@@ -138,11 +138,11 @@
   color: #9b6a48;
 }
 .workspace-tools strong {
-  font-size: 13px;
+  font-size: 0.875rem;
   color: #362d27;
 }
 .workspace-tools p {
-  font-size: 11px;
+  font-size: 0.875rem;
   color: #8d8075;
   margin: 0;
   line-height: 1.6;
@@ -182,7 +182,7 @@
 }
 .workspace-panel header p {
   color: #95877a;
-  font-size: 11px;
+  font-size: 0.875rem;
   margin: 7px 0 0;
 }
 .workspace-panel header > svg,
@@ -218,11 +218,11 @@
   height: 17px;
 }
 .workspace-list strong {
-  font-size: 12px;
+  font-size: 0.875rem;
   color: #46352c;
 }
 .workspace-list p {
-  font-size: 11px;
+  font-size: 0.875rem;
   color: #988b7e;
   line-height: 1.6;
   max-width: 420px;
@@ -233,11 +233,11 @@
   overflow: hidden;
 }
 .workspace-list small {
-  font-size: 10px;
+  font-size: 0.875rem;
   color: #9c7c63;
 }
 .workspace-status {
-  font-size: 10px;
+  font-size: 0.875rem;
   white-space: nowrap;
   margin-left: auto;
   background: #f4f1eb;
@@ -248,7 +248,7 @@
 .workspace-empty {
   padding: 36px 24px;
   color: #94887e;
-  font-size: 13px;
+  font-size: 0.875rem;
   display: flex;
   gap: 12px;
   align-items: center;
@@ -272,7 +272,7 @@
 }
 .workspace-notice p {
   color: #917961;
-  font-size: 13px;
+  font-size: 0.875rem;
   line-height: 1.7;
 }
 .workspace-notice svg {
@@ -287,7 +287,7 @@
 .workspace-form label {
   display: grid;
   gap: 8px;
-  font-size: 12px;
+  font-size: 0.875rem;
   color: #786858;
 }
 .workspace-form input,
@@ -306,7 +306,7 @@
   justify-self: start;
 }
 .workspace-form p {
-  font-size: 12px;
+  font-size: 0.875rem;
   line-height: 1.6;
   color: #786858;
 }
@@ -342,7 +342,7 @@
   display: flex;
   gap: 28px;
   flex-wrap: wrap;
-  font-size: 12px;
+  font-size: 0.875rem;
   font-weight: 600;
   color: #7a6858;
 }
@@ -350,7 +350,7 @@
   display: grid;
   gap: 6px;
   text-align: right;
-  font-size: 11px;
+  font-size: 0.875rem;
   color: #a48b78;
 }
 .client-topbar button {
@@ -373,7 +373,7 @@
   justify-content: space-between;
   gap: 16px;
   color: #9a8877;
-  font-size: 11px;
+  font-size: 0.875rem;
 }
 .client-hero {
   background: #eee7db;
@@ -400,7 +400,7 @@
   justify-content: space-between;
   gap: 18px;
   border-bottom: 1px solid #eee7df;
-  font-size: 12px;
+  font-size: 0.875rem;
 }
 .client-record > span {
   display: flex;
@@ -409,7 +409,7 @@
   color: #9a7556;
 }
 .client-record p {
-  font-size: 11px;
+  font-size: 0.875rem;
   color: #938273;
   margin: 6px 0;
   line-height: 1.6;
@@ -436,7 +436,7 @@
 }
 .client-bookings p,
 .client-bookings details {
-  font-size: 12px;
+  font-size: 0.875rem;
   color: #9b816a;
   line-height: 1.7;
 }
@@ -445,10 +445,10 @@
   border-top: 1px solid #eee6dd;
   display: grid;
   gap: 8px;
-  font-size: 12px;
+  font-size: 0.875rem;
 }
 .client-service small {
-  font-size: 11px;
+  font-size: 0.875rem;
   color: #9b8a7c;
 }
 .client-saved-banner {
@@ -467,13 +467,13 @@
   margin: 0;
 }
 .client-saved-banner p {
-  font-size: 12px;
+  font-size: 0.875rem;
   color: #967e69;
   margin: 8px 0 0;
 }
 .client-saved-banner a {
   margin-left: auto;
-  font-size: 12px;
+  font-size: 0.875rem;
   display: flex;
   align-items: center;
   gap: 12px;
@@ -484,7 +484,7 @@
   border-bottom: 1px solid #ede5dc;
 }
 .support-thread h3 {
-  font-size: 13px;
+  font-size: 0.875rem;
 }
 .support-thread small {
   font-weight: 400;
@@ -492,7 +492,7 @@
   margin-left: 8px;
 }
 .support-thread p {
-  font-size: 12px;
+  font-size: 0.875rem;
   line-height: 1.8;
   color: #8f7c6b;
   white-space: pre-wrap;
@@ -502,7 +502,7 @@
   margin: 16px 0 0;
   border-left: 2px solid #b28d6d;
   background: #faf7f2;
-  font-size: 12px;
+  font-size: 0.875rem;
 }
 .auth-options {
   display: grid;
@@ -528,7 +528,7 @@
   justify-content: space-between;
   padding: 24px;
   color: #8b413a;
-  font-size: 13px;
+  font-size: 0.875rem;
 }
 .workspace-dashboard :focus-visible,
 .client-workspace :focus-visible {
@@ -605,7 +605,7 @@
     order: 3;
     width: 100%;
     justify-content: space-between;
-    font-size: 10px;
+    font-size: 0.875rem;
     gap: 10px;
   }
   .client-hero-compass {

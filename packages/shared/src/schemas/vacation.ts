@@ -124,19 +124,33 @@ const optionSchema = z.object({
   gallery: z.array(z.string().max(1000)).max(6).optional(),
   location: z.string().max(180).optional(),
   source: z.enum(["google_places", "google_hotels"]).optional(),
-  googlePlaceId: z.string().regex(/^[A-Za-z0-9_-]{1,150}$/).optional(),
+  googlePlaceId: z
+    .string()
+    .regex(/^[A-Za-z0-9_-]{1,150}$/)
+    .optional(),
   reviewRating: z.number().min(0).max(5).optional(),
   reviewCount: z.number().int().nonnegative().optional(),
-  photoAttributions: z.array(z.object({ displayName: z.string().max(200), uri: z.string().url().max(1000).optional() })).max(10).optional(),
-  comparisonRate: z.object({
-    amount: z.number().finite().positive(),
-    currency: z.literal("INR"),
-    basis: z.enum(["night", "stay"]),
-    checkIn: z.string().date(),
-    checkOut: z.string().date(),
-    checkedAt: z.string().datetime(),
-    taxes: z.literal("Check taxes and fees on Google"),
-  }).optional(),
+  photoAttributions: z
+    .array(
+      z.object({
+        displayName: z.string().max(200),
+        uri: z.string().url().max(1000).optional(),
+      }),
+    )
+    .max(10)
+    .optional(),
+  photoMapsUri: z.string().url().max(1500).optional(),
+  comparisonRate: z
+    .object({
+      amount: z.number().finite().positive(),
+      currency: z.literal("INR"),
+      basis: z.enum(["night", "stay"]),
+      checkIn: z.string().date(),
+      checkOut: z.string().date(),
+      checkedAt: z.string().datetime(),
+      taxes: z.literal("Check taxes and fees on Google"),
+    })
+    .optional(),
   flight: z
     .object({
       cabin: z.string().max(100),

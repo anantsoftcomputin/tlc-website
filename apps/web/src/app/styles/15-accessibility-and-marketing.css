@@ -3,22 +3,22 @@
   font-size: 16px;
 }
 .admin-sidebar nav section > p {
-  font-size: 10px;
+  font-size: 0.875rem;
 }
 .admin-sidebar nav a {
   height: 43px;
-  font-size: 13px;
+  font-size: 0.875rem;
 }
 .admin-sidebar-foot a,
 .admin-sidebar-foot button {
-  font-size: 12px;
+  font-size: 0.875rem;
 }
 .admin-brand > div b {
   font-size: 15px;
 }
 .admin-brand > div span,
 .admin-topbar-context small {
-  font-size: 10.5px;
+  font-size: 0.875rem;
 }
 .admin-topbar-context b {
   font-size: 14px;
@@ -26,88 +26,88 @@
 .admin-command-trigger > span,
 .admin-quick-trigger,
 .admin-profile b {
-  font-size: 12px;
+  font-size: 0.875rem;
 }
 .admin-profile small,
 .admin-command-trigger kbd {
-  font-size: 10.5px;
+  font-size: 0.875rem;
 }
 .admin-main p {
-  font-size: 13px;
+  font-size: 0.875rem;
 }
 .admin-main small {
-  font-size: 11.5px;
+  font-size: 0.875rem;
 }
 .admin-main input,
 .admin-main select,
 .admin-main textarea,
 .admin-main button {
-  font-size: 13px;
+  font-size: 0.875rem;
 }
 .admin-main th,
 .admin-main td {
-  font-size: 12.5px;
+  font-size: 0.875rem;
 }
 .admin-main .eyebrow,
 .admin-main .admin-back {
-  font-size: 11px;
+  font-size: 0.875rem;
 }
 .admin-page-head > div > p:last-child {
-  font-size: 14px !important;
+  font-size: 14px;
   line-height: 1.6;
 }
 .admin-panel > header h2 {
-  font-size: 15px !important;
+  font-size: 15px;
 }
 .admin-panel > header p {
-  font-size: 12px !important;
+  font-size: 0.875rem;
 }
 .admin-metric span {
-  font-size: 11px;
+  font-size: 0.875rem;
 }
 .admin-metric small {
-  font-size: 12px;
+  font-size: 0.875rem;
 }
 .cms-overview span,
 .cms-overview small {
-  font-size: 11px;
+  font-size: 0.875rem;
 }
 .cms-module-grid h2 {
   font-size: 17px;
 }
 .cms-module-grid p {
-  font-size: 13px;
+  font-size: 0.875rem;
 }
 .cms-module-grid footer {
-  font-size: 11.5px;
+  font-size: 0.875rem;
 }
 .cms-list-toolbar input,
 .cms-list-toolbar select,
 .cms-list-toolbar button {
-  font-size: 12.5px;
+  font-size: 0.875rem;
 }
 .cms-list-toolbar > span {
-  font-size: 11.5px;
+  font-size: 0.875rem;
 }
 .cms-list > a > div b {
-  font-size: 13.5px;
+  font-size: 0.875rem;
 }
 .cms-list > a > div small,
 .cms-list > a > time {
-  font-size: 11.5px;
+  font-size: 0.875rem;
 }
 .cms-list > a > div code,
 .cms-list > a > em {
-  font-size: 10.5px;
+  font-size: 0.875rem;
 }
 .cms-editor-head .eyebrow {
-  font-size: 11px;
+  font-size: 0.875rem;
 }
 .cms-editor-head > div:first-child > p:last-child {
-  font-size: 13px;
+  font-size: 0.875rem;
 }
 .cms-form-card > header > span {
-  font-size: 11px;
+  font-size: 0.875rem;
 }
 .cms-form-card h2,
 .cms-publish-card h2,
@@ -115,12 +115,12 @@
   font-size: 14px;
 }
 .cms-form-card header p {
-  font-size: 12px;
+  font-size: 0.875rem;
 }
 .cms-fields label > span,
 .cms-publish-card label > span,
 .cms-media-card label > span {
-  font-size: 11.5px;
+  font-size: 0.875rem;
 }
 .cms-fields input,
 .cms-fields select,
@@ -133,16 +133,16 @@
 }
 .cms-fields label small,
 .cms-check small {
-  font-size: 11px;
+  font-size: 0.875rem;
 }
 .cms-check b {
-  font-size: 12.5px;
+  font-size: 0.875rem;
 }
 .cms-media-card > div,
 .cms-media-card > input,
 .cms-media-card > button,
 .cms-archive {
-  font-size: 12px;
+  font-size: 0.875rem;
 }
 
 @media (max-width: 700px) {
@@ -228,7 +228,7 @@
   display: grid;
 }
 .marketing-readiness-body li b {
-  font-size: 13px;
+  font-size: 0.875rem;
 }
 .marketing-consent > div {
   display: grid;
@@ -309,7 +309,7 @@
   color: var(--admin-ink);
 }
 .marketing-form-grid label > span {
-  font-size: 12px;
+  font-size: 0.875rem;
   font-weight: 750;
 }
 .marketing-form-grid input,
@@ -345,7 +345,7 @@
   flex-direction: row;
   align-items: center;
   gap: 9px;
-  font-size: 13px;
+  font-size: 0.875rem;
   font-weight: 700;
 }
 .marketing-form-grid .check-label input {
@@ -457,7 +457,7 @@
   border-radius: 999px;
   background: #f2f4f4;
   color: #526068;
-  font-size: 10px;
+  font-size: 0.875rem;
   font-weight: 750;
 }
 .soft-badge svg {
@@ -487,7 +487,7 @@
   flex: none;
 }
 .marketing-policy-note b {
-  font-size: 13px;
+  font-size: 0.875rem;
 }
 .marketing-policy-note p {
   margin: 3px 0 0;
@@ -541,7 +541,7 @@
   display: flex;
   justify-content: space-between;
   gap: 12px;
-  font-size: 11px;
+  font-size: 0.875rem;
 }
 .propensity-table details li span {
   color: var(--admin-muted);
@@ -563,12 +563,12 @@
   border-radius: 8px;
   background: #f4f6f6;
   color: var(--admin-muted);
-  font-size: 10px;
+  font-size: 0.875rem;
 }
 .campaign-stats b,
 .model-evidence b {
   color: var(--admin-ink);
-  font-size: 13px;
+  font-size: 0.875rem;
 }
 .predictive-lists {
   display: grid;
@@ -618,7 +618,7 @@
 }
 .predictive-lists article > div b {
   overflow: hidden;
-  font-size: 12px;
+  font-size: 0.875rem;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -662,7 +662,7 @@
 }
 .model-gates span {
   color: var(--admin-muted);
-  font-size: 11px;
+  font-size: 0.875rem;
 }
 @media (max-width: 900px) {
   .model-gates {

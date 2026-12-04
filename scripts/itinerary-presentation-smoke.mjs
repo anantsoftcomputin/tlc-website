@@ -33,7 +33,7 @@ const record = {
       amenities: [],
       minStars: 4,
       includeFlights: true,
-      notes: "",
+      notes: "PRIVATE-TRAVELLER-NOTES",
     },
     days: Array.from({ length: 6 }, (_, i) => ({
       id: "day-" + i,
@@ -205,6 +205,51 @@ try {
     assert.match(copied, /OPTIONAL EXTRAS · NOT INCLUDED/);
     assert.match(copied, /Published Bali Stay/);
     assert.doesNotMatch(copied, /180000/);
+    if (failure === "none") {
+      await page
+        .getByRole("button", { name: "Export PDF", exact: true })
+        .click();
+      const preview = page.getByRole("dialog", {
+        name: "Your TLC travel proposal",
+      });
+      await preview.waitFor();
+      const documentText = await preview
+        .locator(".journey-document")
+        .innerText();
+      assert.match(documentText, /Terms & planning conditions/);
+      assert.match(documentText, /info@tlcholidays.in/);
+      assert.match(documentText, /89488 88873/);
+      assert.match(documentText, /Karmin Apartments/);
+      assert.doesNotMatch(
+        documentText,
+        /PRIVATE-TRAVELLER-NOTES|180000|1,80,000/,
+      );
+      assert.equal(
+        await preview.locator(".document-day").count(),
+        record.plan.days.length,
+      );
+      await page.evaluate(() => document.fonts.ready);
+      await preview
+        .locator(".document-cover")
+        .screenshot({ path: `${output}/proposal-cover.png` });
+      await page.pdf({
+        path: `${output}/tlc-bali-proposal.pdf`,
+        printBackground: true,
+        preferCSSPageSize: true,
+      });
+      await page.emulateMedia({ media: "print" });
+      assert.equal(await page.locator(".journey-workspace").isVisible(), false);
+      assert.equal(await page.locator(".export-toolbar").isVisible(), false);
+      assert.equal(await page.locator(".journey-document").isVisible(), true);
+      await page.emulateMedia({ media: "screen" });
+      await page.setViewportSize({ width: 390, height: 844 });
+      assert.ok(
+        await preview.evaluate((el) => el.scrollWidth <= innerWidth),
+        "Mobile PDF preview fits the viewport",
+      );
+      await page.getByRole("button", { name: "Close PDF preview" }).click();
+      await page.setViewportSize({ width: 1440, height: 1000 });
+    }
     await page
       .getByRole("button", { name: "Trip details", exact: true })
       .click();
@@ -300,6 +345,101 @@ try {
       if (width === 390)
         await page.screenshot({ path: `${output}/mobile-${failure}.png` });
     }
+    if (failure === "none") {
+      await page.goto(`${origin}/plan-my-trip?plan=visual-plan`);
+      await page.locator(".journey-cover").waitFor();
+      await page
+        .getByRole("button", { name: "Stays & flights", exact: true })
+        .click();
+      await page.route("**/api/vacations/search", async (route) => {
+        const brief = route.request().postDataJSON();
+        const checkedAt = new Date().toISOString();
+        await route.fulfill({
+          json: {
+            searchId: "a".repeat(48),
+            expiresAt: new Date(Date.now() + 3600000).toISOString(),
+            brief,
+            notices: [
+              "Comparison prices can change; TLC confirms your final quote.",
+            ],
+            options: [
+              {
+                id: "google-current",
+                kind: "hotel",
+                source: "google_hotels",
+                title: "Synthetic hotel for layout review",
+                description:
+                  "A test fixture with a deliberately long hotel description for the mobile layout.",
+                availability: "on_request",
+                checkedAt,
+                reviewRating: 4.7,
+                reviewCount: 840,
+                starRating: 5,
+                href: "https://www.google.com/travel/search?q=test",
+                reasons: ["Found on Google Hotels"],
+                details: [],
+                comparisonRate: {
+                  amount: 42000,
+                  currency: "INR",
+                  basis: "stay",
+                  checkIn: brief.checkIn,
+                  checkOut: brief.checkOut,
+                  checkedAt,
+                  taxes: "Check taxes and fees on Google",
+                },
+              },
+              {
+                id: "google-stale",
+                kind: "hotel",
+                source: "google_hotels",
+                title: "Stale comparison fixture",
+                description: "Its old price must not be displayed.",
+                availability: "on_request",
+                reasons: [],
+                details: [],
+                comparisonRate: {
+                  amount: 98765,
+                  currency: "INR",
+                  basis: "stay",
+                  checkIn: brief.checkIn,
+                  checkOut: brief.checkOut,
+                  checkedAt: new Date(Date.now() - 3600000).toISOString(),
+                  taxes: "Check taxes and fees on Google",
+                },
+              },
+            ],
+          },
+        });
+      });
+      const flights = page.getByRole("checkbox", {
+        name: "Find return flights for these dates",
+      });
+      if (await flights.isChecked()) await flights.uncheck();
+      await page.getByRole("button", { name: "Find my options" }).click();
+      await page
+        .getByRole("heading", { name: "Synthetic hotel for layout review" })
+        .waitFor();
+      assert.match(
+        await page.locator(".vacation-results").innerText(),
+        /42,000/,
+      );
+      assert.doesNotMatch(
+        await page.locator(".vacation-results").innerText(),
+        /98,765/,
+      );
+      for (const width of [390, 768, 1440]) {
+        await page.setViewportSize({ width, height: 1000 });
+        assert.ok(
+          await page
+            .locator(".vacation-results")
+            .evaluate((el) => el.scrollWidth <= el.clientWidth),
+          `Google hotel cards fit ${width}px`,
+        );
+      }
+      await page
+        .locator(".vacation-results")
+        .screenshot({ path: `${output}/google-hotel-cards.png` });
+    }
     assert.deepEqual(errors, []);
     await page.close();
   }
@@ -317,6 +457,9 @@ try {
         "forwardable copy excludes the private budget",
         "custom themes and access preferences trigger a replan",
         "print restores collapsed days",
+        "branded A4 PDF with company contacts and terms",
+        "PDF excludes private notes and budget",
+        "Google hotel cards show dated comparison rates and hide stale prices",
         "390/768/1024/1440px overflow",
       ],
       screenshots: output,

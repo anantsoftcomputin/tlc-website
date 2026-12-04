@@ -293,6 +293,9 @@ export function AdminShell({
   const pathname = usePathname();
   const router = useRouter();
   const searchRef = useRef<HTMLInputElement>(null);
+  const sidebarRef = useRef<HTMLElement>(null);
+  const commandRef = useRef<HTMLElement>(null);
+  const [smallScreen, setSmallScreen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
   const [quickOpen, setQuickOpen] = useState(false);
   const [commandOpen, setCommandOpen] = useState(false);
@@ -320,6 +323,57 @@ export function AdminShell({
   );
   const parts = pathname.split("/").filter(Boolean);
   const currentTitle = routeNames[parts[1] || "admin"] || "TLC Operations";
+
+  useEffect(() => {
+    const media = window.matchMedia("(max-width: 760px)");
+    const update = () => setSmallScreen(media.matches);
+    update();
+    media.addEventListener("change", update);
+    return () => media.removeEventListener("change", update);
+  }, []);
+  useEffect(() => {
+    const target = commandOpen
+      ? commandRef.current
+      : smallScreen && mobileOpen
+        ? sidebarRef.current
+        : null;
+    if (!target) return;
+    const previous = document.activeElement as HTMLElement | null;
+    const controls = () =>
+      [
+        ...target.querySelectorAll<HTMLElement>(
+          "a[href], button:not([disabled]), input",
+        ),
+      ].filter((element) => element.getClientRects().length > 0);
+    requestAnimationFrame(() => controls()[0]?.focus());
+    const trap = (event: KeyboardEvent) => {
+      if (event.key !== "Tab") return;
+      const focusable = controls();
+      const first = focusable[0];
+      const last = focusable.at(-1);
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last?.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first?.focus();
+      }
+    };
+    document.addEventListener("keydown", trap);
+    return () => {
+      document.removeEventListener("keydown", trap);
+      previous?.focus();
+    };
+  }, [commandOpen, mobileOpen, smallScreen]);
+  useEffect(() => {
+    const dismiss = (event: PointerEvent) => {
+      if (!(event.target instanceof Element)) return;
+      if (!event.target.closest(".admin-profile")) setProfileOpen(false);
+      if (!event.target.closest(".admin-quick")) setQuickOpen(false);
+    };
+    document.addEventListener("pointerdown", dismiss);
+    return () => document.removeEventListener("pointerdown", dismiss);
+  }, []);
 
   useEffect(() => {
     if (window.localStorage.getItem("tlc-admin-collapsed") === "true")
@@ -370,7 +424,15 @@ export function AdminShell({
         aria-label="Close navigation"
         onClick={() => setMobileOpen(false)}
       />
-      <aside className="admin-sidebar">
+      <aside
+        ref={sidebarRef}
+        id="operations-navigation"
+        className="admin-sidebar"
+        inert={commandOpen || (smallScreen && !mobileOpen)}
+        role={smallScreen && mobileOpen ? "dialog" : undefined}
+        aria-modal={smallScreen && mobileOpen ? true : undefined}
+        aria-label="Workspace navigation"
+      >
         <div className="admin-brand">
           <Logo />
           <div>
@@ -399,7 +461,8 @@ export function AdminShell({
                     className={active ? "active" : ""}
                     key={href}
                     href={href}
-                    title={collapsed ? label : undefined}
+                    title={label}
+                    aria-label={label}
                     aria-current={active ? "page" : undefined}
                   >
                     <Icon />
@@ -425,13 +488,18 @@ export function AdminShell({
           </button>
         </div>
       </aside>
-      <div className="admin-workspace">
+      <div
+        className="admin-workspace"
+        inert={commandOpen || (smallScreen && mobileOpen)}
+      >
         <header className="admin-topbar">
           <div className="admin-topbar-context">
             <button
               className="admin-menu-trigger"
               onClick={() => setMobileOpen(true)}
               aria-label="Open navigation"
+              aria-expanded={mobileOpen}
+              aria-controls="operations-navigation"
             >
               <Menu />
             </button>
@@ -459,6 +527,7 @@ export function AdminShell({
                   className="admin-quick-trigger"
                   onClick={() => setQuickOpen(!quickOpen)}
                   aria-expanded={quickOpen}
+                  aria-label="Create a new item"
                 >
                   <Plus />
                   <span>Create</span>
@@ -519,6 +588,7 @@ export function AdminShell({
               <button
                 onClick={() => setProfileOpen(!profileOpen)}
                 aria-expanded={profileOpen}
+                aria-label="Account menu"
               >
                 <span>
                   {(user.name || user.email || "T").charAt(0).toUpperCase()}
@@ -556,6 +626,7 @@ export function AdminShell({
           onMouseDown={() => setCommandOpen(false)}
         >
           <section
+            ref={commandRef}
             className="admin-command"
             role="dialog"
             aria-modal="true"

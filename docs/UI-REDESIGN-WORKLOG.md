@@ -9,13 +9,13 @@ Deliver a coherent, mobile-first TLC experience with subtle gradients, readable 
 ## Checklist
 
 - [x] Save this implementation checklist and resumable history in the repository.
-- [ ] Audit public/planner/admin layouts, existing branding, contact details and policies.
-- [ ] Establish shared premium visual foundations: accessible typography, subtle gradients, spacing, focus states and touch targets.
-- [ ] Refine the mobile planning experience and itinerary presentation; adapt gracefully to tablet and desktop.
-- [ ] Create a dedicated branded PDF/print document with cover, route, daily plans, contact details, terms and page-safe layout.
-- [ ] Implement Google hotel discovery and honest rate handling; preserve the existing TBO integration.
-- [ ] Repair admin/employee typography, navigation, tables, forms, cards, responsive grids and overflow.
-- [ ] Test hotel fallbacks, export privacy and relevant business behavior.
+- [x] Audit public/planner/admin layouts, existing branding, contact details and policies.
+- [x] Establish shared premium visual foundations: accessible typography, subtle gradients, spacing, focus states and touch targets.
+- [x] Refine the mobile planning experience and itinerary presentation; adapt gracefully to tablet and desktop.
+- [x] Create a dedicated branded PDF/print document with cover, route, daily plans, contact details, terms and page-safe layout.
+- [x] Implement Google hotel discovery and honest rate handling; preserve the existing TBO integration.
+- [x] Repair admin/employee typography, navigation, tables, forms, cards, responsive grids and overflow.
+- [x] Test hotel fallbacks, export privacy and relevant business behavior.
 - [ ] Run production build and inspect representative public/planner/admin pages at phone, tablet and desktop widths.
 - [ ] Save screenshots and sample PDF, document results and remaining configuration, and commit checkpoints.
 
@@ -53,3 +53,16 @@ Read this file, run `git status --short`, and inspect the latest checkpoint comm
 - Persistent Google Places hotel snapshots keep IDs and traveller selections; current labels/ratings/photos are refreshed on display. Existing TBO production search still takes priority.
 - First typecheck passed before hotel additions. Existing itinerary presentation smoke passed all image, preference-edit, print-state and 390/768/1024/1440px overflow checks.
 - Browser previews currently use an isolated `.next-premium` build and the demo Auth/Firestore emulators. Ongoing: hotel tests, export PDF inspection and actual authenticated admin-page QA.
+
+### Checkpoint 2 — browser refinements and provider verification
+
+- First checkpoint committed as `ab4dbce`.
+- Extended readable typography to the older CRM, travel-details, email-studio and dashboard rules that had been overriding the shell. Task text now starts at 14px, with 16px forms/body text and clear headings.
+- Fixed mobile header titles hidden by legacy rules, the off-screen sidebar shadow, and a homepage grid intrinsic-width bug that clipped the holiday prompt despite hiding outer overflow.
+- Added accessible focus containment, return focus, Escape handling and inert background/navigation for the mobile menu and command palette. Auto-collapsed navigation retains accessible names.
+- Native print export is a dedicated preview with A4 page numbering and all company contacts. Day blocks stay together where page height allows. The synthetic Bali example generates six pages; rendered PDF pages inspected with PyMuPDF in a temporary environment.
+- Existing presentation smoke now checks the PDF document, contact/address/terms content, privacy, mobile preview, and (in final run) dated Google hotel cards and suppression of stale comparison prices.
+- Hotel unit tests: **7 passed**. Web unit suite: **141 passed**, 8 opt-in tests skipped at that point. Shared suite: **65 passed**.
+- Live Google hotel discovery: **passed for Tokyo** with an empty hotel catalogue, actual hotel Place IDs and attributed photo references. This test performs no Firebase or supplier writes. The optional rate API is tested with fixtures because no SerpApi key is configured.
+- First authenticated admin browser run passed **42 screen/width combinations** across owner/employee, CRM board/list, quotes, quote builder, customers, finance, team and marketing. Subsequent refinements are being checked against the production build to avoid development hot-reload races.
+- Final verification in progress: production build, final browser runs, PDF/privacy checks and retained screenshots/artifacts. Temporary previews and emulator data are local only.

@@ -16,7 +16,10 @@ import {
 import { getAdminFirestore } from "@/lib/firebase/admin";
 import { getPublicContent } from "@/lib/public-content";
 import { rankWithTlcModel } from "@/lib/ai/tlc-ranking";
-import { findGoogleHotelOptions, persistableHotelOptions } from "@/lib/travel/google-hotels";
+import {
+  findGoogleHotelOptions,
+  persistableHotelOptions,
+} from "@/lib/travel/google-hotels";
 import {
   findVacationOptions,
   type VacationEvidence,
@@ -91,15 +94,31 @@ export async function searchVacations(
   });
   // Until production supplier inventory is enabled, discover real hotels worldwide on Google.
   // Staging fares never replace real-world hotel discovery.
-  if (!result.options.some(option => option.kind === "hotel" && option.availability === "live")) {
-    const known = content.destinations.find(destination => destination.slug === brief.destinationSlug);
-    const destination = [known?.name || brief.destinationName, known?.country || brief.destinationCountry].filter(Boolean).join(", ");
+  if (
+    !result.options.some(
+      (option) => option.kind === "hotel" && option.availability === "live",
+    )
+  ) {
+    const known = content.destinations.find(
+      (destination) => destination.slug === brief.destinationSlug,
+    );
+    const destination = [
+      known?.name || brief.destinationName,
+      known?.country || brief.destinationCountry,
+    ]
+      .filter(Boolean)
+      .join(", ");
     if (destination) {
       const google = await findGoogleHotelOptions(brief, destination);
       if (google.options.length) {
-        result.options = [...google.options, ...result.options.filter(option => option.kind !== "hotel")];
-        const retainedIds = new Set(result.options.map(option => option.id));
-        result.evidence = result.evidence.filter(item => retainedIds.has(item.optionId));
+        result.options = [
+          ...google.options,
+          ...result.options.filter((option) => option.kind !== "hotel"),
+        ];
+        const retainedIds = new Set(result.options.map((option) => option.id));
+        result.evidence = result.evidence.filter((item) =>
+          retainedIds.has(item.optionId),
+        );
       }
       result.notices.push(...google.notices);
     }

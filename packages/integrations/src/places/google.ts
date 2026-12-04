@@ -15,6 +15,8 @@ export type Place = {
   country?: string;
   openingHours?: string[];
   photoAttributions?: { displayName: string; uri?: string }[];
+  photoName?: string;
+  photoMapsUri?: string;
 };
 
 export class PlacesError extends Error {
@@ -52,7 +54,11 @@ const fields = [
   .join(",");
 
 type RawPlace = {
-  photos?: { authorAttributions?: { displayName?: string; uri?: string }[] }[];
+  photos?: {
+    name?: string;
+    googleMapsUri?: string;
+    authorAttributions?: { displayName?: string; uri?: string }[];
+  }[];
   id?: string;
   displayName?: { text?: string };
   shortFormattedAddress?: string;
@@ -87,7 +93,8 @@ export async function searchPlaces(
       headers: {
         "Content-Type": "application/json",
         "X-Goog-Api-Key": options.key,
-        "X-Goog-FieldMask": fields + (options.includePhotos ? ",places.photos" : ""),
+        "X-Goog-FieldMask":
+          fields + (options.includePhotos ? ",places.photos" : ""),
       },
       body: JSON.stringify({
         textQuery: query.slice(0, 300),
@@ -151,7 +158,22 @@ function placeFromRaw(place: RawPlace): Place {
       ? { type: place.primaryTypeDisplayName.text }
       : {}),
     types: place.types || [],
-    ...(place.photos?.length ? { photoAttributions: (place.photos[0].authorAttributions || []).filter(author => author.displayName).map(author => ({ displayName: author.displayName!, ...(author.uri?.startsWith("https://") ? { uri: author.uri } : {}) })) } : {}),
+    ...(place.photos?.[0]?.name ? { photoName: place.photos[0].name } : {}),
+    ...(place.photos?.[0]?.googleMapsUri?.startsWith("https://")
+      ? { photoMapsUri: place.photos[0].googleMapsUri }
+      : {}),
+    ...(place.photos?.length
+      ? {
+          photoAttributions: (place.photos[0].authorAttributions || [])
+            .filter((author) => author.displayName)
+            .map((author) => ({
+              displayName: author.displayName!,
+              ...(author.uri?.startsWith("https://")
+                ? { uri: author.uri }
+                : {}),
+            })),
+        }
+      : {}),
     ...(place.regularOpeningHours?.weekdayDescriptions?.length
       ? { openingHours: place.regularOpeningHours.weekdayDescriptions }
       : {}),
@@ -170,7 +192,12 @@ function placeFromRaw(place: RawPlace): Place {
 /** Refresh durable Place IDs with current content; no persistent details cache. */
 export async function placeDetails(
   id: string,
-  options: { key: string; http?: typeof fetch; timeoutMs?: number; includePhotos?: boolean },
+  options: {
+    key: string;
+    http?: typeof fetch;
+    timeoutMs?: number;
+    includePhotos?: boolean;
+  },
 ): Promise<Place | null> {
   if (!/^[A-Za-z0-9_-]{1,150}$/.test(id)) return null;
   const response = await (options.http || fetch)(
@@ -178,7 +205,9 @@ export async function placeDetails(
     {
       headers: {
         "X-Goog-Api-Key": options.key,
-        "X-Goog-FieldMask": fields.replaceAll("places.", "") + (options.includePhotos ? ",photos" : ""),
+        "X-Goog-FieldMask":
+          fields.replaceAll("places.", "") +
+          (options.includePhotos ? ",photos" : ""),
       },
       signal: AbortSignal.timeout(options.timeoutMs ?? 6000),
     },

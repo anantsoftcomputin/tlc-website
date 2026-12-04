@@ -804,7 +804,10 @@ export function JourneyWorkspace({
                     <ClipboardCopy size={15} />
                     {copied ? "Copied" : "Copy itinerary"}
                   </button>
-                  <button disabled={dirty || busy} onClick={() => setExportOpen(true)}>
+                  <button
+                    disabled={dirty || busy}
+                    onClick={() => setExportOpen(true)}
+                  >
                     <Download size={15} /> Export PDF
                   </button>
                   <span>
@@ -1438,7 +1441,14 @@ export function JourneyWorkspace({
           )}
         </main>
       </div>
-      {exportOpen && plan && <JourneyExportDialog plan={plan} names={names} coverImage={selectedDestination?.image} onClose={() => setExportOpen(false)} />}
+      {exportOpen && plan && (
+        <JourneyExportDialog
+          plan={plan}
+          names={names}
+          coverImage={selectedDestination?.image}
+          onClose={() => setExportOpen(false)}
+        />
+      )}
       {details && plan && (
         <JourneyDetails
           brief={plan.brief}

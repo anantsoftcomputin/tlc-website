@@ -58,7 +58,15 @@ export async function VacationShortlistPanel({
           <article key={option.id}>
             <b>{option.title}</b>
             <span>{option.roomName || option.description}</span>
-            {option.googlePlaceId && <a href={`https://www.google.com/maps/search/?api=1&query=hotel&query_place_id=${encodeURIComponent(option.googlePlaceId)}`} target="_blank" rel="noreferrer">View hotel on Google Maps</a>}
+            {option.googlePlaceId && (
+              <a
+                href={`https://www.google.com/maps/search/?api=1&query=hotel&query_place_id=${encodeURIComponent(option.googlePlaceId)}`}
+                target="_blank"
+                rel="noreferrer"
+              >
+                View hotel on Google Maps
+              </a>
+            )}
             {option.mealPlan && <small>{option.mealPlan}</small>}
             <small>
               {option.availability === "test"

@@ -68,7 +68,7 @@ body:has(.admin-login-page) {
   margin-bottom: 19px;
 }
 .admin-login-form label span {
-  font-size: 10px;
+  font-size: 0.875rem;
   font-weight: 800;
   text-transform: uppercase;
   letter-spacing: 0.11em;
@@ -92,7 +92,7 @@ body:has(.admin-login-page) {
   border-left: 3px solid var(--tlc-red);
   color: #841318;
   padding: 12px 14px;
-  font-size: 12px;
+  font-size: 0.875rem;
   margin-bottom: 12px;
 }
 
@@ -128,7 +128,7 @@ body:has(.admin-login-page) {
   width: 130px;
 }
 .admin-brand > span {
-  font-size: 9px;
+  font-size: 0.875rem;
   text-transform: uppercase;
   letter-spacing: 0.14em;
   color: #bfa7a9;
@@ -142,7 +142,7 @@ body:has(.admin-login-page) {
   margin-bottom: 24px;
 }
 .admin-sidebar nav section > p {
-  font-size: 9px;
+  font-size: 0.875rem;
   letter-spacing: 0.14em;
   text-transform: uppercase;
   color: #84696b;
@@ -158,7 +158,7 @@ body:has(.admin-login-page) {
   display: flex;
   align-items: center;
   gap: 12px;
-  font-size: 11px;
+  font-size: 0.875rem;
   font-weight: 700;
   margin: 2px 0;
   color: #c8b7b9;
@@ -186,7 +186,7 @@ body:has(.admin-login-page) {
 }
 .admin-nav-disabled small {
   margin-left: auto;
-  font-size: 7px;
+  font-size: 0.875rem;
   text-transform: uppercase;
   letter-spacing: 0.1em;
 }
@@ -233,10 +233,10 @@ body:has(.admin-login-page) {
   background: transparent;
   outline: 0;
   flex: 1;
-  font-size: 11px;
+  font-size: 0.875rem;
 }
 .admin-search span {
-  font-size: 8px;
+  font-size: 0.875rem;
   text-transform: uppercase;
   letter-spacing: 0.08em;
 }
@@ -269,12 +269,12 @@ body:has(.admin-login-page) {
   flex-direction: column;
 }
 .admin-profile b {
-  font-size: 11px;
+  font-size: 0.875rem;
 }
 .admin-profile small {
   text-transform: capitalize;
   color: var(--muted);
-  font-size: 9px;
+  font-size: 0.875rem;
 }
 .admin-profile > button > svg {
   width: 15px;
@@ -298,7 +298,7 @@ body:has(.admin-login-page) {
   align-items: center;
   gap: 10px;
   padding: 0 10px;
-  font-size: 11px;
+  font-size: 0.875rem;
 }
 .admin-profile-menu svg {
   width: 16px;
@@ -327,7 +327,7 @@ body:has(.admin-login-page) {
 }
 .admin-page-head > div > p:last-child {
   color: var(--muted);
-  font-size: 12px;
+  font-size: 0.875rem;
   margin: 0;
 }
 .admin-count {
@@ -339,7 +339,7 @@ body:has(.admin-login-page) {
   display: flex;
   align-items: center;
   gap: 8px;
-  font-size: 10px;
+  font-size: 0.875rem;
   font-weight: 800;
 }
 .admin-count svg {
@@ -370,7 +370,7 @@ body:has(.admin-login-page) {
   flex-direction: column;
 }
 .admin-metric span {
-  font-size: 10px;
+  font-size: 0.875rem;
   text-transform: uppercase;
   letter-spacing: 0.09em;
   color: var(--muted);
@@ -382,7 +382,7 @@ body:has(.admin-login-page) {
   margin: 16px 0 10px;
 }
 .admin-metric small {
-  font-size: 9px;
+  font-size: 0.875rem;
   color: var(--muted);
 }
 .admin-metric i {
@@ -432,12 +432,12 @@ body:has(.admin-login-page) {
   margin: 0 0 4px;
 }
 .admin-panel > header p {
-  font-size: 10px;
+  font-size: 0.875rem;
   color: var(--muted);
   margin: 0;
 }
 .admin-panel > header > a {
-  font-size: 9px;
+  font-size: 0.875rem;
   text-transform: uppercase;
   letter-spacing: 0.08em;
   font-weight: 800;
@@ -458,7 +458,7 @@ body:has(.admin-login-page) {
   padding: 0 18px;
   background: #faf8f6;
   text-align: left;
-  font-size: 8px;
+  font-size: 0.875rem;
   text-transform: uppercase;
   letter-spacing: 0.1em;
   color: var(--muted);
@@ -466,7 +466,7 @@ body:has(.admin-login-page) {
 .admin-table td {
   padding: 16px 18px;
   border-top: 1px solid #eee9e6;
-  font-size: 10px;
+  font-size: 0.875rem;
   vertical-align: middle;
 }
 .admin-table td:first-child {
@@ -478,7 +478,7 @@ body:has(.admin-login-page) {
 }
 .admin-table td:first-child span {
   color: var(--muted);
-  font-size: 9px;
+  font-size: 0.875rem;
   margin-top: 3px;
 }
 .admin-table td:last-child a {
@@ -534,7 +534,7 @@ body:has(.admin-login-page) {
   margin-bottom: 8px;
 }
 .admin-empty p {
-  font-size: 11px;
+  font-size: 0.875rem;
   color: var(--muted);
   max-width: 480px;
   margin: auto;
@@ -561,7 +561,7 @@ body:has(.admin-login-page) {
   padding: 0 7px;
 }
 .crm-column > header h2 {
-  font: 800 9px/1 var(--body);
+  font: 800 0.875rem/1 var(--body);
   text-transform: uppercase;
   letter-spacing: 0.08em;
   margin: 0;
@@ -573,7 +573,7 @@ body:has(.admin-login-page) {
   background: white;
   display: grid;
   place-items: center;
-  font-size: 9px;
+  font-size: 0.875rem;
 }
 .lead-card {
   display: block;
@@ -596,7 +596,7 @@ body:has(.admin-login-page) {
 }
 .lead-card p {
   font-weight: 800;
-  font-size: 11px;
+  font-size: 0.875rem;
   margin-bottom: 13px;
 }
 .lead-card span,
@@ -604,7 +604,7 @@ body:has(.admin-login-page) {
   display: flex;
   align-items: center;
   gap: 6px;
-  font-size: 9px;
+  font-size: 0.875rem;
   color: var(--muted);
   margin-top: 7px;
 }
@@ -621,7 +621,7 @@ body:has(.admin-login-page) {
   display: grid;
   place-items: center;
   color: #a39994;
-  font-size: 9px;
+  font-size: 0.875rem;
 }
 .crm-toolbar {
   display: flex;
@@ -645,14 +645,14 @@ body:has(.admin-login-page) {
   padding: 0 13px;
   min-width: 0;
   flex: 1;
-  font-size: 10px;
+  font-size: 0.875rem;
 }
 .crm-toolbar form button {
   border: 0;
   border-left: 1px solid var(--border);
   background: #faf8f6;
   padding: 0 14px;
-  font-size: 9px;
+  font-size: 0.875rem;
   font-weight: 800;
   text-transform: uppercase;
 }
@@ -669,7 +669,7 @@ body:has(.admin-login-page) {
   gap: 6px;
   padding: 0 11px;
   border-radius: 7px;
-  font-size: 9px;
+  font-size: 0.875rem;
   font-weight: 800;
 }
 .crm-toolbar > div a.active {
@@ -684,7 +684,7 @@ body:has(.admin-login-page) {
   display: flex;
   align-items: center;
   gap: 6px;
-  font-size: 9px;
+  font-size: 0.875rem;
   color: var(--muted);
 }
 .crm-toolbar > span.crm-overdue {
@@ -708,7 +708,7 @@ body:has(.admin-login-page) {
 }
 .lead-detail-hero > div > p:last-child {
   color: #d8c5c6;
-  font-size: 11px;
+  font-size: 0.875rem;
 }
 .lead-detail-hero aside {
   display: flex;
@@ -755,7 +755,7 @@ body:has(.admin-login-page) {
   gap: 7px;
   margin: 0;
   color: var(--muted);
-  font-size: 10px;
+  font-size: 0.875rem;
 }
 .lead-customer svg {
   width: 15px;
@@ -799,18 +799,18 @@ body:has(.admin-login-page) {
 .lead-sla-card dt,
 .lead-requirement-card dt {
   color: var(--muted);
-  font-size: 9px;
+  font-size: 0.875rem;
 }
 .lead-sla-card dd,
 .lead-requirement-card dd {
   margin: 0;
-  font-size: 9px;
+  font-size: 0.875rem;
   font-weight: 800;
   text-align: right;
 }
 .lead-requirement-card > p {
   color: var(--muted);
-  font-size: 10px;
+  font-size: 0.875rem;
   line-height: 1.7;
   margin-bottom: 18px;
 }
@@ -835,22 +835,22 @@ body:has(.admin-login-page) {
   color: var(--tlc-red);
   display: grid;
   place-items: center;
-  font-size: 9px;
+  font-size: 0.875rem;
   font-weight: 900;
 }
 .lead-timeline b {
   text-transform: capitalize;
-  font-size: 11px;
+  font-size: 0.875rem;
 }
 .lead-timeline p {
-  font-size: 10px;
+  font-size: 0.875rem;
   color: #54494a;
   line-height: 1.55;
   margin: 4px 0;
 }
 .lead-timeline small {
   color: var(--muted);
-  font-size: 8px;
+  font-size: 0.875rem;
 }
 .lead-workspace-forms {
   display: grid;
@@ -861,7 +861,7 @@ body:has(.admin-login-page) {
 }
 .lead-control-card > p {
   color: var(--muted);
-  font-size: 10px;
+  font-size: 0.875rem;
   margin: -10px 0 18px;
 }
 .lead-control-card label {
@@ -871,7 +871,7 @@ body:has(.admin-login-page) {
   margin-bottom: 13px;
 }
 .lead-control-card label > span {
-  font-size: 8px;
+  font-size: 0.875rem;
   font-weight: 800;
   text-transform: uppercase;
   letter-spacing: 0.09em;
@@ -886,7 +886,7 @@ body:has(.admin-login-page) {
   padding: 9px 11px;
   outline: 0;
   font: inherit;
-  font-size: 10px;
+  font-size: 0.875rem;
 }
 .lead-control-card textarea {
   min-height: 92px;
@@ -909,7 +909,7 @@ body:has(.admin-login-page) {
   padding: 11px 13px;
   margin: 0;
   border-radius: 9px;
-  font-size: 10px;
+  font-size: 0.875rem;
 }
 .lead-form-error {
   background: #fff0f0;
@@ -932,7 +932,7 @@ body:has(.admin-login-page) {
   border: 0;
   background: transparent;
   color: var(--tlc-red);
-  font-size: 8px;
+  font-size: 0.875rem;
   font-weight: 800;
   text-transform: uppercase;
   display: inline-flex;
@@ -959,7 +959,7 @@ body:has(.admin-login-page) {
   padding: 11px 15px;
   border-bottom: 2px solid transparent;
   text-transform: capitalize;
-  font-size: 10px;
+  font-size: 0.875rem;
   font-weight: 800;
 }
 .alert-tabs a.active {
@@ -973,7 +973,7 @@ body:has(.admin-login-page) {
   display: grid;
   place-items: center;
   background: #eae5e2;
-  font-size: 8px;
+  font-size: 0.875rem;
 }
 .alert-list {
   display: grid;
@@ -1004,7 +1004,7 @@ body:has(.admin-login-page) {
   padding: 5px 7px;
   border-radius: 7px;
   background: #f1ece9;
-  font-size: 7px;
+  font-size: 0.875rem;
   font-weight: 900;
 }
 .alert-card > header > div {
@@ -1013,15 +1013,15 @@ body:has(.admin-login-page) {
 }
 .alert-card > header b {
   text-transform: capitalize;
-  font-size: 11px;
+  font-size: 0.875rem;
 }
 .alert-card > header small {
   color: var(--muted);
-  font-size: 8px;
+  font-size: 0.875rem;
 }
 .alert-card > p {
   margin: 13px 0;
-  font-size: 11px;
+  font-size: 0.875rem;
   line-height: 1.55;
 }
 .alert-card ul {
@@ -1038,7 +1038,7 @@ body:has(.admin-login-page) {
   padding: 7px 9px;
   background: #faf8f6;
   border-radius: 8px;
-  font-size: 8px;
+  font-size: 0.875rem;
 }
 .alert-card li span {
   color: var(--muted);
@@ -1052,7 +1052,7 @@ body:has(.admin-login-page) {
 }
 .alert-card > footer > a {
   color: var(--tlc-red);
-  font-size: 9px;
+  font-size: 0.875rem;
   font-weight: 800;
   text-transform: uppercase;
 }
@@ -1066,7 +1066,7 @@ body:has(.admin-login-page) {
   border: 1px solid var(--border);
   background: white;
   padding: 0 10px;
-  font-size: 8px;
+  font-size: 0.875rem;
   font-weight: 800;
   display: flex;
   align-items: center;
@@ -1101,7 +1101,7 @@ body:has(.admin-login-page) {
   gap: 7px;
 }
 .settings-fields label > span {
-  font-size: 9px;
+  font-size: 0.875rem;
   font-weight: 800;
   text-transform: uppercase;
 }
@@ -1113,7 +1113,7 @@ body:has(.admin-login-page) {
   padding: 10px 12px;
   background: #fffdfb;
   font: inherit;
-  font-size: 10px;
+  font-size: 0.875rem;
 }
 .settings-fields textarea {
   resize: vertical;
@@ -1145,11 +1145,11 @@ body:has(.admin-login-page) {
   flex-direction: column;
 }
 .settings-team b {
-  font-size: 10px;
+  font-size: 0.875rem;
 }
 .settings-team small {
   color: var(--muted);
-  font-size: 8px;
+  font-size: 0.875rem;
 }
 
 .admin-head-actions {
@@ -1168,7 +1168,7 @@ body:has(.admin-login-page) {
   min-height: 44px;
   padding: 10px 12px;
   font: inherit;
-  font-size: 10px;
+  font-size: 0.875rem;
 }
 .new-lead-form label {
   display: flex;
@@ -1177,7 +1177,7 @@ body:has(.admin-login-page) {
   margin-bottom: 12px;
 }
 .new-lead-form label > span {
-  font-size: 8px;
+  font-size: 0.875rem;
   font-weight: 800;
   text-transform: uppercase;
   letter-spacing: 0.09em;
@@ -1227,14 +1227,14 @@ body:has(.admin-login-page) {
   padding: 10px;
 }
 .audit-evidence section > b {
-  font-size: 8px;
+  font-size: 0.875rem;
   text-transform: uppercase;
   letter-spacing: 0.08em;
 }
 .audit-evidence pre {
   overflow: auto;
   max-height: 260px;
-  font-size: 8px;
+  font-size: 0.875rem;
   line-height: 1.5;
   white-space: pre-wrap;
   word-break: break-word;
