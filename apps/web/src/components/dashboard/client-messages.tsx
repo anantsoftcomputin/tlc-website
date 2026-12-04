@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 export function ClientMessageForm({
   conversationId,
@@ -8,17 +8,25 @@ export function ClientMessageForm({
 }) {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
+  const [ready, setReady] = useState(false);
+  useEffect(() => setReady(true), []);
   const [status, setStatus] = useState("");
-  const [requestId, setRequestId] = useState<string>();
+  const pendingRequest = useRef<{ body: string; id: string } | undefined>(
+    undefined,
+  );
   return (
     <form
       className="workspace-form"
+      data-ready={ready}
       onSubmit={async (event) => {
         event.preventDefault();
         const form = event.currentTarget;
-        const body = new FormData(form).get("body");
-        const id = requestId || crypto.randomUUID();
-        setRequestId(id);
+        const body = String(new FormData(form).get("body") || "").trim();
+        const id =
+          pendingRequest.current?.body === body
+            ? pendingRequest.current.id
+            : crypto.randomUUID();
+        pendingRequest.current = { body, id };
         setBusy(true);
         try {
           const result = await fetch("/api/client/messages", {
@@ -28,7 +36,7 @@ export function ClientMessageForm({
           });
           if (!result.ok) throw new Error((await result.json()).error);
           form.reset();
-          setRequestId(undefined);
+          pendingRequest.current = undefined;
           setStatus("Your message is with the TLC team.");
           router.refresh();
         } catch (error) {
@@ -46,7 +54,7 @@ export function ClientMessageForm({
           : "Start a conversation with TLC"}
         <textarea name="body" required maxLength={4000} rows={3} />
       </label>
-      <button className="button button-gold" disabled={busy}>
+      <button className="button button-gold" disabled={!ready || busy}>
         {busy ? "Sending…" : "Send to TLC"}
       </button>
       <p role="status">{status}</p>

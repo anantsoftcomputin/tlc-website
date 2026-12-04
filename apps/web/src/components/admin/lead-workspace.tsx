@@ -285,6 +285,7 @@ export function LeadWorkspace({
               <label>
                 Record type
                 <select
+                  aria-label="Record type"
                   value={noteType}
                   onChange={(event) => setNoteType(event.target.value)}
                 >
@@ -485,6 +486,7 @@ export function LeadWorkspace({
                 <label>
                   Conversation
                   <select
+                    aria-label="Conversation"
                     value={threadId}
                     onChange={(event) => {
                       setThreadId(event.target.value);
@@ -536,6 +538,7 @@ export function LeadWorkspace({
                       <label>
                         Send through
                         <select
+                          aria-label="Send through"
                           value={channel}
                           disabled={Boolean(threadId)}
                           onChange={(event) => setChannel(event.target.value)}
@@ -647,6 +650,7 @@ export function LeadWorkspace({
                 <label>
                   Status
                   <select
+                    aria-label="Status"
                     value={status}
                     onChange={(event) =>
                       setStatus(event.target.value as Lead["status"])
@@ -662,6 +666,7 @@ export function LeadWorkspace({
                 <label>
                   Priority
                   <select
+                    aria-label="Priority"
                     value={priority}
                     onChange={(event) =>
                       setPriority(event.target.value as Lead["priority"])
@@ -677,6 +682,7 @@ export function LeadWorkspace({
                 <label>
                   Lead owner
                   <select
+                    aria-label="Lead owner"
                     disabled={!canReassign}
                     value={owner}
                     onChange={(event) => setOwner(event.target.value)}

@@ -60,7 +60,14 @@ export async function POST(request: Request) {
           : id !== `portal-${user.uid}`
       )
         throw new Error("not-found");
-      if (existing.exists) return;
+      if (existing.exists) {
+        if (
+          existing.data()?.body !== parsed.data.body ||
+          existing.data()?.orgId !== user.orgId
+        )
+          throw new Error("request-conflict");
+        return;
+      }
       tx.set(
         ref,
         {
@@ -113,7 +120,15 @@ export async function POST(request: Request) {
       });
     });
     return NextResponse.json({ ok: true });
-  } catch {
+  } catch (error) {
+    if (error instanceof Error && error.message === "request-conflict")
+      return NextResponse.json(
+        {
+          error:
+            "That request reference has already been used. Please send your edited message again.",
+        },
+        { status: 409 },
+      );
     return NextResponse.json(
       { error: "Conversation could not be found." },
       { status: 404 },

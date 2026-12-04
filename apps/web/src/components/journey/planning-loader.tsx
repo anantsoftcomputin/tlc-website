@@ -71,7 +71,6 @@ export function PlanningLoader({
     <section
       className="planning-loader"
       aria-label="Creating your personalised itinerary"
-      aria-busy="true"
     >
       <span className="planning-loader-kicker">
         <Sparkles size={16} /> A LITTLE ANTICIPATION
@@ -102,23 +101,6 @@ export function PlanningLoader({
             : moment.text}
         </p>
       </div>
-      <div className="planning-loader-request">
-        <small>YOUR INSPIRATION</small>
-        <p>“{query.length > 200 ? `${query.slice(0, 197)}…` : query}”</p>
-      </div>
-      <div className="planning-loader-ribbon" aria-hidden="true">
-        <span />
-        <span />
-        <span />
-        <span />
-        <span />
-      </div>
-      <aside className="planning-loader-tip">
-        <span>
-          <Sparkles size={18} /> WHILE YOU DREAM
-        </span>
-        <p>{moment.tip}</p>
-      </aside>
       <aside className="planning-loader-personal">
         <span className="planning-loader-personal-icon">
           <HeartHandshake size={22} />
@@ -142,6 +124,23 @@ export function PlanningLoader({
             </Link>
           )}
         </div>
+      </aside>
+      <div className="planning-loader-request">
+        <small>YOUR INSPIRATION</small>
+        <p>“{query.length > 200 ? `${query.slice(0, 197)}…` : query}”</p>
+      </div>
+      <div className="planning-loader-ribbon" aria-hidden="true">
+        <span />
+        <span />
+        <span />
+        <span />
+        <span />
+      </div>
+      <aside className="planning-loader-tip">
+        <span>
+          <Sparkles size={18} /> WHILE YOU DREAM
+        </span>
+        <p>{moment.tip}</p>
       </aside>
       <small className="planning-loader-footnote">
         Thoughtfully planned with Tara. Personally supported by TLC.

@@ -75,14 +75,17 @@ export async function notifyLeadClient(
       message.orgId !== input.orgId ||
       message.pushStatus !== "pending"
     )
-      return false;
+      return {
+        claimed: false,
+        status: String(message?.pushStatus || "not_requested"),
+      };
     tx.update(messageRef, {
       pushStatus: "sending",
       pushAttemptedAt: new Date().toISOString(),
     });
-    return true;
+    return { claimed: true, status: "sending" };
   });
-  if (!claimed) return "already_processed";
+  if (!claimed.claimed) return claimed.status;
   try {
     const devices = await db
       .collection("pushSubscriptions")

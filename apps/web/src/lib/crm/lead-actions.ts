@@ -1,7 +1,12 @@
 import "server-only";
 import { createHash } from "node:crypto";
 import { FieldValue, type Firestore } from "firebase-admin/firestore";
-import { hasPermission, isManagerRole, leadPriorities, leadStatuses } from "@tlc/shared";
+import {
+  hasPermission,
+  isManagerRole,
+  leadPriorities,
+  leadStatuses,
+} from "@tlc/shared";
 import { z } from "zod";
 import type { AdminUser } from "@/lib/auth/session";
 
@@ -170,7 +175,8 @@ export async function applyLeadAction(
   action: LeadAction,
   now = new Date().toISOString(),
 ) {
-  if (!hasPermission(user.role, "leads:write")) throw new LeadActionError("CRM write access required.", 403);
+  if (!hasPermission(user.role, "leads:write"))
+    throw new LeadActionError("CRM write access required.", 403);
   const leadRef = db.collection("leads").doc(leadId);
   const activityRef = leadRef.collection("activities").doc(action.requestId);
   return db.runTransaction(async (tx) => {
@@ -413,6 +419,35 @@ export async function applyLeadAction(
           "This conversation is not available for this lead.",
           403,
         );
+      if (parent && action.channel === "email") {
+        const address = String(parent.emailAddress || "")
+          .toLowerCase()
+          .trim();
+        if (
+          !(customer.emails || []).some(
+            (value: unknown) => String(value).toLowerCase().trim() === address,
+          )
+        )
+          throw new LeadActionError(
+            "This conversation’s email is no longer linked to the customer. Start a new conversation using their current contact details.",
+            409,
+          );
+        email = address;
+      }
+      if (parent && action.channel === "whatsapp") {
+        const address = String(parent.whatsappAddress || "").replace(/\D/g, "");
+        if (
+          !address ||
+          !(customer.phones || []).some(
+            (value: unknown) => String(value).replace(/\D/g, "") === address,
+          )
+        )
+          throw new LeadActionError(
+            "This WhatsApp conversation is no longer linked to the customer’s current number.",
+            409,
+          );
+        phone = address;
+      }
       if (action.conversationId && !thread.exists)
         throw new LeadActionError("Conversation not found.", 404);
       if (

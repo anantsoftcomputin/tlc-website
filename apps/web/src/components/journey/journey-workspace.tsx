@@ -95,6 +95,7 @@ export function JourneyWorkspace({
   const [busy, setBusy] = useState(false);
   const [planningQuery, setPlanningQuery] = useState("");
   const mounted = useRef(true);
+  const loginHandoff = useRef(false);
   useEffect(() => {
     mounted.current = true;
     return () => {
@@ -216,7 +217,7 @@ export function JourneyWorkspace({
         },
         sid,
       );
-      if (!mounted.current) return;
+      if (!mounted.current || loginHandoff.current) return;
       if (result.record) {
         accept(result.record);
         setTab("itinerary");
@@ -711,6 +712,7 @@ export function JourneyWorkspace({
               guestName={guestName}
               loginHref={`/login?${new URLSearchParams({ next: record ? `/plan-my-trip?plan=${record.id}&view=itinerary` : "/plan-my-trip?view=itinerary" })}`}
               onLogin={() => {
+                loginHandoff.current = true;
                 try {
                   sessionStorage.setItem("tlc-planner-prompt", planningQuery);
                 } catch {}

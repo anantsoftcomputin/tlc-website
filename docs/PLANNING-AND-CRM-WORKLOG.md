@@ -5,15 +5,15 @@ Base: `b634872`. Preserve the prior UI history in `UI-REDESIGN-WORKLOG.md`.
 ## Checklist
 
 - [x] Audit the planner wait state, sign-in return paths, lead page, activity notes, follow-ups and client messaging.
-- [ ] Replace the spinner with a responsive, accessible planning experience: changing icons/copy, useful tips, honest long-wait messaging and optional returning-guest sign-in.
-- [ ] Preserve the current query or saved plan across sign-in; use verified profile context only when available.
-- [ ] Rebuild lead detail into a consistent mobile-first workspace with prominent actions, a clear brief and activity history.
-- [ ] Connect notes, status/ownership updates and reminders through authenticated, audited, retry-safe server actions.
-- [ ] Connect per-lead messaging to the existing client inbox and outbound channel infrastructure.
-- [ ] Implement opt-in browser push subscriptions and actual server delivery, with explicit delivery/failure states.
-- [ ] Connect lead reminders to dashboard follow-ups and due alerts.
-- [ ] Verify permission boundaries, retries, invalid input, note/reminder persistence and client communication with emulator fixtures.
-- [ ] Run build and browser checks for the loader, owner/employee lead pages and client inbox; retain screenshots and commit checkpoints.
+- [x] Replace the spinner with a responsive, accessible planning experience: changing icons/copy, useful tips, honest long-wait messaging and optional returning-guest sign-in.
+- [x] Preserve the current query or saved plan across sign-in; use verified profile context only when available.
+- [x] Rebuild lead detail into a consistent mobile-first workspace with prominent actions, a clear brief and activity history.
+- [x] Connect notes, status/ownership updates and reminders through authenticated, audited, retry-safe server actions.
+- [x] Connect per-lead messaging to the existing client inbox and outbound channel infrastructure.
+- [x] Implement opt-in browser push subscriptions and actual server delivery, with explicit delivery/failure states.
+- [x] Connect lead reminders to dashboard follow-ups and due alerts.
+- [x] Verify permission boundaries, retries, invalid input, note/reminder persistence and client communication with emulator fixtures.
+- [x] Run build and browser checks for the loader, owner/employee lead pages and client inbox; retain screenshots and commit checkpoints.
 
 ## Decisions
 
@@ -41,3 +41,17 @@ Read this file, the latest checkpoint commit and `git status --short`. Continue 
 - Push provider endpoints are restricted to supported browser services. Accepted-by-provider, partial, failed and no-device states are distinct; expired subscriptions are removed. No production client notification was sent during testing.
 - **Passed:** 8 real-Firestore-emulator CRM integration tests, 2 push-boundary tests, 4 sign-in handoff tests, 2 supervisor alert-identity tests, 22 Firestore rule tests, and web/Functions type checks at the initial implementation checkpoint.
 - Browser verification is ongoing. Test fixtures are scoped to the demo project; no real client delivery is used. The first browser run verified note persistence and exposed a test timezone issue, which was corrected by using a deterministic UTC browser context. Headless notification permission is not assumed; tests check that permission is never requested without a gesture.
+
+## Checkpoint 2 — completed review, 5 December 2026
+
+- Initial implementation saved in `4b594ad`. Final browser-driven refinements include a two-column mobile action tab layout, visible returning-guest invitation, hydration-safe client reply submission, and protection against query loss while sign-in navigation starts.
+- Existing email conversations retain their selected customer address. Removed or changed customer contacts are rejected rather than silently redirected. Replayed notification requests report the original delivery state.
+- **Passed:** final production build (compile, lint, types and static generation), relationship browser smoke test across 390/768/1440 widths, client reply round trip and privacy boundaries. Successful synthetic screenshots and machine-readable results are saved in `artifacts/planning-and-crm/`.
+- **Passed:** existing itinerary presentation smoke test (images/fallbacks, replanning, privacy, branded PDF and hotel rates), and 42 existing premium admin/public screen-width checks against the production build.
+- **Passed:** full web suite: 153 tests, with 9 opt-in live-provider tests skipped; 22 Firestore security rule tests; 2 Functions supervisor alert identity tests; web and Functions type checks. CRM tests include real-emulator transactions and retry/permission boundaries, plus push provider adapter behavior and safe sign-in destinations.
+- Public build/start used `TLC_LOCAL_ORG_ID=relationship-preview` so intentionally incomplete catalogue fixtures from rule tests do not affect public-page prerendering. No production records were used.
+- No automatic browser permission prompt, no real customer email/WhatsApp send, and no real-device push popup were used for verification. Device opt-in is required; the CRM distinguishes accepted, partial, failed and no-device push outcomes.
+- **Deployment:** release web plus the Functions supervisor update together. Reminder alert identities now include the canonical due timestamp, so completing one promise cannot suppress a later overdue reminder. Production rollout has not been performed or verified in this task.
+- User PDFs/spreadsheet preserved. Temporary isolated Next output and generated configuration changes are removed before the final commit.
+
+Full emulator web suite requires `CRM_VERIFY_EMULATOR=1`, `GCLOUD_PROJECT=demo-tlc-holidays`, and the Auth/Firestore emulator hosts. The guard intentionally rejects runs missing the explicit demo project ID.

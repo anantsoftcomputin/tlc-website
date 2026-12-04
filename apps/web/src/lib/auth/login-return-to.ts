@@ -1,6 +1,7 @@
 /** Only supported internal account handoffs may override the dashboard redirect. */
 export function loginReturnTo(next?: string): string | undefined {
   if (!next) return undefined;
+  if (next === "/client/messages") return next;
   if (/^\/connect-(?:travel|whatsapp)\?token=[a-f0-9]{64}$/.test(next))
     return next;
   if (next === "/plan-my-trip") return next;

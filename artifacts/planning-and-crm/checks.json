@@ -1,0 +1,11 @@
+{
+  "status": "passed",
+  "checks": [
+    "Private note persists in the lead timeline",
+    "Multiple reminders advance the dashboard follow-up when completed",
+    "Staff and client exchange messages without exposing team notes",
+    "Lead status and reminders connect to the employee dashboard",
+    "Role, tenant, CSRF and notification endpoint boundaries hold",
+    "Loader rotates content, explains long waits and preserves the query across sign-in"
+  ]
+}

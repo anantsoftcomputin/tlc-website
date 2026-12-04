@@ -5,9 +5,13 @@ export function supervisorAlertKey(
   leadId: string,
   nextFollowUpAt?: string,
 ) {
+  const canonicalDue =
+    nextFollowUpAt && Number.isFinite(Date.parse(nextFollowUpAt))
+      ? new Date(nextFollowUpAt).toISOString()
+      : nextFollowUpAt;
   const suffix =
     ruleKey === "FOLLOWUP_MISSED" && nextFollowUpAt
-      ? `-${createHash("sha256").update(nextFollowUpAt).digest("hex").slice(0, 12)}`
+      ? `-${createHash("sha256").update(canonicalDue!).digest("hex").slice(0, 12)}`
       : "";
   return {
     id: `${ruleKey.toLowerCase()}-${leadId}${suffix}`,

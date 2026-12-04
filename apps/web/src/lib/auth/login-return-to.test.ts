@@ -18,6 +18,7 @@ describe("login return destination", () => {
       "/plan-my-trip?plan=trip_123&view=itinerary",
     );
     expect(loginReturnTo("/plan-my-trip")).toBe("/plan-my-trip");
+    expect(loginReturnTo("/client/messages")).toBe("/client/messages");
   });
   it("preserves supported account connection handoffs", () => {
     for (const service of ["travel", "whatsapp"]) {
