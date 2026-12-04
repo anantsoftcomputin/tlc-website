@@ -59,7 +59,7 @@ export function VacationDesigner({
   onSaveShortlist,
   onReview,
 }: {
-  destinations: { slug: string; name: string }[];
+  destinations: { slug: string; name: string; country?: string }[];
   initialBrief?: Partial<VacationBrief>;
   journeySelection?: JourneySelection;
   journeyBrief?: JourneyBrief;
@@ -140,6 +140,8 @@ export function VacationDesigner({
     const form = new FormData(event.currentTarget);
     const value = vacationBriefSchema.safeParse({
       destinationSlug: form.get("destination"),
+      destinationName: destinations.find(destination => destination.slug === form.get("destination"))?.name,
+      destinationCountry: destinations.find(destination => destination.slug === form.get("destination"))?.country,
       checkIn: form.get("checkIn"),
       checkOut: form.get("checkOut"),
       nationality: String(form.get("nationality") || "IN"),
@@ -758,6 +760,7 @@ export function VacationDesigner({
                                 ? "Availability needs a fresh check"
                                 : "Available when searched"}
                         </span>
+                        {option.reviewRating !== undefined && <p className="hotel-rating">★ {option.reviewRating.toFixed(1)} / 5{option.reviewCount !== undefined ? ` · ${option.reviewCount.toLocaleString()} Google reviews` : ""}</p>}
                         {option.starRating && (
                           <span
                             className="vacation-stars"
@@ -802,6 +805,7 @@ export function VacationDesigner({
                               : "Non-refundable rate"}
                           </p>
                         )}
+                        {option.comparisonRate ? <div className="hotel-comparison-rate"><span>Indicative Google comparison</span><strong>₹{option.comparisonRate.amount.toLocaleString("en-IN")}<small> / {option.comparisonRate.basis === "stay" ? "stay · 1 room" : "night · 1 room"}</small></strong><small>{option.comparisonRate.checkIn} – {option.comparisonRate.checkOut} · {option.comparisonRate.taxes}</small><small>Subject to change. TLC confirms your final quote.</small></div> : option.source ? <div className="hotel-comparison-rate"><span>Room rate for your dates</span><b>Check current rates on Google</b><small>TLC will confirm occupancy, taxes and availability.</small></div> : null}
                         <ul className="vacation-reasons">
                           {option.reasons.map((reason) => (
                             <li key={reason}>
@@ -827,7 +831,7 @@ export function VacationDesigner({
                               target="_blank"
                               rel="noreferrer"
                             >
-                              Explore details
+                              {option.source ? "Check rates on Google" : "Explore details"}
                             </Link>
                           )}
                           <button
@@ -851,6 +855,8 @@ export function VacationDesigner({
                             )}
                           </button>
                         </div>
+                        {option.source && <p className="hotel-google-credit">Hotel information from {option.source === "google_places" ? "Google Maps" : "Google Hotels"}.</p>}
+                        {option.photoAttributions?.map(author => <small key={author.displayName}>Photo: {author.uri ? <a href={author.uri} target="_blank" rel="noreferrer">{author.displayName}</a> : author.displayName}</small>)}
                       </div>
                     </article>
                   ))}

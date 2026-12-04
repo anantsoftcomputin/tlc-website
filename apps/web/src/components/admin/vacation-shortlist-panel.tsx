@@ -1,7 +1,8 @@
 import Link from "next/link";
 import type { VacationShortlist } from "@tlc/shared";
+import { hydrateHotelOptions } from "@/lib/travel/google-hotels";
 
-export function VacationShortlistPanel({
+export async function VacationShortlistPanel({
   canQuote,
   shortlist,
   leadId,
@@ -11,6 +12,7 @@ export function VacationShortlistPanel({
   leadId: string;
 }) {
   const { brief } = shortlist;
+  const options = await hydrateHotelOptions(shortlist.options, brief);
   return (
     <section className="profile-panel">
       <header>
@@ -52,10 +54,11 @@ export function VacationShortlistPanel({
         <p>Total holiday budget: ₹{brief.budget.toLocaleString("en-IN")}</p>
       )}
       <div className="lead-party-brief">
-        {shortlist.options.map((option) => (
+        {options.map((option) => (
           <article key={option.id}>
             <b>{option.title}</b>
             <span>{option.roomName || option.description}</span>
+            {option.googlePlaceId && <a href={`https://www.google.com/maps/search/?api=1&query=hotel&query_place_id=${encodeURIComponent(option.googlePlaceId)}`} target="_blank" rel="noreferrer">View hotel on Google Maps</a>}
             {option.mealPlan && <small>{option.mealPlan}</small>}
             <small>
               {option.availability === "test"

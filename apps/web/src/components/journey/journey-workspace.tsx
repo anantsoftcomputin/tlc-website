@@ -53,6 +53,7 @@ import {
 } from "./journey-proposal-details";
 import { TripBrief } from "./trip-brief";
 import { JourneyDetails } from "./journey-details";
+import { JourneyExportDialog } from "./journey-export-dialog";
 
 type Message = { role: "user" | "assistant"; content: string };
 /** "2026-12-02" reads as "2 Dec 2026"; a range in one month reads as "2 – 7 Dec 2026". */
@@ -100,6 +101,7 @@ export function JourneyWorkspace({
   const [saved, setSaved] = useState<JourneyRecord[]>([]);
   const [shareUrl, setShareUrl] = useState("");
   const [copied, setCopied] = useState(false);
+  const [exportOpen, setExportOpen] = useState(false);
   useEffect(() => {
     if (!copied) return;
     const timer = window.setTimeout(() => setCopied(false), 3000);
@@ -802,8 +804,8 @@ export function JourneyWorkspace({
                     <ClipboardCopy size={15} />
                     {copied ? "Copied" : "Copy itinerary"}
                   </button>
-                  <button disabled={dirty} onClick={() => window.print()}>
-                    <Download size={15} /> Print / PDF
+                  <button disabled={dirty || busy} onClick={() => setExportOpen(true)}>
+                    <Download size={15} /> Export PDF
                   </button>
                   <span>
                     <Check size={14} />
@@ -1238,12 +1240,6 @@ export function JourneyWorkspace({
                     </p>
                   ) : dirty ? (
                     <p>Save your itinerary before searching.</p>
-                  ) : isOnRequest(stop || "") ? (
-                    <p className="journey-notice">
-                      {names[stop!]} is outside TLC’s ready-to-search hotel
-                      collection. Request your quote and your consultant will
-                      source stays and transport for these dates.
-                    </p>
                   ) : (
                     <VacationDesigner
                       key={`${record?.id}-${stop}`}
@@ -1442,6 +1438,7 @@ export function JourneyWorkspace({
           )}
         </main>
       </div>
+      {exportOpen && plan && <JourneyExportDialog plan={plan} names={names} coverImage={selectedDestination?.image} onClose={() => setExportOpen(false)} />}
       {details && plan && (
         <JourneyDetails
           brief={plan.brief}

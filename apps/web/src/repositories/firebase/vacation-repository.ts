@@ -16,6 +16,7 @@ import {
 import { getAdminFirestore } from "@/lib/firebase/admin";
 import { getPublicContent } from "@/lib/public-content";
 import { rankWithTlcModel } from "@/lib/ai/tlc-ranking";
+import { findGoogleHotelOptions, persistableHotelOptions } from "@/lib/travel/google-hotels";
 import {
   findVacationOptions,
   type VacationEvidence,
@@ -88,6 +89,21 @@ export async function searchVacations(
         })),
       ),
   });
+  // Until production supplier inventory is enabled, discover real hotels worldwide on Google.
+  // Staging fares never replace real-world hotel discovery.
+  if (!result.options.some(option => option.kind === "hotel" && option.availability === "live")) {
+    const known = content.destinations.find(destination => destination.slug === brief.destinationSlug);
+    const destination = [known?.name || brief.destinationName, known?.country || brief.destinationCountry].filter(Boolean).join(", ");
+    if (destination) {
+      const google = await findGoogleHotelOptions(brief, destination);
+      if (google.options.length) {
+        result.options = [...google.options, ...result.options.filter(option => option.kind !== "hotel")];
+        const retainedIds = new Set(result.options.map(option => option.id));
+        result.evidence = result.evidence.filter(item => retainedIds.has(item.optionId));
+      }
+      result.notices.push(...google.notices);
+    }
+  }
   const searchId = randomBytes(24).toString("hex");
   // Shortlists outlive ephemeral fares. Staff re-search/reprice before quoting/booking.
   const expiresAt = new Date(Date.now() + 48 * 3_600_000).toISOString();
@@ -115,7 +131,7 @@ export async function searchVacations(
         orgId,
         searchId,
         brief,
-        options: result.options,
+        options: persistableHotelOptions(result.options),
         evidence: result.evidence,
         recommendation: result.recommendation,
         expiresAt,

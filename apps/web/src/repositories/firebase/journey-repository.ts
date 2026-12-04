@@ -13,6 +13,7 @@ import {
   type VacationShortlist,
 } from "@tlc/shared";
 import { getAdminFirestore } from "@/lib/firebase/admin";
+import { hydrateHotelOptions, persistableHotelOptions } from "@/lib/travel/google-hotels";
 import {
   persistableJourney,
   hydrateJourneyPlaces,
@@ -69,6 +70,7 @@ async function hydrateRecord(record: JourneyRecord) {
   let offset = record.plan.days.length;
   return {
     ...record,
+    shortlists: await Promise.all((record.shortlists || []).map(async shortlist => ({ ...shortlist, options: await hydrateHotelOptions(shortlist.options, shortlist.brief) }))),
     plan: { ...record.plan, days: hydrated.days.slice(0, offset) },
     alternatives: (record.alternatives || []).map((item) => {
       const days = hydrated.days.slice(offset, offset + item.plan.days.length);
@@ -165,7 +167,7 @@ export async function saveJourney(input: {
         shortlists: compatibleShortlists(
           input.plan,
           input.shortlists ?? current?.shortlists ?? [],
-        ),
+        ).map(shortlist => ({ ...shortlist, options: persistableHotelOptions(shortlist.options) })),
         alternatives: (input.alternatives ?? current?.alternatives ?? []).map(
           (item: JourneyAlternative) => ({
             ...item,

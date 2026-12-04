@@ -14,6 +14,7 @@ export type Place = {
   summary?: string;
   country?: string;
   openingHours?: string[];
+  photoAttributions?: { displayName: string; uri?: string }[];
 };
 
 export class PlacesError extends Error {
@@ -51,6 +52,7 @@ const fields = [
   .join(",");
 
 type RawPlace = {
+  photos?: { authorAttributions?: { displayName?: string; uri?: string }[] }[];
   id?: string;
   displayName?: { text?: string };
   shortFormattedAddress?: string;
@@ -74,6 +76,7 @@ export async function searchPlaces(
     languageCode?: string;
     timeoutMs?: number;
     locationBias?: { lat: number; lng: number; radius?: number };
+    includePhotos?: boolean;
     http?: typeof fetch;
   },
 ): Promise<Place[]> {
@@ -84,7 +87,7 @@ export async function searchPlaces(
       headers: {
         "Content-Type": "application/json",
         "X-Goog-Api-Key": options.key,
-        "X-Goog-FieldMask": fields,
+        "X-Goog-FieldMask": fields + (options.includePhotos ? ",places.photos" : ""),
       },
       body: JSON.stringify({
         textQuery: query.slice(0, 300),
@@ -148,6 +151,7 @@ function placeFromRaw(place: RawPlace): Place {
       ? { type: place.primaryTypeDisplayName.text }
       : {}),
     types: place.types || [],
+    ...(place.photos?.length ? { photoAttributions: (place.photos[0].authorAttributions || []).filter(author => author.displayName).map(author => ({ displayName: author.displayName!, ...(author.uri?.startsWith("https://") ? { uri: author.uri } : {}) })) } : {}),
     ...(place.regularOpeningHours?.weekdayDescriptions?.length
       ? { openingHours: place.regularOpeningHours.weekdayDescriptions }
       : {}),
@@ -166,7 +170,7 @@ function placeFromRaw(place: RawPlace): Place {
 /** Refresh durable Place IDs with current content; no persistent details cache. */
 export async function placeDetails(
   id: string,
-  options: { key: string; http?: typeof fetch; timeoutMs?: number },
+  options: { key: string; http?: typeof fetch; timeoutMs?: number; includePhotos?: boolean },
 ): Promise<Place | null> {
   if (!/^[A-Za-z0-9_-]{1,150}$/.test(id)) return null;
   const response = await (options.http || fetch)(
@@ -174,7 +178,7 @@ export async function placeDetails(
     {
       headers: {
         "X-Goog-Api-Key": options.key,
-        "X-Goog-FieldMask": fields.replaceAll("places.", ""),
+        "X-Goog-FieldMask": fields.replaceAll("places.", "") + (options.includePhotos ? ",photos" : ""),
       },
       signal: AbortSignal.timeout(options.timeoutMs ?? 6000),
     },
