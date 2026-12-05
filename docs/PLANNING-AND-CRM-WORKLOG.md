@@ -55,3 +55,12 @@ Read this file, the latest checkpoint commit and `git status --short`. Continue 
 - User PDFs/spreadsheet preserved. Temporary isolated Next output and generated configuration changes are removed before the final commit.
 
 Full emulator web suite requires `CRM_VERIFY_EMULATOR=1`, `GCLOUD_PROJECT=demo-tlc-holidays`, and the Auth/Firestore emulator hosts. The guard intentionally rejects runs missing the explicit demo project ID.
+
+## Production Firebase deployment — 5 December 2026
+
+- User explicitly requested deploying the necessary Functions and rules.
+- Project: `tlcweb-cf7d3`; source application commit: `212f647`.
+- Successfully deployed `runAiSupervisor` and `refreshAiCore` in `asia-south1`, plus `firebase/firestore.rules`. Both Functions call the changed supervisor logic; unrelated Functions, Storage rules and indexes were not deployed.
+- Firebase CLI completed successfully. Post-deployment Functions listing reports both targets `ACTIVE`. Firestore rules compiled and were released successfully.
+- Predeploy rebuilt shared packages, vendored dependencies and Functions TypeScript successfully. The two focused supervisor tests passed before deployment.
+- No production business operation was invoked to verify deployment. Real-device push and the website hosting release are outside this Firebase deployment.
