@@ -1,0 +1,465 @@
+/* Query composer: a single quiet surface, with keyboard focus on its perimeter. */
+.planning-prompt form {
+  padding: clamp(20px, 3vw, 28px);
+  border: 0;
+  background: #fffdfef7;
+  box-shadow: 0 16px 50px #1e162d26;
+  transition: box-shadow 180ms ease;
+}
+.planning-prompt form:has(textarea:focus-visible) {
+  box-shadow:
+    0 0 0 2px #d9bdd4,
+    0 16px 50px #1e162d26;
+}
+.planning-prompt-label {
+  display: block;
+  margin-bottom: 12px;
+  color: #68445e;
+  font-size: 0.75rem;
+  font-weight: 750;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+}
+.planning-prompt textarea,
+.planning-prompt textarea:focus,
+.planning-prompt textarea:focus-visible {
+  border: 0;
+  outline: none;
+  box-shadow: none;
+  border-radius: 0;
+  padding: 0;
+  margin: 0 0 18px;
+  resize: none;
+  min-height: 84px;
+  background: transparent;
+  color: var(--ink);
+  font-size: clamp(1rem, 1.5vw, 1.125rem);
+  line-height: 1.65;
+}
+.planning-prompt textarea::placeholder {
+  color: #827783;
+  opacity: 1;
+}
+.planning-prompt form > div {
+  border-top: 1px solid #ebe4ed;
+  padding-top: 16px;
+  gap: 16px;
+}
+.planning-prompt form span {
+  color: #776579;
+  font-size: 0.75rem;
+}
+
+/* Route overview. Actions share spacing and touch targets with the editor. */
+.journey-route-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 24px;
+  margin: 24px 0 28px;
+}
+.journey-route-edit,
+.journey-route .journey-route-map {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 48px;
+  margin: 0;
+  padding: 12px 18px;
+  border: 1px solid #ddd0e2;
+  border-radius: 12px;
+  background: white;
+  color: #633952;
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 650;
+  text-decoration: none;
+  cursor: pointer;
+}
+.journey-route-edit:hover {
+  background: #f5edf7;
+  border-color: #b99ab9;
+}
+.journey-route .journey-route-map {
+  padding-inline: 0;
+  border-color: transparent;
+  background: transparent;
+}
+.journey-route-map svg {
+  transform: rotate(45deg);
+}
+.journey-route-stops {
+  display: grid;
+  gap: 14px;
+}
+.journey-route-stops article {
+  display: grid;
+  grid-template-columns: 30px 88px minmax(0, 1fr) auto;
+  gap: 18px;
+  padding: 22px;
+  margin: 0;
+  border: 1px solid #e7dfeb;
+  border-radius: 18px;
+  background: linear-gradient(115deg, #fff 70%, #faf6fc);
+  align-items: center;
+}
+.journey-route-stops article > b {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: #f1e8f4;
+  color: #764968;
+  font-size: 0.8125rem;
+}
+.journey-route-stops article > img {
+  width: 88px;
+  height: 88px;
+  object-fit: cover;
+  border-radius: 12px;
+}
+.journey-route-stops article h3 {
+  margin: 0 0 6px;
+  font-size: clamp(1.25rem, 2vw, 1.625rem);
+}
+.journey-route-stops article p {
+  margin: 4px 0;
+  font-size: 0.9375rem;
+  line-height: 1.6;
+}
+.journey-route-stops article a {
+  margin-top: 8px;
+  color: #82516f;
+  font-size: 0.8125rem;
+}
+.journey-route-stops article button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 46px;
+  padding: 10px 16px;
+  font: inherit;
+  font-size: 0.8125rem;
+  font-weight: 650;
+  color: #633952;
+  border: 1px solid #e3d5e7;
+  border-radius: 12px;
+  background: white;
+  cursor: pointer;
+}
+
+/* Edit sheet: anchored header/actions, one scrolling form body. */
+.journey-edit-modal > form {
+  display: flex;
+  flex-direction: column;
+  max-width: 800px;
+  max-height: 90dvh;
+  padding: 0;
+  overflow: hidden;
+  border-radius: 24px;
+  background: #fff;
+}
+.journey-edit-modal header {
+  position: static;
+  flex-shrink: 0;
+  align-items: flex-start;
+  gap: 16px;
+  margin: 0;
+  padding: 24px 28px;
+  border-bottom: 1px solid #e9e1ec;
+  background: var(--surface-gradient);
+}
+.journey-edit-modal header::before {
+  display: none;
+}
+.journey-edit-kicker {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: #87516f;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+.journey-edit-modal h2 {
+  margin-top: 8px;
+  font-size: 2rem;
+  color: var(--ink);
+}
+.journey-edit-modal header p {
+  margin: 8px 0 0;
+  color: #776579;
+  font-size: 0.875rem;
+  line-height: 1.65;
+}
+.journey-edit-modal header button {
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  border: 1px solid #e4d9e8;
+  border-radius: 50%;
+  background: #ffffffc9;
+  color: #624159;
+  cursor: pointer;
+}
+.journey-edit-body {
+  overflow: auto;
+  overscroll-behavior: contain;
+  min-height: 0;
+  padding: 24px 28px;
+}
+.journey-edit-section-heading {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  color: #81516f;
+  margin: 24px 0 20px;
+}
+.journey-edit-section-heading:first-child {
+  margin-top: 0;
+}
+.journey-edit-section-heading svg {
+  margin-top: 3px;
+}
+.journey-edit-section-heading h3 {
+  margin: 0;
+  color: var(--ink);
+  font-size: 1.125rem;
+  font-family: var(--body);
+}
+.journey-edit-section-heading p {
+  margin: 5px 0 0;
+  color: #7a6c80;
+  font-size: 0.8125rem;
+}
+.journey-edit-modal label {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: #55455d;
+}
+.journey-edit-modal small {
+  display: block;
+  margin-top: 7px;
+  font-size: 0.75rem;
+  line-height: 1.6;
+  font-weight: 400;
+  color: #817188;
+}
+.journey-edit-modal input:not([type="checkbox"]),
+.journey-edit-modal select,
+.journey-edit-modal textarea {
+  min-width: 0;
+  min-height: 48px;
+  padding: 12px 14px;
+  border: 1px solid #ded4e4;
+  border-radius: 10px;
+  background: #fdfbfe;
+  color: var(--ink);
+  font: inherit;
+  font-size: 1rem;
+}
+.journey-edit-modal textarea {
+  min-height: 96px;
+  resize: vertical;
+}
+.journey-edit-modal :is(input, select, textarea):focus-visible {
+  outline: 2px solid #b28eac;
+  outline-offset: 2px;
+}
+.journey-edit-modal fieldset {
+  min-width: 0;
+  margin: 24px 0;
+  padding: 18px;
+  border: 1px solid #e9e1ed;
+  border-radius: 16px;
+}
+.journey-edit-modal legend {
+  padding: 0 8px;
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: #6d4c66;
+}
+.journey-edit-modal .journey-destination-picks {
+  gap: 8px;
+  max-height: 168px;
+  overflow: auto;
+  padding: 4px;
+}
+.journey-edit-modal .journey-destination-picks label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 9px 12px;
+  border: 1px solid #e5d9e9;
+  border-radius: 10px;
+  background: #fff;
+  box-shadow: none;
+  font-size: 0.8125rem;
+  cursor: pointer;
+}
+.journey-edit-modal input[type="checkbox"] {
+  accent-color: #804864;
+  width: 17px;
+  height: 17px;
+  flex-shrink: 0;
+  opacity: 1;
+  position: static;
+}
+.journey-edit-modal .journey-destination-picks label:has(input:checked) {
+  background: #f4edf8;
+  border-color: #be9bbf;
+  color: #6f3b62;
+}
+.journey-edit-modal .journey-stop-editor li {
+  grid-template-columns: minmax(0, 1fr) 70px 44px;
+  gap: 12px;
+  padding: 16px 0;
+  border-color: #eee5f0;
+}
+.journey-edit-modal .journey-stop-editor strong {
+  font-size: 0.9375rem;
+  color: #54425e;
+}
+.journey-edit-modal .journey-stop-order button {
+  min-height: 40px;
+  width: 44px;
+  color: #794f70;
+  border-color: #e6dbea;
+  border-radius: 10px;
+}
+.journey-edit-modal .journey-details-grid {
+  gap: 20px;
+}
+.journey-edit-modal .journey-specific-preferences {
+  display: grid;
+  gap: 18px;
+}
+.journey-edit-modal .journey-text-button,
+.journey-edit-modal fieldset > button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  border: 1px solid #e5d9ea;
+  background: #f8f3fa;
+  color: #794869;
+  font-size: 0.875rem;
+  text-decoration: none;
+}
+.journey-edit-footer {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  padding: 18px 28px;
+  border-top: 1px solid #e8dfed;
+  background: #fffdfef5;
+}
+.journey-edit-footer .journey-fineprint {
+  margin: 0;
+  font-size: 0.75rem;
+  line-height: 1.6;
+  color: #817188;
+}
+.journey-edit-footer .journey-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  flex-shrink: 0;
+  min-height: 48px;
+  padding: 12px 22px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--brand-gradient);
+  color: white;
+  font-size: 0.875rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.journey-edit-error {
+  padding: 14px;
+  border-radius: 10px;
+  background: #fceef2;
+  color: #9f2947;
+}
+@media (max-width: 640px) {
+  .planning-prompt form > div {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+  .planning-prompt form button {
+    justify-content: center;
+    width: 100%;
+  }
+  .journey-route-actions {
+    gap: 8px;
+  }
+  .journey-route-edit {
+    width: 100%;
+  }
+  .journey-route .journey-route-map {
+    font-size: 0.8125rem;
+  }
+  .journey-route-stops article {
+    grid-template-columns: 24px 64px minmax(0, 1fr);
+    padding: 16px;
+    gap: 12px;
+  }
+  .journey-route-stops article > b {
+    width: 24px;
+    height: 24px;
+  }
+  .journey-route-stops article > img {
+    width: 64px;
+    height: 72px;
+  }
+  .journey-route-stops article button {
+    grid-column: 2 / -1;
+  }
+  .journey-route-stops article a {
+    font-size: 0.75rem;
+  }
+  .journey-edit-modal {
+    padding: 0;
+    place-items: end stretch;
+  }
+  .journey-edit-modal > form {
+    max-height: 94dvh;
+    border-radius: 22px 22px 0 0;
+  }
+  .journey-edit-modal header {
+    padding: 20px;
+  }
+  .journey-edit-modal h2 {
+    font-size: 1.625rem;
+  }
+  .journey-edit-body {
+    padding: 20px;
+  }
+  .journey-edit-modal fieldset {
+    padding: 14px;
+  }
+  .journey-edit-modal .journey-details-grid {
+    grid-template-columns: 1fr;
+    gap: 18px;
+  }
+  .journey-edit-footer {
+    padding: 14px 20px calc(14px + env(safe-area-inset-bottom));
+    flex-direction: column;
+    gap: 12px;
+  }
+  .journey-edit-footer .journey-primary {
+    width: 100%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .planning-prompt form {
+    transition: none;
+  }
+}

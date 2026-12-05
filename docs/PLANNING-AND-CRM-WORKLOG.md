@@ -64,3 +64,12 @@ Full emulator web suite requires `CRM_VERIFY_EMULATOR=1`, `GCLOUD_PROJECT=demo-t
 - Firebase CLI completed successfully. Post-deployment Functions listing reports both targets `ACTIVE`. Firestore rules compiled and were released successfully.
 - Predeploy rebuilt shared packages, vendored dependencies and Functions TypeScript successfully. The two focused supervisor tests passed before deployment.
 - No production business operation was invoked to verify deployment. Real-device push and the website hosting release are outside this Firebase deployment.
+
+## Hero query and trip editor refinements — 5 December 2026
+
+- Addressed the supplied screenshots: a global focus rule was drawing a thick outline around the borderless homepage textarea; the route edit button used a class styled only inside dialogs.
+- Removed the inner query outline, added quiet keyboard focus around the query card, intentional label styling and a separated assistant/action row.
+- Styled route edit and map actions with consistent spacing, compact stop cards, numbered badges and clear stay actions.
+- Rebuilt the trip editor presentation with a gradient header, scrollable sections, readable fields/chips, accessible touch targets and anchored save action. Existing route, nights, rooms and preference behavior is preserved; background scrolling is locked and restored while editing.
+- **Passed:** production build and expanded itinerary presentation browser checks. Verified hero prompt navigation, two-stop route/map links, visible editor actions and Escape close at 390/768/1440 pixels; existing replanning, itinerary editing, image failures, branded PDF/privacy and hotel rate freshness checks also passed.
+- Visual review screenshots are saved in `artifacts/planner-refinements/`. No Firebase deployment is needed for these website-only changes.

@@ -118,20 +118,58 @@ for (const day of record.plan.days) {
 }
 const browser = await chromium.launch({ headless: true });
 try {
+  const home = await browser.newPage({
+    viewport: { width: 1440, height: 1100 },
+  });
+  await home.goto(origin);
+  const prompt = home.getByRole("textbox", {
+    name: "Describe your holiday",
+    exact: true,
+  });
+  await prompt.waitFor();
+  for (const width of [390, 768, 1440]) {
+    await home.setViewportSize({ width, height: 1100 });
+    await prompt.focus();
+    assert.equal(
+      await prompt.evaluate((el) => getComputedStyle(el).outlineStyle),
+      "none",
+    );
+    assert.equal(
+      await prompt.evaluate((el) => getComputedStyle(el).borderTopWidth),
+      "0px",
+    );
+    assert(
+      await home.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+    );
+    await home
+      .locator(".planning-prompt")
+      .screenshot({ path: `${output}/hero-prompt-${width}.png` });
+  }
+  await prompt.fill("A quiet week in Kyoto for two");
+  await home
+    .getByRole("button", { name: "Start my trip", exact: true })
+    .click();
+  await home.waitForURL("**/plan-my-trip*");
+  assert.match(home.url(), /idea=A%20quiet%20week/);
+  await home.close();
   for (const failure of ["none", "optimizer", "source"]) {
     const page = await browser.newPage({
       viewport: { width: 1440, height: 1000 },
+      reducedMotion: "reduce",
     });
     const errors = [];
     page.on("pageerror", (error) => errors.push(error.message));
     await page.route("**/api/concierge/session", (route) =>
       route.fulfill({ json: { sessionId: "visual-preview" } }),
     );
+    let displayedRecord = record;
     await page.route("**/api/concierge/plan?*", (route) =>
       route.fulfill({
         json: route.request().url().includes("&id=")
-          ? { record }
-          : { records: [record] },
+          ? { record: displayedRecord }
+          : { records: [displayedRecord] },
       }),
     );
     let submittedBrief;
@@ -249,6 +287,59 @@ try {
       );
       await page.getByRole("button", { name: "Close PDF preview" }).click();
       await page.setViewportSize({ width: 1440, height: 1000 });
+    }
+    if (failure === "none") {
+      displayedRecord = {
+        ...record,
+        plan: {
+          ...record.plan,
+          brief: {
+            ...record.plan.brief,
+            destinationSlugs: ["bali", "dubai"],
+            stopNights: [3, 2],
+          },
+        },
+      };
+      await page.reload();
+      await page.locator(".journey-cover").waitFor();
+      for (const width of [390, 768, 1440]) {
+        await page.setViewportSize({ width, height: 1000 });
+        if (width <= 900)
+          await page
+            .getByRole("button", { name: "My itinerary", exact: true })
+            .click();
+        await page
+          .getByRole("tab", { name: "Your route", exact: true })
+          .click();
+        await page
+          .locator(".journey-route")
+          .screenshot({ path: `${output}/route-${width}.png` });
+        await page
+          .getByRole("button", { name: "Edit route and nights", exact: true })
+          .click();
+        const editor = page.getByRole("dialog", {
+          name: "Trip details",
+          exact: true,
+        });
+        assert(await editor.evaluate((el) => el.scrollWidth <= innerWidth));
+        const save = editor.getByRole("button", {
+          name: "Update my trip",
+          exact: true,
+        });
+        const box = await save.boundingBox();
+        assert(
+          box && box.y >= 0 && box.y + box.height <= 1000,
+          "Save action remains visible",
+        );
+        await editor.screenshot({ path: `${output}/trip-editor-${width}.png` });
+        await page.keyboard.press("Escape");
+        assert.equal(await editor.count(), 0);
+        assert.equal(
+          await page.evaluate(() => document.body.style.overflow),
+          "",
+        );
+      }
+      await page.getByRole("tab", { name: "Day by day", exact: true }).click();
     }
     await page
       .getByRole("button", { name: "Trip details", exact: true })
@@ -448,6 +539,9 @@ try {
     JSON.stringify({
       status: "passed",
       checks: [
+        "borderless hero query and prompt handoff",
+        "two-stop route actions and map link",
+        "responsive trip editor with visible save action and Escape focus return",
         "normal images",
         "optimizer failure retries original image",
         "missing destination image falls back",

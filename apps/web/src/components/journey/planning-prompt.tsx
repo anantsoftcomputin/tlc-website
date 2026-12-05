@@ -19,11 +19,13 @@ export function PlanningPrompt() {
           begin(text);
         }}
       >
-        <label className="sr-only" htmlFor="home-trip-idea">
-          Describe your holiday
+        <label className="planning-prompt-label" htmlFor="home-trip-idea">
+          Where shall we take you?
         </label>
         <textarea
           id="home-trip-idea"
+          aria-label="Describe your holiday"
+          rows={3}
           maxLength={2000}
           value={text}
           onChange={(event) => setText(event.target.value)}

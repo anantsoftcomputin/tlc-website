@@ -1174,80 +1174,85 @@ export function JourneyWorkspace({
                     Explore each stop on a map. TLC will check connections,
                     travel times and the best way to move between them.
                   </p>
-                  <button
-                    className="journey-text-button"
-                    disabled={busy || dirty}
-                    onClick={() => setDetails(true)}
-                  >
-                    Edit route and nights
-                  </button>
-                  {stops.length > 1 && (
-                    <a
-                      className="journey-route-map"
-                      target="_blank"
-                      rel="noreferrer"
-                      href={`https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent(names[stops[0].destinationSlug])}&destination=${encodeURIComponent(names[stops.at(-1)!.destinationSlug])}${
-                        stops.length > 2
-                          ? `&waypoints=${encodeURIComponent(
-                              stops
-                                .slice(1, -1)
-                                .map((item) => names[item.destinationSlug])
-                                .join("|"),
-                            )}`
-                          : ""
-                      }`}
+                  <div className="journey-route-actions">
+                    <button
+                      className="journey-route-edit"
+                      disabled={busy || dirty}
+                      onClick={() => setDetails(true)}
                     >
-                      Explore the full route on Google Maps
-                    </a>
-                  )}
-                  {stops.map(
-                    (
-                      { destinationSlug: slug, nights, checkIn, checkOut },
-                      index,
-                    ) => {
-                      const destination = destinations.find(
-                        (item) => item.slug === slug,
-                      )!;
-                      return (
-                        <article key={slug}>
-                          <b>{index + 1}</b>
-                          <TravelImage
-                            fallbackSrc="/images/destination-panorama.png"
-                            src={destination.image}
-                            alt={destination.name}
-                            width={100}
-                            height={80}
-                          />
-                          <div>
-                            <h3>{destination.name}</h3>
-                            <p>
-                              {nights} nights · {destination.country}
-                            </p>
-                            {checkIn && (
+                      <Settings2 size={17} /> Edit route and nights
+                    </button>
+                    {stops.length > 1 && (
+                      <a
+                        className="journey-route-map"
+                        target="_blank"
+                        rel="noreferrer"
+                        href={`https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent(names[stops[0].destinationSlug])}&destination=${encodeURIComponent(names[stops.at(-1)!.destinationSlug])}${
+                          stops.length > 2
+                            ? `&waypoints=${encodeURIComponent(
+                                stops
+                                  .slice(1, -1)
+                                  .map((item) => names[item.destinationSlug])
+                                  .join("|"),
+                              )}`
+                            : ""
+                        }`}
+                      >
+                        Explore the full route <ArrowUp size={16} />
+                      </a>
+                    )}
+                  </div>
+                  <div className="journey-route-stops">
+                    {stops.map(
+                      (
+                        { destinationSlug: slug, nights, checkIn, checkOut },
+                        index,
+                      ) => {
+                        const destination = destinations.find(
+                          (item) => item.slug === slug,
+                        )!;
+                        return (
+                          <article key={slug}>
+                            <b>{index + 1}</b>
+                            <TravelImage
+                              fallbackSrc="/images/destination-panorama.png"
+                              src={destination.image}
+                              alt={destination.name}
+                              width={100}
+                              height={80}
+                            />
+                            <div>
+                              <h3>{destination.name}</h3>
                               <p>
-                                {checkIn} – {checkOut}
+                                {nights} nights · {destination.country}
                               </p>
-                            )}
-                            <a
-                              href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${destination.name}, ${destination.country}`)}`}
-                              target="_blank"
-                              rel="noreferrer"
+                              {checkIn && (
+                                <p>
+                                  {checkIn} – {checkOut}
+                                </p>
+                              )}
+                              <a
+                                href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${destination.name}, ${destination.country}`)}`}
+                                target="_blank"
+                                rel="noreferrer"
+                              >
+                                Explore destination map <Globe2 size={13} />
+                              </a>
+                            </div>
+                            <button
+                              onClick={() => {
+                                setInventoryStop(slug);
+                                setTab("inventory");
+                              }}
                             >
-                              Explore destination map <Globe2 size={13} />
-                            </a>
-                          </div>
-                          <button
-                            onClick={() => {
-                              setInventoryStop(slug);
-                              setTab("inventory");
-                            }}
-                          >
-                            Find stays
-                          </button>
-                        </article>
-                      );
-                    },
-                  )}
+                              <BedDouble size={16} /> Find stays{" "}
+                              <ArrowRight size={15} />
+                            </button>
+                          </article>
+                        );
+                      },
+                    )}
+                  </div>
                 </section>
               )}
               {tab === "inventory" && (
