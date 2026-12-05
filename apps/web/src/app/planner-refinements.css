@@ -463,3 +463,100 @@
     transition: none;
   }
 }
+
+/* The itinerary opens as a compact overview; each day reveals its detail. */
+.journey-macro-intro {
+  margin-bottom: 20px;
+}
+.journey-macro-intro > p {
+  margin: 0 0 16px;
+  font-size: 0.875rem;
+  color: #7a6c80;
+  line-height: 1.7;
+}
+.journey-macro-route {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 18px;
+  list-style: none;
+  margin: 0;
+  padding: 18px 20px;
+  border: 1px solid #e8dfed;
+  border-radius: 14px;
+  background: var(--surface-gradient);
+}
+.journey-macro-route li {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: #63455f;
+  font-size: 0.9375rem;
+  font-weight: 650;
+}
+.journey-macro-route li > svg {
+  flex-shrink: 0;
+  color: #96748e;
+}
+.journey-macro-route small {
+  margin-left: 5px;
+  color: #89748c;
+  font-size: 0.75rem;
+  font-weight: 400;
+  white-space: nowrap;
+}
+.journey-day-summary .journey-macro-highlights {
+  display: block;
+  margin-top: 8px;
+  color: #77657b;
+  font-size: 0.875rem;
+  line-height: 1.65;
+  font-weight: 400;
+}
+.journey-day-summary .journey-macro-overnight {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-top: 10px;
+  color: #8c7088;
+  font-size: 0.75rem;
+  font-weight: 400;
+}
+.journey-day-content[open] .journey-macro-highlights,
+.journey-day-content[open] .journey-macro-overnight {
+  display: none;
+}
+.journey-days .journey-day-summary {
+  padding: 20px 24px;
+}
+.journey-days .journey-day-summary b {
+  font-size: 1.25rem;
+}
+@media (max-width: 640px) {
+  .journey-macro-route {
+    padding: 16px;
+    gap: 12px;
+  }
+  .journey-macro-route li {
+    font-size: 0.875rem;
+  }
+  .journey-days .journey-day-summary {
+    padding: 18px;
+    gap: 12px;
+  }
+  .journey-days .journey-day-summary > span:last-child {
+    font-size: 0.75rem;
+  }
+  .journey-day-summary .journey-macro-highlights {
+    font-size: 0.8125rem;
+  }
+}
+@media print {
+  .journey-macro-intro {
+    display: none;
+  }
+  .journey-macro-highlights,
+  .journey-macro-overnight {
+    display: none !important;
+  }
+}

@@ -73,3 +73,10 @@ Full emulator web suite requires `CRM_VERIFY_EMULATOR=1`, `GCLOUD_PROJECT=demo-t
 - Rebuilt the trip editor presentation with a gradient header, scrollable sections, readable fields/chips, accessible touch targets and anchored save action. Existing route, nights, rooms and preference behavior is preserved; background scrolling is locked and restored while editing.
 - **Passed:** production build and expanded itinerary presentation browser checks. Verified hero prompt navigation, two-stop route/map links, visible editor actions and Escape close at 390/768/1440 pixels; existing replanning, itinerary editing, image failures, branded PDF/privacy and hotel rate freshness checks also passed.
 - Visual review screenshots are saved in `artifacts/planner-refinements/`. No Firebase deployment is needed for these website-only changes.
+
+## Summary-first itinerary — 5 December 2026
+
+- User requested a macro itinerary with expandable detail. The day-by-day view now opens with all days collapsed, showing a route/nights strip and compact daily titles, highlights and overnight/departure labels. Highlights come from the existing generated plan; no extra AI call or wait is needed.
+- Users can expand a single day, jump to one day, or expand/collapse all. Editing automatically opens the detailed days. Print still expands collapsed content and restores the user’s view afterward; branded PDF export remains independent.
+- Private activity notes are excluded from the overview. The same daily renderer gives shared itineraries an expandable overview as well.
+- **Passed:** production build and expanded itinerary browser suite, including initial collapsed state, one-day/full expansion, note privacy, editing and preference replanning, print restoration, branded PDF/privacy, image fallbacks, hotel freshness, and 390/768/1024/1440 overflow. Screenshots saved to `artifacts/itinerary-overview/`. No Firebase deployment required.

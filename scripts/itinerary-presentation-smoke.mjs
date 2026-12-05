@@ -116,6 +116,12 @@ for (const day of record.plan.days) {
     }
   }
 }
+record.plan.days[1].activities.push({
+  id: "private-note",
+  kind: "note",
+  title: "PRIVATE-ACTIVITY-NOTE",
+  description: "A private reminder",
+});
 const browser = await chromium.launch({ headless: true });
 try {
   const home = await browser.newPage({
@@ -213,6 +219,40 @@ try {
     if (failure === "source")
       assert.match(await hero.getAttribute("src"), /destination-panorama/);
     assert.equal(
+      await page.locator(".journey-day-content[open]").count(),
+      0,
+      "The itinerary opens in overview",
+    );
+    assert.doesNotMatch(
+      await page.locator(".journey-days").innerText(),
+      /PRIVATE-ACTIVITY-NOTE/,
+    );
+    assert.match(
+      await page.locator(".journey-macro-route").innerText(),
+      /Bali.*5 nights/,
+    );
+    if (failure === "none") {
+      for (const width of [390, 1440]) {
+        await page.setViewportSize({ width, height: 2800 });
+        if (width <= 900)
+          await page
+            .getByRole("button", { name: "My itinerary", exact: true })
+            .click();
+        await page
+          .locator(".journey-days")
+          .screenshot({ path: `${output}/trip-overview-${width}.png` });
+      }
+      await page.locator(".journey-day-summary").nth(1).click();
+      assert.equal(await page.locator(".journey-day-content[open]").count(), 1);
+      await page
+        .locator(".journey-days")
+        .screenshot({ path: `${output}/trip-expanded-1440.png` });
+      await page
+        .getByRole("button", { name: "Collapse all", exact: true })
+        .click();
+      await page.setViewportSize({ width: 1440, height: 1000 });
+    }
+    assert.equal(
       await page.locator(".journey-day-overnight").count(),
       record.plan.days.length - 1,
     );
@@ -242,7 +282,7 @@ try {
     const copied = await page.evaluate(() => window.__copiedItinerary);
     assert.match(copied, /OPTIONAL EXTRAS · NOT INCLUDED/);
     assert.match(copied, /Published Bali Stay/);
-    assert.doesNotMatch(copied, /180000/);
+    assert.doesNotMatch(copied, /180000|PRIVATE-ACTIVITY-NOTE/);
     if (failure === "none") {
       await page
         .getByRole("button", { name: "Export PDF", exact: true })
@@ -367,6 +407,8 @@ try {
       await page.getByLabel("Day 1 title", { exact: true }).count(),
       0,
     );
+    assert.equal(await page.locator(".journey-day-content[open]").count(), 0);
+    await page.getByRole("button", { name: "Expand all", exact: true }).click();
     assert.equal(
       await page.locator(".journey-day-content[open]").count(),
       record.plan.days.length,
@@ -542,6 +584,8 @@ try {
         "borderless hero query and prompt handoff",
         "two-stop route actions and map link",
         "responsive trip editor with visible save action and Escape focus return",
+        "summary-first itinerary with route nights and private-note-free highlights",
+        "individual day expansion and full itinerary expansion",
         "normal images",
         "optimizer failure retries original image",
         "missing destination image falls back",

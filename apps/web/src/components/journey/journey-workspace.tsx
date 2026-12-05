@@ -1051,7 +1051,7 @@ export function JourneyWorkspace({
                     <span className="journey-eyebrow">
                       A LITTLE DISCOVERY, EVERY DAY
                     </span>
-                    <h2>Your days, your way.</h2>
+                    <h2>Your trip at a glance.</h2>
                   </div>
                   <span>
                     {plan.days.length} days ·{" "}
@@ -1073,6 +1073,7 @@ export function JourneyWorkspace({
                     days={plan.days}
                     startDate={plan.brief.startDate}
                     names={names}
+                    stops={stops}
                     onChange={(days) => setPlan({ ...plan, days })}
                     onReplace={
                       dirty

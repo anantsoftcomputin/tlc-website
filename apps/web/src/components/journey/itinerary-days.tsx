@@ -5,6 +5,8 @@ import {
   ArrowUp,
   ExternalLink,
   ChevronDown,
+  ChevronRight,
+  Route,
   Coffee,
   BedDouble,
   Car,
@@ -25,12 +27,14 @@ export function ItineraryDays({
   days,
   startDate,
   names = {},
+  stops = [],
   onChange,
   onReplace,
 }: {
   days: Days;
   startDate: string | null;
   names?: Record<string, string>;
+  stops?: { destinationSlug: string; nights: number }[];
   onChange?: (days: Days) => void;
   onReplace?: (activityId: string) => void;
 }) {
@@ -52,9 +56,11 @@ export function ItineraryDays({
     });
   }
   function expandDays(open: boolean) {
-    container.current?.querySelectorAll("details").forEach((day) => {
-      day.open = open;
-    });
+    container.current
+      ?.querySelectorAll<HTMLDetailsElement>(".journey-day-content")
+      .forEach((day) => {
+        day.open = open;
+      });
   }
   useEffect(() => {
     let collapsed: HTMLDetailsElement[] = [];
@@ -100,6 +106,30 @@ export function ItineraryDays({
   }
   return (
     <div className="journey-days" ref={container}>
+      <div className="journey-macro-intro">
+        <p>
+          Start with the big picture. Open any day for timings, experiences and
+          travel details.
+        </p>
+        {stops.length > 0 && (
+          <ol
+            className="journey-macro-route"
+            aria-label="Trip route and nights"
+          >
+            {stops.map((stop, index) => (
+              <li key={`${stop.destinationSlug}-${index}`}>
+                {index === 0 ? <Route size={17} /> : <ChevronRight size={16} />}
+                <span>
+                  {names[stop.destinationSlug] || stop.destinationSlug}{" "}
+                  <small>
+                    {stop.nights} {stop.nights === 1 ? "night" : "nights"}
+                  </small>
+                </span>
+              </li>
+            ))}
+          </ol>
+        )}
+      </div>
       <div className="journey-days-toolbar">
         <nav aria-label="Jump to a day" className="journey-day-jump">
           {days.map((day) => (
@@ -123,7 +153,10 @@ export function ItineraryDays({
               type="button"
               className="journey-edit-toggle"
               aria-pressed={editing}
-              onClick={() => setEditing(!editing)}
+              onClick={() => {
+                if (!editing) expandDays(true);
+                setEditing(!editing);
+              }}
             >
               {editing ? <Check size={15} /> : <Pencil size={15} />}
               {editing ? "Done editing" : "Edit itinerary"}
@@ -147,7 +180,7 @@ export function ItineraryDays({
             <b>{day.day}</b>
             <span />
           </div>
-          <details className="journey-day-content" open={true}>
+          <details className="journey-day-content">
             <summary
               className="journey-day-summary"
               onClick={() => setActiveDay(day.id)}
@@ -161,6 +194,31 @@ export function ItineraryDays({
                   · {names[day.destinationSlug] || day.destinationSlug}
                 </small>
                 <b>{day.title}</b>
+                <span className="journey-macro-highlights">
+                  {day.activities
+                    .filter(
+                      (activity) =>
+                        activity.kind !== "note" &&
+                        activity.kind !== "free_time",
+                    )
+                    .slice(0, 3)
+                    .map((activity) => activity.title)
+                    .join(" · ") || "Time to explore at your own pace"}
+                </span>
+                <span className="journey-macro-overnight">
+                  {day.activities.some(
+                    (activity) => activity.kind === "departure",
+                  ) ? (
+                    <>
+                      <PlaneTakeoff size={14} /> Departure day
+                    </>
+                  ) : (
+                    <>
+                      <BedDouble size={14} /> Overnight in{" "}
+                      {names[day.destinationSlug] || day.destinationSlug}
+                    </>
+                  )}
+                </span>
               </span>
               <span>
                 {
