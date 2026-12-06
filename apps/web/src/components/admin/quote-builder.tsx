@@ -1,12 +1,11 @@
 "use client";
 
 import { computeQuoteTotals, type CartItem } from "@tlc/shared";
-import { httpsCallable } from "firebase/functions";
 import { ArrowLeft, Calculator, Plus, Save, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState, type FormEvent } from "react";
-import { getFirebaseFunctions } from "@/lib/firebase/client";
+import { adminCallable } from "@/lib/firebase/client";
 
 const cartStorageKey = "tlc-quote-cart";
 const kinds: CartItem["kind"][] = [
@@ -134,9 +133,7 @@ export function QuoteBuilder({
     setSaving(true);
     try {
       const command = revision ? "reviseQuote" : "createQuote";
-      const save = httpsCallable<Record<string, unknown>, { quoteId: string }>(
-        getFirebaseFunctions(),
-        command,
+      const save = adminCallable<Record<string, unknown>, { quoteId: string }>(command,
       );
       const result = await save({
         ...(revision ? { quoteId: revision.id } : {}),

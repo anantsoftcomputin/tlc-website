@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { tripContextSchema } from "./trip-context";
 
 const chatMessageSchema = z.object({
   role: z.enum(["user", "assistant"]),
@@ -11,6 +12,7 @@ export const conciergeChatRequestSchema = z.object({
   sessionId: z.string().uuid(),
   message: z.string().trim().min(1).max(2000),
   history: z.array(chatMessageSchema).max(12).default([]),
+  tripContext: tripContextSchema.optional(),
   page: z.string().trim().max(300).default("/"),
 });
 

@@ -73,6 +73,7 @@ async function hydrateRecord(record: JourneyRecord) {
   let offset = record.plan.days.length;
   return {
     ...record,
+    ...(hydrated.dayImages ? {dayImages:hydrated.dayImages} : {}),
     shortlists: await Promise.all(
       (record.shortlists || []).map(async (shortlist) => ({
         ...shortlist,
@@ -131,6 +132,45 @@ export async function listJourneys(sessionId: string) {
     .map((doc) => project(doc.data()))
     .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
 }
+
+/** Conversation-only answers do not create itinerary revisions or invalidate shortlists. */
+export async function appendJourneyConversation(input: {
+  id: string;
+  sessionId: string;
+  revision: number;
+  requestId: string;
+  message: string;
+  answer: string;
+}) {
+  const ref = collection().doc(input.id);
+  const record = await getAdminFirestore().runTransaction(
+    async (transaction) => {
+      const current = owned(
+        (await transaction.get(ref)).data(),
+        input.sessionId,
+      );
+      if (current.lastConversationRequestId === input.requestId)
+        return project(current);
+      if (current.revision !== input.revision)
+        throw new JourneyConflict(
+          "This trip changed in another tab. Reload it before editing.",
+        );
+      const update = {
+        messages: [
+          ...(current.messages || []),
+          { role: "user", content: input.message },
+          { role: "assistant", content: input.answer },
+        ].slice(-24),
+        lastConversationRequestId: input.requestId,
+        updatedAt: new Date().toISOString(),
+      };
+      transaction.update(ref, update);
+      return project({ ...current, ...update });
+    },
+  );
+  return hydrateRecord(record);
+}
+
 export async function saveJourney(input: {
   id: string;
   sessionId: string;

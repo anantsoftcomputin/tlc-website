@@ -1,11 +1,10 @@
 "use client";
 
-import { httpsCallable } from "firebase/functions";
 import { CheckCircle2, Copy, CopyPlus, ExternalLink, Send } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { getFirebaseFunctions } from "@/lib/firebase/client";
+import { adminCallable } from "@/lib/firebase/client";
 
 function errorMessage(error: unknown) {
   return error instanceof Error
@@ -56,7 +55,7 @@ export function QuoteActions({
     setBusy(busyState);
     setError(undefined);
     try {
-      await httpsCallable(getFirebaseFunctions(), name)({ quoteId });
+      await adminCallable(name)({ quoteId });
       router.refresh();
     } catch (caught) {
       setError(errorMessage(caught));

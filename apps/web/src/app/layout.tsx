@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Fraunces, Manrope } from "next/font/google";
 import "./globals.css";
 import "./dashboard.css";
@@ -6,6 +6,11 @@ import "./premium.css";
 import "./relationship-workspace.css";
 import "./journey-document.css";
 import "./planner-refinements.css";
+import "./travel-planning.css";
+import "./liquid-travel.css";
+import "./itinerary-reader.css";
+import { TravelNotebookProvider } from "@/components/notes/travel-notebook";
+import { TravelPwa } from "@/components/travel-pwa";
 import { FirebaseAnalytics } from "@/components/firebase-analytics";
 import { MobileBottomNav } from "@/components/mobile-bottom-nav";
 import { SiteChrome } from "@/components/site-chrome";
@@ -19,7 +24,21 @@ const display = Fraunces({
 });
 const body = Manrope({ subsets: ["latin"], variable: "--font-body" });
 
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+  themeColor: "#793650",
+};
+
 export const metadata: Metadata = {
+  manifest: "/manifest.webmanifest",
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: "default",
+    title: "TLC Holidays",
+  },
+  icons: { apple: "/icons/travel-192.png" },
   metadataBase: new URL(
     process.env.NEXT_PUBLIC_SITE_URL || "https://tlcholidays.in",
   ),
@@ -43,9 +62,12 @@ export default function RootLayout({
     <html lang="en" className={`${display.variable} ${body.variable}`}>
       <body>
         <FirebaseAnalytics />
-        <SiteChrome>{children}</SiteChrome>
-        <ConciergeChat />
-        <MobileBottomNav />
+        <TravelPwa />
+        <TravelNotebookProvider>
+          <SiteChrome>{children}</SiteChrome>
+          <ConciergeChat />
+          <MobileBottomNav />
+        </TravelNotebookProvider>
       </body>
     </html>
   );

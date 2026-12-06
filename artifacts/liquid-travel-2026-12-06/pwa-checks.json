@@ -1,0 +1,6 @@
+{
+  "checks": [
+    "Install metadata and existing notification worker share one root scope; only the neutral offline page is cached",
+    "Public pages get a useful offline fallback; APIs and private account routes never receive cached HTML"
+  ]
+}

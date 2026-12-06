@@ -1,0 +1,12 @@
+{
+  "status": "passed",
+  "checks": [
+    "saved-trip entry, all tabs visible, first-day visibility, reserved footer and no overflow at 360/390/430/768/1440",
+    "failed amendment preserves draft, visible retry, stable chat and question flow",
+    "initial session failure is visible and reconnects",
+    "handoff: structured context and conversation survive entry to planner",
+    "card: structured context and conversation survive entry to planner",
+    "ordinal: structured context and conversation survive entry to planner",
+    "short viewport keeps composer and readable thread"
+  ]
+}

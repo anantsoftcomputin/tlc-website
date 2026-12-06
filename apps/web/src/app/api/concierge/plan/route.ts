@@ -1,3 +1,4 @@
+import { taraNotebookContext } from "@/lib/notes/server";
 import { randomUUID } from "node:crypto";
 import { NextResponse } from "next/server";
 import { z } from "zod";
@@ -34,6 +35,8 @@ import {
 } from "@/lib/travel/journey-planner";
 import { onRequestDestinations } from "@/lib/travel/journey-planner";
 import { planningDestinations } from "@/lib/travel/planning-destinations";
+import { answerJourneyQuestion } from "@/lib/travel/journey-questions";
+import { tripContextSchema } from "@/lib/validation/trip-context";
 import {
   loadDestinationPlaces,
   placesConfigured,
@@ -49,6 +52,7 @@ import {
   replayedJourney,
   saveJourney,
   shareJourney,
+  appendJourneyConversation,
 } from "@/repositories/firebase/journey-repository";
 
 export const maxDuration = 60;
@@ -78,6 +82,16 @@ const schema = z.object({
   plan: journeyPlanSchema.optional(),
   /** Replan only: the edited trip details. The saved days no longer fit it, so no plan is sent. */
   brief: journeyBriefSchema.optional(),
+  conversation: z
+    .array(
+      z.object({
+        role: z.enum(["user", "assistant"]),
+        content: z.string().trim().min(1).max(4000),
+      }),
+    )
+    .max(12)
+    .optional(),
+  tripContext: tripContextSchema.optional(),
 });
 export async function GET(request: Request) {
   try {
@@ -114,7 +128,15 @@ export async function POST(request: Request) {
     );
   try {
     const input = schema.parse(await request.json());
-    await conversationSession(request, input.sessionId);
+    const session = await conversationSession(request, input.sessionId);
+    if (input.action === "generate" && session.status !== "bot")
+      return NextResponse.json(
+        {
+          error:
+            "A TLC expert is helping with this conversation. Continue with them in Tara, or start a new planning session once they resume the assistant.",
+        },
+        { status: 409 },
+      );
     const ip =
       request.headers.get("x-forwarded-for")?.split(",")[0] || "unknown";
     if (
@@ -155,6 +177,29 @@ export async function POST(request: Request) {
         "This trip changed in another tab. Reload it before editing.",
       );
     }
+    if (current && input.action === "generate" && input.message) {
+      const answer = answerJourneyQuestion(input.message, current.plan);
+      if (answer) {
+        const record = await appendJourneyConversation({
+          id: current.id,
+          sessionId: input.sessionId,
+          revision: current.revision,
+          requestId: input.requestId,
+          message: input.message,
+          answer,
+        });
+        return NextResponse.json(
+          {
+            record,
+            message: answer,
+            question: "",
+            suggestions: [],
+            changes: [],
+          },
+          { headers: { "Cache-Control": "no-store" } },
+        );
+      }
+    }
     const content = await getPublicContent();
     let plan = input.plan;
     let message = "Your changes are saved.";
@@ -182,7 +227,10 @@ export async function POST(request: Request) {
         current?.plan,
         {
           hotels: content.hotels,
+          explorationNotes: await taraNotebookContext(),
           loadTransfer: loadTransferRoadTravel,
+          conversation: current ? undefined : input.conversation,
+          tripContext: current ? undefined : input.tripContext,
           ...(placesConfigured()
             ? {
                 loadPlaces: loadDestinationPlaces,
@@ -485,7 +533,7 @@ export async function POST(request: Request) {
         : undefined,
     );
     const messages = [
-      ...(current?.messages || []),
+      ...(current?.messages || input.conversation || []),
       ...(input.message
         ? [{ role: "user" as const, content: input.message }]
         : []),

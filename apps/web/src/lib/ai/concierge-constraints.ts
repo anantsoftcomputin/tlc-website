@@ -1,3 +1,5 @@
+import { positiveTravelRequest } from "../travel/request-language";
+
 type DestinationIndexItem = {
   slug: string;
   name: string;
@@ -7,6 +9,7 @@ type DestinationIndexItem = {
 export type ConciergeConstraints = {
   region?: "india" | "international";
   destinationSlugs: string[];
+  excludedDestinationSlugs: string[];
   styles: string[];
 };
 
@@ -27,7 +30,7 @@ export function extractConciergeConstraints(
   query: string,
   destinations: DestinationIndexItem[],
 ): ConciergeConstraints {
-  const lower = query.toLowerCase();
+  const lower = positiveTravelRequest(query).toLowerCase();
   const destinationSlugs = destinations
     .filter(
       (destination) =>
@@ -64,8 +67,17 @@ export function extractConciergeConstraints(
   return {
     region,
     destinationSlugs: [...new Set(destinationSlugs)],
+    excludedDestinationSlugs: destinations
+      .filter((destination) => {
+        const escaped = destination.name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+        return new RegExp(
+          `\\b(?:no|not|avoid|exclude|instead of)\\s+${escaped}\\b`,
+          "i",
+        ).test(query);
+      })
+      .map((destination) => destination.slug),
     styles: styleAliases
-      .filter(([pattern]) => pattern.test(query))
+      .filter(([pattern]) => pattern.test(lower))
       .map(([, style]) => style),
   };
 }

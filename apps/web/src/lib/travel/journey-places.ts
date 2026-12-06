@@ -1,3 +1,4 @@
+import type { DayArtwork } from "./day-artwork";
 import "server-only";
 import { googlePlacesKey, placeDetails } from "@tlc/integrations";
 import type { JourneyPlan } from "@tlc/shared";
@@ -65,7 +66,7 @@ export function persistableJourney<
 
 export async function hydrateJourneyPlaces<
   T extends { days: JourneyPlan["days"] },
->(plan: T): Promise<T> {
+>(plan: T): Promise<T & { dayImages?: Record<string, DayArtwork> }> {
   const key = googlePlacesKey();
   if (!key) return plan;
   const ids = [
@@ -77,16 +78,45 @@ export async function hydrateJourneyPlaces<
       ),
     ),
   ].slice(0, 120);
+  const heroIds = new Set(
+    plan.days
+      .map((day) =>
+        day.activities
+          .map((activity) => googlePlaceId(activity.sourceId))
+          .find(Boolean),
+      )
+      .filter(Boolean),
+  );
   const places = new Map(
     await Promise.all(
       ids.map(
         async (id) =>
-          [id, await placeDetails(id, { key }).catch(() => null)] as const,
+          [
+            id,
+            await placeDetails(id, {
+              key,
+              includePhotos: heroIds.has(id),
+            }).catch(() => null),
+          ] as const,
       ),
     ),
   );
+  const dayImages: Record<string, DayArtwork> = {};
+  for (const day of plan.days) {
+    const place = day.activities
+      .map((activity) => places.get(googlePlaceId(activity.sourceId) || ""))
+      .find((place) => place?.photoName);
+    if (place?.photoName && !dayImages[day.id])
+      dayImages[day.id] = {
+        src: `/api/places/photo?name=${encodeURIComponent(place.photoName)}`,
+        alt: place.name,
+        label: place.name,
+        attributions: place.photoAttributions,
+      };
+  }
   return {
     ...plan,
+    ...(Object.keys(dayImages).length ? { dayImages } : {}),
     days: plan.days.map((day) => ({
       ...day,
       activities: day.activities.map((activity) => {

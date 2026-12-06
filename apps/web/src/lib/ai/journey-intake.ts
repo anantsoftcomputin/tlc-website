@@ -2,6 +2,7 @@ import "server-only";
 import { z } from "zod";
 import { generateModelResponse } from "./journey-model";
 import { journeyBriefSchema, type JourneyPlan } from "@tlc/shared";
+import type { TravelMessage } from "../travel/travel-conversation";
 
 const nullable = <T extends z.ZodType>(schema: T) => schema.nullable();
 export const journeyIntentSchema = z.object({
@@ -38,12 +39,14 @@ export type JourneyIntent = z.infer<typeof journeyIntentSchema>;
 export type IntentInterpreter = (
   message: string,
   current?: JourneyPlan,
+  conversation?: TravelMessage[],
 ) => Promise<JourneyIntent>;
 
 /** Understand the request before retrieving places. No destination or theme allow-list. */
 export const interpretJourneyRequest: IntentInterpreter = async (
   message,
   current,
+  conversation,
 ) => {
   const schema = z.toJSONSchema(journeyIntentSchema);
   delete schema.$schema;
@@ -62,6 +65,7 @@ CONSTRAINTS: nights means hotel nights (days minus one). Per-stop nights must ad
         role: "user",
         content: JSON.stringify({
           message,
+          conversation: conversation || [],
           current: current
             ? { brief: current.brief, title: current.title }
             : null,

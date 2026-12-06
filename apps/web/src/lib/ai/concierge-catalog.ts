@@ -1,13 +1,21 @@
-import type { ExperienceCard } from "@tlc/shared";
+import type { ExperienceCard, JourneyBrief } from "@tlc/shared";
 import type { ToolEvidence } from "@tlc/ai-chat";
 import { getPublicContent } from "@/lib/public-content";
 import { rankWithTlcModel } from "./tlc-ranking";
+import { planningDestinations } from "../travel/planning-destinations";
+import {
+  travelConversation,
+  type TravelMessage,
+} from "../travel/travel-conversation";
 import {
   extractConciergeConstraints,
   matchesRequestedStyles,
 } from "@/lib/ai/concierge-constraints";
 
-export type ConciergeCard = ExperienceCard & { href: string };
+export type ConciergeCard = ExperienceCard & {
+  href: string;
+  planningPrompt?: string;
+};
 
 const stopWords = new Set([
   "about",
@@ -50,12 +58,21 @@ function score(queryTokens: string[], text: string) {
 }
 
 export async function searchConciergeCatalog(
-  query: string,
+  request: string | TravelMessage[],
   sessionId: string,
   preferences: string[] = [],
+  tripContext?: Partial<JourneyBrief>,
 ) {
   const preferenceTokens = tokens(preferences.join(" "));
   const content = await getPublicContent();
+  const conversation = travelConversation(
+    typeof request === "string"
+      ? [{ role: "user", content: request }]
+      : request,
+    planningDestinations(content.destinations, content.trips),
+    tripContext,
+  );
+  const query = conversation.searchText;
   const queryTokens = tokens(query);
   const now = new Date().toISOString();
   const resultId = `catalog-${sessionId.slice(0, 18)}`;
@@ -71,10 +88,26 @@ export async function searchConciergeCatalog(
       region,
     })),
   );
+  for (const destination of content.destinations) {
+    if (
+      conversation.brief.avoid?.some((value) =>
+        [destination.name, destination.slug].some(
+          (name) => name.toLowerCase() === value.toLowerCase(),
+        ),
+      )
+    )
+      constraints.excludedDestinationSlugs.push(destination.slug);
+  }
+  // A named place outside the public catalogue must never fall through to unrelated cards.
+  if (conversation.named)
+    constraints.destinationSlugs = conversation.brief.destinationSlugs?.length
+      ? conversation.brief.destinationSlugs
+      : ["__requested_place__"];
   const blockedDestinationNames = content.destinations
     .filter(
       (destination) =>
         (constraints.region && destination.region !== constraints.region) ||
+        constraints.excludedDestinationSlugs.includes(destination.slug) ||
         (constraints.destinationSlugs.length > 0 &&
           !constraints.destinationSlugs.includes(destination.slug)),
     )
@@ -82,6 +115,8 @@ export async function searchConciergeCatalog(
   const candidates: Array<{ score: number; card: ConciergeCard }> = [];
 
   for (const destination of content.destinations) {
+    if (constraints.excludedDestinationSlugs.includes(destination.slug))
+      continue;
     if (constraints.region && destination.region !== constraints.region)
       continue;
     if (
@@ -126,11 +161,14 @@ export async function searchConciergeCatalog(
         sourceResultId: resultId,
         fetchedAt: now,
         href: `/destinations/${destination.slug}`,
+        planningPrompt: `Plan a trip to ${destination.name}`,
       },
     });
   }
 
   for (const trip of content.trips) {
+    if (constraints.excludedDestinationSlugs.includes(trip.destinationSlug))
+      continue;
     const tripDestination = destinationIndex.get(trip.destinationSlug);
     if (
       constraints.region &&
@@ -181,11 +219,14 @@ export async function searchConciergeCatalog(
         sourceResultId: resultId,
         fetchedAt: now,
         href: `/trips/${trip.slug}`,
+        planningPrompt: `Plan a trip to ${trip.destination} for ${trip.nights} nights`,
       },
     });
   }
 
   for (const hotel of content.hotels) {
+    if (constraints.excludedDestinationSlugs.includes(hotel.destinationSlug))
+      continue;
     const hotelDestination = destinationIndex.get(hotel.destinationSlug);
     if (
       constraints.region &&
@@ -279,5 +320,5 @@ export async function searchConciergeCatalog(
     entityIds: selected.map((card) => card.entityId),
     prices: [],
   };
-  return { cards: selected, evidence, blockedDestinationNames };
+  return { cards: selected, evidence, blockedDestinationNames, conversation };
 }

@@ -25,7 +25,7 @@ let environment: RulesTestEnvironment;
 
 beforeAll(async () => {
   environment = await initializeTestEnvironment({
-    projectId: "demo-tlc-holidays",
+    projectId: "demo-tlc-rules",
     firestore: {
       host: process.env.FIRESTORE_EMULATOR_HOST?.split(":")[0] || "127.0.0.1",
       port: Number(process.env.FIRESTORE_EMULATOR_HOST?.split(":")[1] || 8080),

@@ -1,4 +1,5 @@
 "use client";
+import { onRequestName } from "@/lib/travel/journey-planner";
 import type { JourneyRecord } from "@tlc/shared";
 export function TripBrief({
   record,
@@ -18,7 +19,7 @@ export function TripBrief({
   const facts = [
     [
       "Your route",
-      brief.destinationSlugs.map((slug) => names[slug] || slug).join(" · "),
+      brief.destinationSlugs.map((slug) => names[slug] || onRequestName(slug)).join(" · "),
       false,
     ],
     [

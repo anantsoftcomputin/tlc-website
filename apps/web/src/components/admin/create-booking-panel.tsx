@@ -1,10 +1,9 @@
 "use client";
 
-import { httpsCallable } from "firebase/functions";
 import { CalendarPlus, Plus, Trash2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { getFirebaseFunctions } from "@/lib/firebase/client";
+import { adminCallable } from "@/lib/firebase/client";
 
 type TravellerForm = {
   id: string;
@@ -38,13 +37,10 @@ export function CreateBookingPanel({ quoteId }: { quoteId: string }) {
     setBusy(true);
     setError(undefined);
     try {
-      const result = await httpsCallable<
+      const result = await adminCallable<
         typeof undefined,
         { bookingId: string }
-      >(
-        getFirebaseFunctions(),
-        "createBooking",
-      )({
+      >("createBooking")({
         quoteId,
         travellers: travellers.map((item) => ({
           ...item,

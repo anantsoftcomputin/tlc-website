@@ -32,7 +32,7 @@ export default async function PersonaPage() {
   const user = await requireAdminUser("settings:manage");
   if (!user.orgId) redirect("/admin?setup=required");
   const personas = await new FirestorePersonaRepository(user.orgId).list();
-  const current = personas.find((item) => item.active) || personas[0] || fallback;
+  const current = personas.find((item) => item.active) || personas[0] || { ...fallback, id: `tara-${user.orgId}` };
   return (
     <>
       <header className="admin-page-head"><div><p className="eyebrow">Conversational AI</p><h1>Persona studio</h1><p>Shape Tara’s customer-facing voice, preview channels and keep every published version auditable.</p></div><span className="page-head-icon"><Bot /></span></header>

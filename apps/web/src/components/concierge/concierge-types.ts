@@ -1,9 +1,17 @@
-import type { AssistantResponseEnvelope, ExperienceCard } from "@tlc/shared";
+import type {
+  AssistantResponseEnvelope,
+  ExperienceCard,
+  JourneyBrief,
+} from "@tlc/shared";
 
-export type ConciergeCard = ExperienceCard & { href: string };
+export type ConciergeCard = ExperienceCard & {
+  href: string;
+  planningPrompt?: string;
+};
 export type ConciergeResponse = Omit<AssistantResponseEnvelope, "cards"> & {
   cards: ConciergeCard[];
   persona: { name: string; tagline: string };
+  tripContext?: Partial<JourneyBrief>;
 };
 export type DisplayMessage = {
   id: string;

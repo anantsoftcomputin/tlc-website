@@ -1,4 +1,5 @@
 import { publicJourney, journeyStops, type JourneyPlan } from "@tlc/shared";
+import { activityCopy } from "./activity-copy";
 
 /** Export the same public projection as a share link; private notes and budget stay out. */
 export function journeyText(plan: JourneyPlan, names: Record<string, string>) {
@@ -26,9 +27,7 @@ export function journeyText(plan: JourneyPlan, names: Record<string, string>) {
         activity.timeOfDay && activity.timeOfDay !== "flexible"
           ? `${activity.timeOfDay[0].toUpperCase()}${activity.timeOfDay.slice(1)} · `
           : "";
-      lines.push(
-        `• ${period}${activity.title}: ${activity.planningNote || activity.description}`,
-      );
+      lines.push(`• ${period}${activity.title}: ${activityCopy(activity)}`);
     }
     if (!day.activities.some((activity) => activity.kind === "departure"))
       lines.push(

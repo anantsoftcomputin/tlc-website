@@ -1,0 +1,10 @@
+{
+  "projectId": "demo-tlc-notebook",
+  "checks": [
+    "Real verified sessions, transactional note storage, owner isolation, rejected owner injection, and stale-revision protection",
+    "Actual repository Firestore rules deny direct browser access to notebook documents",
+    "Unmocked dashboard page, browser autosave through authenticated API, Firestore persistence, Tara-sharing consent, reload, and dashboard preview",
+    "Deleting one traveller’s note leaves the other traveller’s notebook intact"
+  ],
+  "errors": []
+}

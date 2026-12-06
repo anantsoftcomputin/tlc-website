@@ -3,7 +3,7 @@ import { personaSchema } from "@tlc/shared";
 import { getAdminUser } from "@/lib/auth/session";
 import { hasPermission } from "@/lib/auth/roles";
 import { hasTrustedOrigin } from "@/lib/security/request-origin";
-import { FirestorePersonaRepository } from "@/repositories/firebase/firestore-persona-repository";
+import { FirestorePersonaRepository, PersonaConflictError } from "@/repositories/firebase/firestore-persona-repository";
 
 export async function POST(request: Request) {
   if (!hasTrustedOrigin(request))
@@ -23,9 +23,15 @@ export async function POST(request: Request) {
   });
   if (!parsed.success)
     return NextResponse.json({ error: "The persona settings are invalid.", fields: parsed.error.flatten() }, { status: 400 });
-  const saved = await new FirestorePersonaRepository(user.orgId).save(
-    parsed.data,
-    user.uid,
-  );
-  return NextResponse.json({ ok: true, version: saved.version });
+  try {
+    const saved = await new FirestorePersonaRepository(user.orgId).save(
+      parsed.data,
+      user.uid,
+    );
+    return NextResponse.json({ ok: true, version: saved.version });
+  } catch (error) {
+    if (error instanceof PersonaConflictError)
+      return NextResponse.json({ error: error.message }, { status: 409 });
+    throw error;
+  }
 }

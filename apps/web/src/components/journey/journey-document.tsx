@@ -6,6 +6,7 @@ import {
   type JourneyPlan,
 } from "@tlc/shared";
 import { company, planningConditions } from "@/lib/company";
+import { activityCopy } from "@/lib/travel/activity-copy";
 
 export function documentDate(value?: string | null) {
   return value
@@ -30,6 +31,7 @@ export function JourneyDocument({
 }) {
   const view = publicJourney(plan);
   const stops = journeyStops(plan.brief);
+  const freeTimeNotes = new Set<string>();
   return (
     <article
       className="journey-document"
@@ -40,7 +42,9 @@ export function JourneyDocument({
           <img src="/images/logo.png" alt="TLC — Travel Living Comfort" />
           <span>YOUR PERSONALISED JOURNEY</span>
         </header>
-        <div className="document-cover-visual">
+        <div
+          className={`document-cover-visual${coverImage ? "" : " is-text-only"}`}
+        >
           {coverImage && <img src={coverImage} alt="Destination scenery" />}
           <div className="document-cover-shade" />
           <div className="document-cover-copy">
@@ -78,7 +82,6 @@ export function JourneyDocument({
           <span className="document-eyebrow">
             THOUGHTFULLY PLANNED, JUST FOR YOU
           </span>
-          <h2>Your next chapter starts here.</h2>
           <p>{view.summary}</p>
         </div>
         <div className="document-cover-foot">
@@ -90,8 +93,10 @@ export function JourneyDocument({
       </section>
 
       <section className="document-route document-section">
-        <span className="document-eyebrow">YOUR JOURNEY AT A GLANCE</span>
-        <h2>A little anticipation. A beautiful route.</h2>
+        <header className="document-section-heading">
+          <span className="document-eyebrow">YOUR JOURNEY AT A GLANCE</span>
+          <h2>Your route</h2>
+        </header>
         <ol>
           {stops.map((stop) => (
             <li key={stop.destinationSlug}>
@@ -114,8 +119,10 @@ export function JourneyDocument({
       </section>
 
       <section className="document-section document-itinerary">
-        <span className="document-eyebrow">THE DAYS YOU’LL REMEMBER</span>
-        <h2>Your itinerary, day by day.</h2>
+        <header className="document-section-heading">
+          <span className="document-eyebrow">THE DAYS YOU’LL REMEMBER</span>
+          <h2>Your itinerary, day by day.</h2>
+        </header>
         {view.days.map((day) => (
           <section className="document-day" key={day.id}>
             <header>
@@ -134,19 +141,28 @@ export function JourneyDocument({
               <p className="document-day-overview">{day.overview}</p>
             )}
             <div className="document-activities">
-              {day.activities.map((activity) => (
-                <div className="document-activity" key={activity.id}>
-                  <span>
-                    {activity.timeOfDay && activity.timeOfDay !== "flexible"
-                      ? activity.timeOfDay
-                      : "At your pace"}
-                  </span>
-                  <div>
-                    <h4>{activity.title}</h4>
-                    <p>{activity.planningNote || activity.description}</p>
+              {day.activities.map((activity) => {
+                const copy = activityCopy(activity);
+                const showCopy =
+                  activity.kind !== "free_time" || !freeTimeNotes.has(copy);
+                if (activity.kind === "free_time") freeTimeNotes.add(copy);
+                return (
+                  <div className="document-activity" key={activity.id}>
+                    <span>
+                      <small className="document-activity-day">
+                        Day {day.day} ·{" "}
+                      </small>
+                      {activity.timeOfDay && activity.timeOfDay !== "flexible"
+                        ? activity.timeOfDay
+                        : "At your pace"}
+                    </span>
+                    <div>
+                      <h4>{activity.title}</h4>
+                      {showCopy && <p>{copy}</p>}
+                    </div>
                   </div>
-                </div>
-              ))}
+                );
+              })}
             </div>
             {!day.activities.some(
               (activity) => activity.kind === "departure",
@@ -164,8 +180,10 @@ export function JourneyDocument({
       view.design?.extras.length ||
       view.design?.stays.length ? (
         <section className="document-section document-finishing-touches">
-          <span className="document-eyebrow">THE FINISHING TOUCHES</span>
-          <h2>The details that make a difference.</h2>
+          <header className="document-section-heading">
+            <span className="document-eyebrow">THE FINISHING TOUCHES</span>
+            <h2>Stays, notes & optional extras</h2>
+          </header>
           {Boolean(view.design?.travelNotes.length) && (
             <div>
               <h3>Good to know</h3>
@@ -210,26 +228,26 @@ export function JourneyDocument({
       ) : null}
 
       <section className="document-section document-conditions">
-        <span className="document-eyebrow">BEFORE YOU TRAVEL</span>
-        <h2>Terms &amp; planning conditions</h2>
-        <p>
-          Your final TLC quote sets out the commercial terms for the services
-          you choose.
-        </p>
-        {planningConditions.map((item) => (
-          <div key={item.title}>
-            <h3>{item.title}</h3>
-            <p>{item.text}</p>
-          </div>
-        ))}
+        <header className="document-section-heading">
+          <span className="document-eyebrow">BEFORE YOU TRAVEL</span>
+          <h2>Terms &amp; planning conditions</h2>
+          <p>
+            Your final TLC quote sets out the commercial terms for the services
+            you choose.
+          </p>
+        </header>
+        <div className="document-conditions-list">
+          {planningConditions.map((item) => (
+            <div key={item.title}>
+              <h3>{item.title}</h3>
+              <p>{item.text}</p>
+            </div>
+          ))}
+        </div>
       </section>
       <section className="document-contact document-section">
         <span className="document-eyebrow">LET’S MAKE IT HAPPEN</span>
-        <h2>
-          A real person.
-          <br />
-          Every step of your journey.
-        </h2>
+        <h2>Your TLC travel expert</h2>
         <p>
           Ready to make this trip yours? Your TLC travel expert can refine the
           details and prepare your personal quote.

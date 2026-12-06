@@ -200,6 +200,7 @@ describe.skipIf(!enabled)("personalised campaign delivery", () => {
     vi.stubEnv("RESEND_API_KEY", "test-only");
     vi.stubEnv("MARKETING_EMAIL_FROM", "TLC <tlc@example.test>");
     vi.stubEnv("TLC_SITE_URL", "https://tlc.example.test");
+    vi.stubEnv("NEXT_PUBLIC_SITE_URL", "https://preview.example.test");
     const fetcher = vi.fn(async (_url: unknown, options: any) => {
       const body = JSON.parse(options.body);
       expect(body.text).toContain("Hi Sam, explore Japan.");

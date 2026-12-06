@@ -1,3 +1,4 @@
+import { NotebookPreview } from "@/components/notes/travel-notebook";
 import { TripFeedback } from "@/components/dashboard/trip-feedback";
 import Link from "next/link";
 import {
@@ -42,10 +43,7 @@ export default async function ClientDashboard() {
           ["My enquiries", data.totalEnquiries],
           ["Itineraries", data.totalItineraries],
           ["Bookings", data.totalBookings],
-          [
-            "Open requests",
-            data.openSupportCount,
-          ],
+          ["Open requests", data.openSupportCount],
         ].map(([label, value]) => (
           <article key={label}>
             <span>{label}</span>
@@ -65,6 +63,7 @@ export default async function ClientDashboard() {
           </div>
         </section>
       )}
+      <NotebookPreview />
       <div className="workspace-columns">
         <section className="workspace-panel">
           <header>
@@ -300,7 +299,12 @@ export default async function ClientDashboard() {
           <header>
             <div>
               <h2>Your support requests</h2>
-              <p>Messages and replies from the TLC team. <Link href="/client/history?kind=support">All support requests</Link></p>
+              <p>
+                Messages and replies from the TLC team.{" "}
+                <Link href="/client/history?kind=support">
+                  All support requests
+                </Link>
+              </p>
             </div>
           </header>
           {data.support.length ? (

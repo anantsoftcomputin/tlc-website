@@ -815,7 +815,7 @@ async function deliverCampaign(
   });
   const provider = providerFor(campaign.channel);
   const publicUrl =
-    process.env.NEXT_PUBLIC_SITE_URL || process.env.TLC_SITE_URL;
+    process.env.TLC_SITE_URL || process.env.NEXT_PUBLIC_SITE_URL;
   if (
     campaign.channel === "email" &&
     (!publicUrl || !publicUrl.startsWith("https://")) &&

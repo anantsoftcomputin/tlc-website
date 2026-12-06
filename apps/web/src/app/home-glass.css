@@ -1,0 +1,191 @@
+.glass-home {
+  --home-glass:
+    linear-gradient(145deg, #d4f2f639, #eefbff08 48%, #b4e3e61c), #102e3cb0;
+  --home-rim:
+    inset 1px 1px 1px #ffffff94, inset -1px -1px 1px #ffffff38,
+    0 8px 22px #10262e24;
+}
+.glass-home .market-hero {
+  min-height: clamp(490px, 72vh, 710px);
+}
+.glass-home .market-hero-shade {
+  background:
+    linear-gradient(90deg, #0b2937bd, transparent 82%),
+    linear-gradient(0deg, #071e2fb0, transparent 65%);
+}
+.glass-home .market-hero-content {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 0.96fr);
+  grid-template-areas: "intro planner" "links planner";
+  align-content: center;
+  align-items: end;
+  column-gap: clamp(24px, 5vw, 86px);
+  row-gap: 16px;
+  padding: 60px 0;
+  text-align: left;
+}
+.glass-home .home-intro {
+  grid-area: intro;
+}
+.glass-home .home-intro h1 {
+  margin: 0;
+  font: 500 clamp(3.25rem, 6.4vw, 6.2rem)/0.97 var(--font-display);
+  letter-spacing: -0.05em;
+  max-width: 10ch;
+  color: white;
+  text-shadow: 0 2px 14px #11293660;
+}
+.glass-home .home-intro p {
+  max-width: 43ch;
+  margin: 14px 0 0;
+  color: white;
+  font-size: clamp(0.95rem, 1.3vw, 1.13rem);
+  line-height: 1.5;
+}
+.glass-home .planning-prompt {
+  grid-area: planner;
+  width: 100%;
+  margin: 0;
+  align-self: center;
+}
+.glass-home .market-quick-links {
+  grid-area: links;
+  margin: 0;
+  justify-content: flex-start;
+  flex-wrap: wrap;
+  align-self: start;
+  align-items: center;
+  gap: 6px 12px;
+}
+.glass-home .planning-prompt form,
+.glass-home .market-browse-grid > a > span,
+.glass-home .market-destination-grid .destination-idea-card > a > span,
+.glass-home .market-expert-cta > div,
+.glass-home .trip-card-image > span,
+.glass-home .market-save,
+.glass-home .travel-note-button.is-compact {
+  background: var(--home-glass);
+  border: 1px solid #ffffff83;
+  box-shadow: var(--home-rim);
+  backdrop-filter: blur(16px) saturate(145%);
+  -webkit-backdrop-filter: blur(16px) saturate(145%);
+  color: white;
+}
+.glass-home .planning-prompt form {
+  border-radius: 24px;
+  padding: clamp(18px, 3vw, 30px);
+}
+.glass-home .planning-prompt form:focus-within {
+  outline: 2px solid #eefbea;
+  outline-offset: 3px;
+}
+.glass-home .planning-prompt-label {
+  color: #eff9f4;
+  text-transform: none;
+  font: 650 1rem/1.3 var(--font-body);
+  letter-spacing: 0;
+}
+.glass-home .planning-prompt textarea {
+  color: white;
+  caret-color: white;
+}
+.glass-home .planning-prompt textarea::placeholder {
+  color: #e3e9e9;
+}
+.glass-home .planning-prompt form > div {
+  border-color: #ffffff6b;
+}
+.glass-home .planning-prompt form span {
+  color: #f0f7f8;
+}
+.glass-home .planning-prompt form button {
+  background: #e6f4ed;
+  color: #193e42;
+  border: 1px solid #fff9;
+  box-shadow: inset 0 1px 1px white;
+}
+.glass-home .planning-prompt form button:disabled {
+  opacity: 0.8;
+}
+.glass-home .planning-starters {
+  justify-content: flex-start;
+}
+.glass-home .planning-starters button {
+  background: #153440bf;
+  color: white;
+  border-color: #ffffff75;
+}
+.glass-home .market-browse-grid > a,
+.glass-home .destination-idea-card > a,
+.glass-home .market-trip-card {
+  border-radius: 20px;
+}
+.glass-home .market-browse-grid > a > span {
+  inset: auto 10px 10px;
+  padding: 10px 42px 10px 15px;
+  border-radius: 14px;
+}
+.glass-home .market-browse-grid > a > svg {
+  z-index: 3;
+  right: 22px;
+  bottom: 33px;
+}
+.glass-home .market-destination-grid .destination-idea-card > a > span {
+  left: 8px;
+  right: 8px;
+  bottom: 8px;
+  padding: 8px 10px;
+  border-radius: 12px;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 8px;
+}
+.glass-home .market-expert-cta > div {
+  padding: clamp(18px, 4vw, 38px);
+  border-radius: 24px;
+  max-width: min(640px, calc(100% - 28px));
+}
+@media (max-width: 800px) {
+  .glass-home .market-hero {
+    min-height: 0;
+  }
+  .glass-home .market-hero-content {
+    width: calc(100% - 32px);
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "intro" "planner" "links";
+    padding: clamp(32px, 8vw, 58px) 0 24px;
+    gap: 16px;
+  }
+  .glass-home .home-intro h1 {
+    font-size: clamp(2.9rem, 9vw, 4.7rem);
+  }
+  .glass-home .home-intro p {
+    margin-top: 10px;
+    max-width: 48ch;
+  }
+  .glass-home .planning-prompt textarea {
+    min-height: 4rem;
+    margin-bottom: 10px;
+  }
+  .glass-home .planning-prompt form > div {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding-top: 10px;
+  }
+  .glass-home .planning-prompt form button {
+    width: auto;
+    min-height: 44px;
+    padding-inline: 14px;
+  }
+  .glass-home .market-expert-cta > div {
+    margin: 22px auto;
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .glass-home {
+    --home-glass: #1c3d47;
+  }
+}

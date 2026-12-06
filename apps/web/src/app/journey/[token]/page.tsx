@@ -61,6 +61,8 @@ export default async function SharedJourneyPage({
         days={plan.days}
         startDate={plan.startDate}
         names={names}
+        destinationImages={Object.fromEntries(destinations.map(d=>[d.slug,d.image]))}
+        dayImages={plan.dayImages}
       />
       <JourneyProposalDetails design={plan.design} names={names} />
     </div>

@@ -33,18 +33,20 @@ export function DashboardList({
   rows,
   empty,
   href,
+  heading: Heading = "h2",
 }: {
   title: string;
   subtitle?: string;
   rows: DashboardRow[];
   empty: string;
   href?: string;
+  heading?: "h1" | "h2";
 }) {
   return (
     <section className="workspace-panel">
       <header>
         <div>
-          <h2>{title}</h2>
+          <Heading>{title}</Heading>
           {subtitle && <p>{subtitle}</p>}
         </div>
         {href && (

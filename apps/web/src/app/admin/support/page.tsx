@@ -6,6 +6,7 @@ export default async function SupportPage() {
   const data = await getWorkspaceDashboard(user);
   return (
     <DashboardList
+      heading="h1"
       title="Client support"
       subtitle="Open client requests"
       rows={data.support}

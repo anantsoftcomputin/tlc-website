@@ -1,0 +1,943 @@
+/* Shared reading and interaction rules for Tara and travel planning. */
+.journey-workspace {
+  height: 100dvh;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.journey-workspace .journey-topbar,
+.journey-mobile-switch {
+  flex: none;
+}
+.journey-workspace .journey-layout {
+  height: auto;
+  min-height: 0;
+  flex: 1;
+}
+.journey-workspace .journey-chat {
+  min-height: 0;
+}
+.journey-workspace .journey-chat-thread {
+  min-height: 0;
+}
+.journey-workspace .journey-error {
+  flex: none;
+  margin: 0;
+  max-height: 30dvh;
+  overflow: auto;
+  padding: 12px 20px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  font-size: 0.875rem;
+}
+.journey-error p {
+  flex: 1 1 100%;
+  margin: 0;
+}
+.journey-error button,
+.journey-error a {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+}
+.journey-tab-short,
+.journey-mobile-actions,
+.journey-day-select {
+  display: none;
+}
+.journey-workspace .journey-ask-tara {
+  display: none;
+}
+.journey-workspace .journey-summary-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  margin-bottom: 12px;
+}
+.journey-workspace .journey-summary-facts > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  font-size: 0.875rem;
+  color: #655c65;
+}
+.journey-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.journey-actions > span {
+  margin-left: auto;
+}
+.journey-share-menu,
+.journey-view-options {
+  position: relative;
+}
+.journey-share-menu > summary,
+.journey-view-options > summary {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 14px;
+  min-height: 44px;
+  border: 1px solid #e3dce3;
+  background: #fff;
+  border-radius: 10px;
+  font-size: 0.875rem;
+  cursor: pointer;
+  list-style: none;
+  color: #51464f;
+}
+.journey-share-menu > summary::-webkit-details-marker,
+.journey-view-options > summary::-webkit-details-marker {
+  display: none;
+}
+.journey-share-menu > div,
+.journey-view-options > div {
+  position: absolute;
+  z-index: 12;
+  top: calc(100% + 6px);
+  right: 0;
+  min-width: 190px;
+  display: grid;
+  gap: 4px;
+  padding: 8px;
+  border: 1px solid #e4dce4;
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 12px 36px #2f24301a;
+}
+.journey-share-menu:not([open]) > div,
+.journey-view-options:not([open]) > div {
+  display: none;
+}
+.journey-share-menu button,
+.journey-view-options button {
+  width: 100%;
+  text-align: left;
+  justify-content: flex-start;
+}
+.journey-requirements {
+  margin: 12px 32px;
+  border-block: 1px solid #e8e1e8;
+}
+.journey-requirements > summary {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  font-size: 0.875rem;
+  list-style: none;
+}
+.journey-requirements > summary > span {
+  margin-left: auto;
+  color: #746b75;
+  font-size: 0.8125rem;
+}
+.journey-requirements .journey-brief-card {
+  margin: 0 0 16px;
+  padding: 16px;
+}
+.journey-missing-details {
+  margin: 0 32px 12px;
+  padding: 12px;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  border: 1px solid #dfc9a7;
+  border-radius: 10px;
+  background: #fff8ec;
+  font-size: 0.875rem;
+}
+.journey-chat-more {
+  margin-top: 8px;
+  color: #716471;
+  font-size: 0.8125rem;
+}
+.journey-chat-more summary {
+  min-height: 32px;
+  cursor: pointer;
+}
+.journey-chat-more a {
+  display: block;
+  padding: 8px 0;
+  min-height: 36px;
+  color: #773a58;
+}
+.journey-story {
+  margin: 0 0 16px;
+  font-size: 0.875rem;
+  color: #6d6170;
+}
+.journey-story > summary {
+  min-height: 36px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+}
+.journey-story p {
+  margin: 8px 0 16px;
+}
+.journey-days-actions {
+  align-items: center;
+}
+.journey-days-actions .journey-edit-toggle {
+  margin-right: 0;
+}
+.journey-day-type {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 8px;
+  padding: 3px 8px;
+  border-radius: 6px;
+  background: #edf4f3;
+  color: #35635b;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+.journey-day-ask {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  margin: 8px 24px 16px;
+  padding: 8px 0;
+  border: 0;
+  background: transparent;
+  color: #853b5b;
+  font: 600 0.875rem/1.5 var(--font-body);
+}
+.journey-day-select select {
+  font: inherit;
+}
+.journey-share-menu summary:focus-visible,
+.journey-requirements summary:focus-visible,
+.journey-view-options summary:focus-visible,
+.journey-chat-more summary:focus-visible {
+  outline: 3px solid #a66287;
+  outline-offset: 3px;
+}
+
+/* Recommendation cards remain readable when the conversation is narrow. */
+.concierge-cards {
+  grid-auto-columns: min(100%, 320px);
+  align-items: start;
+}
+.concierge-recommendation {
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid #e9dfe6;
+  border-radius: 14px;
+  background: white;
+  scroll-snap-align: start;
+}
+.concierge-recommendation > a {
+  display: grid;
+  grid-template-columns: 88px minmax(0, 1fr);
+  min-height: 140px;
+  color: inherit;
+  text-decoration: none;
+}
+.concierge-card-copy b {
+  font-size: 18px;
+}
+.concierge-card-copy em {
+  font-size: 12px;
+  line-height: 1.55;
+}
+.concierge-card-copy > span {
+  min-height: 36px;
+  font-size: 13px;
+}
+.concierge-card-plan {
+  width: 100%;
+  min-height: 44px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  border: 0;
+  border-top: 1px solid #eee6ec;
+  background: #f6eff4;
+  color: #79394f;
+  font: 600 0.875rem/1.4 var(--font-body);
+  cursor: pointer;
+}
+.concierge-question {
+  margin: 0;
+  font-size: 0.9375rem;
+  line-height: 1.6;
+  color: #54454f;
+}
+.concierge-thread > .concierge-plan-handoff {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: calc(100% - 36px);
+  margin: 18px 0 4px 36px;
+  min-height: 48px;
+  border: 0;
+  border-radius: 12px;
+  background: #743b58;
+  color: white;
+  padding: 12px;
+  font: 600 0.875rem/1.4 var(--font-body);
+  cursor: pointer;
+}
+.concierge-panel > footer {
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 14px;
+  padding: 8px 16px 12px;
+}
+.concierge-panel > footer > button {
+  min-height: 40px;
+  font-size: 13px;
+}
+.concierge-panel > footer > span {
+  flex-basis: 100%;
+  font-size: 11px;
+  text-align: left;
+}
+.concierge-feedback small {
+  font-size: 12px;
+}
+.concierge-feedback button {
+  width: 36px;
+  height: 36px;
+}
+.concierge-error button {
+  display: block;
+  min-height: 44px;
+  background: transparent;
+  border: 0;
+  color: #842749;
+  text-decoration: underline;
+}
+.concierge-panel-head button,
+.concierge-composer button {
+  width: 44px;
+  height: 44px;
+}
+.concierge-panel-head {
+  grid-template-columns: 46px 1fr 44px;
+}
+.concierge-composer {
+  grid-template-columns: minmax(0, 1fr) 44px;
+}
+body:has(.market-mobile-enquire) .concierge-widget:not(.is-open) {
+  bottom: calc(160px + env(safe-area-inset-bottom));
+}
+
+@media (max-width: 900px) {
+  .journey-workspace {
+    background: #fcfafb;
+  }
+  .journey-workspace .journey-topbar {
+    height: 60px;
+    padding: 0 16px;
+  }
+  .journey-workspace .journey-mobile-switch {
+    height: 56px;
+    padding: 6px 16px;
+  }
+  .journey-mobile-switch button {
+    min-height: 44px;
+  }
+  .journey-workspace .journey-cover {
+    height: auto;
+    min-height: 100px;
+    margin: 12px 16px 0;
+    border-radius: 14px;
+    background: #fff;
+    border: 1px solid #ece4e9;
+    padding: 14px 102px 14px 16px;
+  }
+  .journey-workspace .journey-cover > img {
+    inset: 12px 12px auto auto !important;
+    width: 72px !important;
+    height: calc(100% - 24px) !important;
+    border-radius: 10px;
+    object-fit: cover;
+  }
+  .journey-workspace .journey-cover > div {
+    position: static;
+    inset: auto;
+    padding: 0;
+    background: none;
+    color: #352832;
+  }
+  .journey-cover .journey-eyebrow {
+    color: #80546d;
+    font-size: 0.625rem;
+    letter-spacing: 0.06em;
+  }
+  .journey-workspace .journey-cover h1 {
+    font-size: clamp(1.35rem, 5.5vw, 1.75rem);
+    line-height: 1.15;
+    margin: 8px 0 6px;
+  }
+  .journey-workspace .journey-cover p {
+    color: #726472;
+    font-size: 0.8125rem;
+    line-height: 1.4;
+  }
+  .journey-workspace .journey-summary {
+    padding: 10px 16px 0;
+    background: transparent;
+  }
+  .journey-workspace .journey-summary-facts {
+    margin: 0 0 6px;
+    gap: 4px 12px;
+  }
+  .journey-workspace .journey-summary-facts > span {
+    font-size: 0.75rem;
+    line-height: 1.5;
+  }
+  .journey-summary-facts svg {
+    width: 14px;
+  }
+  .journey-workspace .journey-actions {
+    gap: 8px;
+    padding: 0;
+  }
+  .journey-workspace .journey-actions > button,
+  .journey-share-menu > summary {
+    font-size: 0.8125rem;
+    padding: 8px 10px;
+    min-height: 44px;
+  }
+  .journey-workspace .journey-actions > span {
+    width: auto;
+    font-size: 0;
+    margin-left: auto;
+  }
+  .journey-workspace .journey-actions > span svg {
+    width: 17px;
+  }
+  .journey-requirements {
+    margin: 8px 16px;
+  }
+  .journey-requirements > summary {
+    min-height: 36px;
+    font-size: 0.8125rem;
+  }
+  .journey-requirements > summary > span {
+    font-size: 0.6875rem;
+  }
+  .journey-missing-details {
+    margin-inline: 16px;
+  }
+  .journey-workspace .journey-tabs {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0;
+    padding: 0 12px;
+    overflow: visible;
+    top: 0;
+  }
+  .journey-workspace .journey-tabs button {
+    min-width: 0;
+    min-height: 48px;
+    height: 48px;
+    padding: 6px 2px;
+    gap: 5px;
+    justify-content: center;
+    font-size: 0.8125rem;
+  }
+  .journey-tabs button svg {
+    width: 16px;
+    height: 16px;
+    display: block;
+  }
+  .journey-tab-full {
+    display: none;
+  }
+  .journey-tab-short {
+    display: inline;
+  }
+  .journey-workspace .journey-tab-panel {
+    padding: 16px 16px 24px;
+  }
+  .journey-workspace .journey-itinerary-heading {
+    flex-direction: row;
+    align-items: baseline;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .journey-itinerary-heading .journey-eyebrow {
+    display: none;
+  }
+  .journey-workspace .journey-itinerary-heading h2 {
+    font: 600 1.05rem/1.4 var(--font-body);
+    letter-spacing: -0.02em;
+  }
+  .journey-workspace .journey-itinerary-heading > span {
+    font-size: 0.6875rem;
+    text-align: right;
+  }
+  .journey-story {
+    margin-bottom: 8px;
+  }
+  .journey-story > summary {
+    min-height: 32px;
+    font-size: 0.8125rem;
+  }
+  .journey-workspace .journey-style-picker {
+    margin-bottom: 12px;
+  }
+  .journey-style-picker > summary {
+    padding: 10px 12px;
+    min-height: 44px;
+  }
+  .journey-macro-intro {
+    margin-bottom: 10px;
+  }
+  .journey-macro-route {
+    padding: 10px 12px;
+    gap: 8px 14px;
+    border: 0;
+    border-left: 3px solid #b4859d;
+    background: #f5eef3;
+    border-radius: 0 10px 10px 0;
+  }
+  .journey-macro-route li {
+    font-size: 0.8125rem;
+    gap: 6px;
+  }
+  .journey-macro-route small {
+    font-size: 0.75rem;
+  }
+  .journey-workspace .journey-days-toolbar {
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .journey-days-toolbar .journey-day-jump {
+    display: none;
+  }
+  .journey-day-select {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.75rem;
+  }
+  .journey-day-select > span {
+    display: none;
+  }
+  .journey-day-select select {
+    min-height: 44px;
+    max-width: 100px;
+    padding: 8px;
+    border: 1px solid #e5dce4;
+    border-radius: 10px;
+    background: white;
+    color: #5b4557;
+    font-size: 0.875rem;
+  }
+  .journey-workspace .journey-days-actions {
+    flex-wrap: nowrap;
+    gap: 8px;
+  }
+  .journey-workspace .journey-edit-toggle {
+    min-height: 44px;
+    padding: 8px 10px;
+    font-size: 0.8125rem;
+  }
+  .journey-view-options > summary {
+    padding: 8px 10px;
+    font-size: 0.8125rem;
+  }
+  .journey-days .journey-day {
+    margin-bottom: 12px;
+    border: 1px solid #e4dce4;
+    border-radius: 14px;
+    background: white;
+    box-shadow: 0 3px 8px #3b263303;
+    scroll-margin-top: 60px;
+  }
+  .journey-days .journey-day-summary {
+    padding: 16px;
+    gap: 10px;
+    background: #fff;
+    align-items: start;
+  }
+  .journey-day-summary small {
+    font-size: 0.75rem;
+    line-height: 1.5;
+    letter-spacing: 0;
+    color: #845871;
+  }
+  .journey-days .journey-day-summary b {
+    font: 650 1.0625rem/1.4 var(--font-body);
+    color: #352b35;
+    margin-top: 7px;
+  }
+  .journey-days .journey-day-summary > span:last-child {
+    font-size: 0;
+    gap: 0;
+    padding-top: 2px;
+  }
+  .journey-day-summary .journey-macro-highlights {
+    font-size: 0.8125rem;
+    line-height: 1.6;
+    color: #716670;
+    margin-top: 6px;
+  }
+  .journey-day-summary .journey-macro-overnight {
+    font-size: 0.75rem;
+    color: #665664;
+    margin-top: 9px;
+  }
+  .journey-day-content[open] .journey-day-summary {
+    background: #faf6f9;
+  }
+  .journey-day-overview {
+    margin: 16px !important;
+    font-size: 0.875rem !important;
+    line-height: 1.65;
+  }
+  .journey-workspace .journey-activity {
+    grid-template-columns: 30px minmax(0, 1fr);
+    gap: 12px;
+    padding: 16px 0;
+    margin: 0 16px;
+  }
+  .journey-activity-icon {
+    width: 30px;
+    height: 30px;
+    border-radius: 8px;
+  }
+  .journey-activity-icon svg {
+    width: 17px;
+  }
+  .journey-workspace .journey-activity h4 {
+    font-size: 1rem;
+    line-height: 1.4;
+  }
+  .journey-workspace .journey-activity p {
+    font-size: 0.9375rem;
+    line-height: 1.65;
+  }
+  .journey-workspace .journey-activity a {
+    min-height: 44px;
+    margin-top: 0;
+    font-size: 0.8125rem;
+  }
+  .journey-day-ask {
+    margin-inline: 16px;
+  }
+  .journey-workspace .journey-mobile-actions {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: 10px;
+    border-top: 1px solid #e8e0e6;
+    background: white;
+    padding: 8px 16px calc(8px + env(safe-area-inset-bottom));
+  }
+  .journey-mobile-actions button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 48px;
+    border: 1px solid #e2d5df;
+    background: white;
+    color: #75415d;
+    border-radius: 12px;
+    padding: 10px 14px;
+    font-size: 0.875rem;
+  }
+  .journey-mobile-actions .journey-primary {
+    flex: 1;
+    background: #743b58;
+    color: white;
+  }
+  .journey-workspace .journey-chat-compose {
+    padding: 10px 16px calc(10px + env(safe-area-inset-bottom));
+  }
+  .journey-workspace .journey-chat-compose > small {
+    display: block;
+    margin-top: 6px;
+    font-size: 0.6875rem;
+  }
+  .journey-chat-suggestions {
+    padding-bottom: 6px;
+  }
+  .journey-chat-more {
+    margin-top: 0;
+    font-size: 0.75rem;
+  }
+  .journey-workspace .journey-save-bar {
+    top: 48px;
+  }
+}
+@media (max-width: 700px) {
+  .concierge-panel {
+    height: 100dvh;
+  }
+  .concierge-disclosure {
+    font-size: 12px;
+    line-height: 1.5;
+  }
+  .concierge-thread {
+    padding: 16px 12px;
+  }
+  .concierge-message > div > p {
+    font-size: 15px;
+    line-height: 1.65;
+  }
+  .concierge-suggestions {
+    margin-left: 36px;
+  }
+  .concierge-cards {
+    grid-auto-columns: min(100%, 320px);
+  }
+  .concierge-panel > footer {
+    padding-bottom: max(10px, env(safe-area-inset-bottom));
+  }
+  .concierge-panel > footer > span {
+    font-size: 11px;
+  }
+}
+@media (max-height: 600px) and (max-width: 900px) {
+  .journey-workspace .journey-topbar {
+    height: 48px;
+  }
+  .journey-workspace .journey-mobile-switch {
+    height: 48px;
+    padding-block: 2px;
+  }
+  .journey-chat-suggestions,
+  .journey-chat-compose > small,
+  .journey-chat-more {
+    display: none;
+  }
+  .journey-workspace .journey-chat-compose textarea {
+    min-height: 44px;
+  }
+  .concierge-panel > footer > span,
+  .concierge-disclosure {
+    display: none;
+  }
+  .concierge-panel-head {
+    padding-block: 8px;
+  }
+}
+@media print {
+  .journey-workspace {
+    display: block;
+    height: auto;
+    overflow: visible;
+  }
+  .journey-workspace .journey-layout {
+    height: auto;
+  }
+  .journey-mobile-actions,
+  .journey-share-menu,
+  .journey-requirements,
+  .journey-day-ask,
+  .journey-chat-more {
+    display: none !important;
+  }
+}
+@media (max-width: 900px) {
+  .journey-workspace .journey-actions {
+    display: flex;
+    flex-wrap: nowrap;
+  }
+  .journey-workspace .journey-actions > span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+/* A first-generation loader belongs to the workspace, not a hidden phone pane. */
+.planner-route-loading {
+  min-height: 100dvh;
+  display: grid;
+  align-content: start;
+  background: #fcfafc;
+}
+.journey-workspace .journey-layout.is-generating {
+  display: block;
+}
+.journey-layout.is-generating > .journey-chat,
+.journey-layout.is-generating > .journey-canvas {
+  display: none !important;
+}
+.journey-generation-screen {
+  height: 100%;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: #fcfafc;
+}
+.journey-generation-screen .planning-loader {
+  margin-top: 0;
+}
+.journey-update-status {
+  position: sticky;
+  top: 0;
+  z-index: 8;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 20px;
+  background: #f4edf6;
+  color: #714366;
+  border-bottom: 1px solid #e5d7e7;
+  font-size: 0.875rem;
+}
+.journey-update-status svg {
+  flex: none;
+}
+.planning-prompt-status {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 16px;
+  margin: 12px 0 0;
+  border-radius: 12px;
+  background: #fffdf5;
+  color: #643b53;
+  font-size: 0.875rem;
+}
+
+/* Shared composer: the button occupies its own grid cell, never the text area. */
+.travel-composer,
+.journey-workspace .journey-chat-compose .travel-composer {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 44px;
+  align-items: end;
+  gap: 8px;
+  padding: 6px 8px;
+  margin: 0;
+  border: 1px solid #e1d3df;
+  border-radius: 16px;
+  background: #fcf9fc;
+  box-shadow: none;
+}
+.travel-composer:focus-within {
+  border-color: #ac7698;
+  box-shadow: 0 0 0 3px #ba93ae24;
+}
+.travel-composer textarea,
+.journey-workspace .journey-chat-compose .travel-composer textarea {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  max-height: 160px;
+  margin: 0;
+  padding: 10px 4px;
+  resize: none;
+  overflow-y: auto;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: #423141;
+  font:
+    400 16px/24px var(--font-body),
+    sans-serif;
+  outline: 0;
+  box-shadow: none;
+}
+.travel-composer textarea:focus,
+.journey-workspace .journey-chat-compose .travel-composer textarea:focus {
+  border: 0;
+  outline: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.travel-composer > button,
+.journey-workspace .journey-chat-compose .travel-composer > button {
+  position: static;
+  inset: auto;
+  display: grid;
+  place-items: center;
+  align-self: end;
+  flex: none;
+  width: 44px;
+  min-width: 44px;
+  height: 44px;
+  min-height: 44px;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  border-radius: 50%;
+  background: #7c3d60;
+  color: #fff;
+  cursor: pointer;
+  box-shadow: none;
+}
+.travel-composer > button svg {
+  display: block;
+  width: 19px;
+  height: 19px;
+}
+.travel-composer > button:disabled {
+  opacity: 0.42;
+  cursor: default;
+}
+.concierge-panel .travel-composer {
+  margin: 0 12px;
+}
+@media (max-width: 900px) {
+  .journey-generation-screen .planning-loader {
+    padding: 20px 20px 32px;
+  }
+  .journey-generation-screen .planning-loader-orbit {
+    width: 120px;
+    height: 120px;
+    margin: 14px 0 18px;
+  }
+  .journey-generation-screen .planning-loader-orbit > div {
+    width: 76px;
+    height: 76px;
+    border-radius: 24px;
+  }
+  .journey-generation-screen .planning-loader-story {
+    min-height: 0;
+  }
+  .journey-generation-screen .planning-loader-story h2 {
+    font-size: 1.75rem;
+    margin-bottom: 12px;
+  }
+  .journey-generation-screen .planning-loader-story p {
+    font-size: 0.9375rem;
+    line-height: 1.6;
+  }
+  .journey-generation-screen .planning-loader-personal {
+    margin-top: 18px;
+    padding: 16px 0;
+  }
+}
+.journey-session-status {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+  color: #805674;
+  font-size: 0.8125rem;
+}

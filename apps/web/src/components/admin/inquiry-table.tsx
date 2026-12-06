@@ -1,11 +1,10 @@
 "use client";
 
 import { ArrowRight, LoaderCircle } from "lucide-react";
-import { httpsCallable } from "firebase/functions";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { getFirebaseFunctions } from "@/lib/firebase/client";
+import { adminCallable } from "@/lib/firebase/client";
 import type { AdminInquirySummary } from "@/repositories/interfaces/admin-repository";
 
 const sourceLabels: Record<string, string> = { plan_my_trip: "Trip planner", trip: "Trip page", contact: "Contact", destination: "Destination", whatsapp: "WhatsApp", ai_concierge: "Ask TLC" };
@@ -15,7 +14,7 @@ export function InquiryTable({ inquiries, compact = false, canConvert = false }:
   async function convert(inquiryId: string) {
     setBusyId(inquiryId); setError("");
     try {
-      const call = httpsCallable(getFirebaseFunctions(), "createLeadFromInquiry");
+      const call = adminCallable("createLeadFromInquiry");
       const response = await call({ inquiryId }); const result = response.data as { leadId: string };
       router.push(`/admin/crm/${result.leadId}`); router.refresh();
     } catch (cause) { setError(cause instanceof Error ? cause.message : "The inquiry could not be converted."); setBusyId(""); }

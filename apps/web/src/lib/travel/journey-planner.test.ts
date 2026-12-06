@@ -8,6 +8,7 @@ import {
   assertJourneyGrounded,
   buildJourney,
   parseJourneyMessage,
+  onRequestDestinations,
   preserveJourneyNotes,
   type PlanningDestination,
 } from "./journey-planner";
@@ -280,4 +281,12 @@ describe("trip length in follow-up requests", () => {
     expect(parseJourneyMessage("keep the first 2 days free", destinations)).not.toHaveProperty("nights");
     expect(parseJourneyMessage("5 days\nactually make it 8 days", destinations).nights).toBe(7);
   });
+});
+
+it("restores an archived stop for viewing a saved route", () => {
+  const brief = { destinationSlugs: ["dubai", "bali"] };
+  const published = destinations.filter((item) => item.slug === "dubai");
+  expect(onRequestDestinations(brief, published)).toEqual([]);
+  const stops = onRequestDestinations(brief, published, { includeArchived: true });
+  expect(stops.map((stop) => [stop.slug, stop.name])).toEqual([["bali", "Bali"]]);
 });

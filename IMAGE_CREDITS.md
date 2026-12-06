@@ -38,3 +38,12 @@ labelled as before use. To retrieve the original, open `https://unsplash.com/pho
 
 `logo.png` is the supplied TLC production logo. `destination-panorama.png` and `tlc-hero.png` are legacy
 generated placeholders retained only until fully unreferenced; do not use them in new work.
+
+- `bangkok-wat-arun.jpg`: Wat Arun beside the Chao Phraya, Bangkok. Yada Pongsirirushakun / [Unsplash](https://unsplash.com/photos/uR6MUrhKoMY), downloaded 6 December 2026 under the Unsplash licence. Destination inspiration unless the itinerary specifically visits Wat Arun.
+
+## Bangkok itinerary photographs
+
+- `bangkok-palace.jpg` — [Wat Phra Kaew, Grand Palace](https://commons.wikimedia.org/wiki/File:0005574_-_Wat_Phra_Kaew_006.jpg) by Preecha.MJ, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Resized for display.
+- `bangkok-aquarium.jpg` — [SEA LIFE Bangkok](https://commons.wikimedia.org/wiki/File:Inside_the_Sea_Life.jpg) by Sirichon, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Resized for display.
+- `bangkok-giraffes.jpg` — [Giraffes at Safari World](https://commons.wikimedia.org/wiki/File:Giraffes-_safari-_bangkok.JPG) by XerxesII, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Resized for display.
+- `bangkok-chinatown.jpg` — [Yaowarat Road at night](https://commons.wikimedia.org/wiki/File:Yaowarat_at_night_(32455695783).jpg) by Ninara, [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/). Resized for display.

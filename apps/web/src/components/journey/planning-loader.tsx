@@ -49,12 +49,14 @@ export function PlanningLoader({
   guestName,
   loginHref,
   onLogin,
+  phase = "planning",
 }: {
   query: string;
   signedIn: boolean;
   guestName?: string;
   loginHref: string;
   onLogin: () => void;
+  phase?: "starting" | "planning";
 }) {
   const [elapsed, setElapsed] = useState(0);
   useEffect(() => {
@@ -73,7 +75,10 @@ export function PlanningLoader({
       aria-label="Creating your personalised itinerary"
     >
       <span className="planning-loader-kicker">
-        <Sparkles size={16} /> A LITTLE ANTICIPATION
+        <Sparkles size={16} />{" "}
+        {phase === "starting"
+          ? "CONNECTING WITH TARA"
+          : "A LITTLE ANTICIPATION"}
       </span>
       <div className="planning-loader-orbit" aria-hidden="true">
         <span />
@@ -94,11 +99,15 @@ export function PlanningLoader({
         aria-live="polite"
         aria-atomic="true"
       >
-        <h2>{moment.title}</h2>
+        <h2>
+          {phase === "starting" ? "Opening your planning space." : moment.title}
+        </h2>
         <p>
-          {elapsed >= 45
-            ? "This request is taking a little longer. Tara is still working; keep this page open and your itinerary will appear here when it’s ready."
-            : moment.text}
+          {phase === "starting"
+            ? "Your holiday idea is ready. We’re getting Tara and your private workspace ready to continue."
+            : elapsed >= 45
+              ? "This request is taking a little longer. Tara is still working; keep this page open and your itinerary will appear here when it’s ready."
+              : moment.text}
         </p>
       </div>
       <aside className="planning-loader-personal">

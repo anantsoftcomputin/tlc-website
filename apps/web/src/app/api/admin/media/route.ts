@@ -25,7 +25,10 @@ export async function POST(request: Request) {
     resumable: false,
     metadata: { contentType: upload.type, cacheControl: "public,max-age=31536000,immutable", metadata: { firebaseStorageDownloadTokens: token } },
   });
-  const url = `https://firebasestorage.googleapis.com/v0/b/${bucket.name}/o/${encodeURIComponent(path)}?alt=media&token=${token}`;
+  const storageOrigin = process.env.FIREBASE_STORAGE_EMULATOR_HOST && process.env.NEXT_PUBLIC_USE_FIREBASE_EMULATORS === "true"
+    ? "/local-storage"
+    : "https://firebasestorage.googleapis.com";
+  const url = `${storageOrigin}/v0/b/${bucket.name}/o/${encodeURIComponent(path)}?alt=media&token=${token}`;
   const now = new Date().toISOString();
   await getAdminFirestore().collection("media").doc(id).set({
     id, orgId:user.orgId, name:upload.name, path, url, contentType:upload.type, size:upload.size,

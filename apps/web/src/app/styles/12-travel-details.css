@@ -209,13 +209,13 @@
 .market-tour-itinerary > header p {
   margin-top: 0;
 }
-.market-tour-itinerary details {
+.market-tour-itinerary > div > details {
   border-top: 1px solid #ddd;
 }
-.market-tour-itinerary details:last-child {
+.market-tour-itinerary > div > details:last-child {
   border-bottom: 1px solid #ddd;
 }
-.market-tour-itinerary summary {
+.market-tour-itinerary > div > details > summary {
   display: grid;
   grid-template-columns: 66px 1fr 20px;
   align-items: center;
@@ -224,22 +224,22 @@
   list-style: none;
   cursor: pointer;
 }
-.market-tour-itinerary summary span {
+.market-tour-itinerary > div > details > summary span {
   color: var(--tlc-red);
   font-size: 0.875rem;
   font-weight: 800;
 }
-.market-tour-itinerary summary b {
+.market-tour-itinerary > div > details > summary b {
   font-size: 14px;
 }
-.market-tour-itinerary summary svg {
+.market-tour-itinerary > div > details > summary svg {
   width: 17px;
   transition: transform 0.2s;
 }
-.market-tour-itinerary details[open] summary svg {
+.market-tour-itinerary > div > details[open] summary svg {
   transform: rotate(90deg);
 }
-.market-tour-itinerary details > p {
+.market-tour-itinerary > div > details > p {
   margin: 0 25px 18px 82px;
   font-size: 0.875rem;
 }
@@ -503,10 +503,10 @@
   .market-tour-layout p {
     font-size: 0.875rem;
   }
-  .market-tour-itinerary summary {
+  .market-tour-itinerary > div > details > summary {
     grid-template-columns: 54px 1fr 18px;
   }
-  .market-tour-itinerary details > p {
+  .market-tour-itinerary > div > details > p {
     margin-left: 70px;
   }
   .market-tour-included > div {

@@ -190,6 +190,10 @@ try {
         await route.fulfill({
           json: { record: next, changes: ["Trip preferences updated"] },
         });
+      } else if (input.action === "save") {
+        await route.fulfill({
+          json: { record: { ...record, plan: input.plan } },
+        });
       } else await route.fulfill({ json: { record } });
     });
     if (failure !== "none") {
@@ -247,6 +251,7 @@ try {
       await page
         .locator(".journey-days")
         .screenshot({ path: `${output}/trip-expanded-1440.png` });
+      await page.locator(".journey-view-options > summary").click();
       await page
         .getByRole("button", { name: "Collapse all", exact: true })
         .click();
@@ -276,6 +281,7 @@ try {
         },
       });
     });
+    await page.locator(".journey-share-menu > summary").click();
     await page
       .getByRole("button", { name: "Copy itinerary", exact: true })
       .click();
@@ -396,6 +402,7 @@ try {
     await page
       .getByRole("button", { name: "Update my trip", exact: true })
       .click();
+    await page.locator(".journey-requirements > summary").click();
     await page.getByText("Your focus", { exact: true }).waitFor();
     assert.deepEqual(submittedBrief.themes, [
       "anime",
@@ -408,6 +415,12 @@ try {
       0,
     );
     assert.equal(await page.locator(".journey-day-content[open]").count(), 0);
+    if (
+      !(await page
+        .locator(".journey-view-options")
+        .evaluate((element) => element.open))
+    )
+      await page.locator(".journey-view-options > summary").click();
     await page.getByRole("button", { name: "Expand all", exact: true }).click();
     assert.equal(
       await page.locator(".journey-day-content[open]").count(),
@@ -437,7 +450,7 @@ try {
       .getByLabel("Day 1 title", { exact: true })
       .fill("A beautiful beginning");
     await page
-      .getByRole("button", { name: "Done editing", exact: true })
+      .getByRole("button", { name: "Save itinerary", exact: true })
       .click();
     assert.equal(
       await page.getByLabel("Day 1 title", { exact: true }).count(),

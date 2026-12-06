@@ -19,8 +19,10 @@ import {
 } from "firebase/storage";
 import {
   connectFunctionsEmulator,
+  httpsCallable,
   getFunctions,
   type Functions,
+  type HttpsCallableOptions,
 } from "firebase/functions";
 
 const firebaseConfig = {
@@ -89,7 +91,8 @@ export function getFirebaseStorage(): FirebaseStorage {
 
 let functionsConnected = false;
 export function getFirebaseFunctions(): Functions {
-  const functions = getFunctions(getFirebaseApp(), "asia-south1");
+  // Restore the persisted staff identity on direct visits before Functions requests a token.
+  const functions = getFunctions(getFirebaseAuth().app, "asia-south1");
   if (
     process.env.NEXT_PUBLIC_USE_FIREBASE_EMULATORS === "true" &&
     !functionsConnected
@@ -98,6 +101,35 @@ export function getFirebaseFunctions(): Functions {
     functionsConnected = true;
   }
   return functions;
+}
+
+// Firebase encodes undefined fields as null, which changes the meaning of an
+// omitted optional field in our callable schemas. Forms send plain JSON records.
+function omitUndefinedFields(value: unknown): unknown {
+  if (Array.isArray(value)) return value.map(omitUndefinedFields);
+  if (
+    value &&
+    typeof value === "object" &&
+    Object.getPrototypeOf(value) === Object.prototype
+  )
+    return Object.fromEntries(
+      Object.entries(value)
+        .filter(([, field]) => field !== undefined)
+        .map(([key, field]) => [key, omitUndefinedFields(field)]),
+    );
+  return value;
+}
+
+export function adminCallable<Input = unknown, Output = unknown>(
+  name: string,
+  options?: HttpsCallableOptions,
+) {
+  const call = httpsCallable<unknown, Output>(
+    getFirebaseFunctions(),
+    name,
+    options,
+  );
+  return (data?: Input) => call(omitUndefinedFields(data));
 }
 
 let appCheck: AppCheck | undefined;

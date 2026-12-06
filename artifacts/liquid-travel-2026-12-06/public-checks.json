@@ -1,0 +1,7 @@
+{
+  "checks": [
+    "390px: destination notes without navigation, destination-detail persistence, trip notes and saved state, package day expansion, no overflow",
+    "1440px: destination notes without navigation, destination-detail persistence, trip notes and saved state, package day expansion, no overflow"
+  ],
+  "errors": []
+}

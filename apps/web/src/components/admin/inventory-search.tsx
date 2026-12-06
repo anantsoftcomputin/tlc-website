@@ -8,10 +8,9 @@ import {
   Search,
   ShoppingCart,
 } from "lucide-react";
-import { httpsCallable } from "firebase/functions";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
-import { getFirebaseFunctions } from "@/lib/firebase/client";
+import { adminCallable } from "@/lib/firebase/client";
 import { vacationParty, type VacationBrief } from "@tlc/shared";
 
 type FlightOffer = {
@@ -110,10 +109,10 @@ export function InventorySearch({ initialBrief, initialLeadId }: { initialBrief?
     };
     setFlightPax(pax);
     try {
-      const search = httpsCallable<
+      const search = adminCallable<
         Record<string, unknown>,
         InventoryResult<FlightOffer>
-      >(getFirebaseFunctions(), "searchFlightInventory", { timeout: 160_000 });
+      >("searchFlightInventory", { timeout: 160_000 });
       const result = await search({
         origin: String(form.get("origin")),
         destination: String(form.get("destination")),
@@ -143,10 +142,10 @@ export function InventorySearch({ initialBrief, initialLeadId }: { initialBrief?
     const pax = { adults: rooms.reduce((sum, room) => sum + room.adults, 0), children: rooms.flatMap((room) => room.childrenAges).filter((age) => age >= 2).length, infants: rooms.flatMap((room) => room.childrenAges).filter((age) => age < 2).length };
     setHotelPax(pax);
     try {
-      const search = httpsCallable<
+      const search = adminCallable<
         Record<string, unknown>,
         InventoryResult<HotelOffer>
-      >(getFirebaseFunctions(), "searchHotelInventory");
+      >("searchHotelInventory");
       const result = await search({
         destination: String(form.get("destination")),
         checkIn: String(form.get("checkIn")),
@@ -168,10 +167,10 @@ export function InventorySearch({ initialBrief, initialLeadId }: { initialBrief?
     setError(undefined);
     setNotice(undefined);
     try {
-      const check = httpsCallable<
+      const check = adminCallable<
         { kind: string; offerId: string },
         { validation: string; priceChanged?: boolean; previousTotal?: number; fetchedAt: string; data: FlightOffer | HotelOffer }
-      >(getFirebaseFunctions(), "priceCheckInventory", { timeout: 130_000 });
+      >("priceCheckInventory", { timeout: 130_000 });
       const result = await check({ kind, offerId });
       if (kind === "hotel") setHotels(current => current && ({ ...current, fetchedAt: result.data.fetchedAt, data: current.data.map(offer => offer.offerId === offerId ? result.data.data as HotelOffer : offer) }));
       else setFlights(current => current && ({ ...current, fetchedAt: result.data.fetchedAt, data: current.data.map(offer => offer.offerId === offerId ? result.data.data as FlightOffer : offer) }));

@@ -1,0 +1,502 @@
+/* The itinerary reader keeps the day, its stops and its actions in reading order. */
+.journal-stack {
+  --journal-ink: #182e46;
+  --journal-blue: #224f7a;
+  --journal-line: #dbe3eb;
+  --journal-muted: #47596b;
+}
+.journal-stack .day-card-photo-credit {
+  padding: 2px 14px 5px;
+  color: #586677;
+  line-height: 1.3;
+}
+.journal-stack .day-card-photo-credit:not(.has-author) {
+  display: none;
+}
+.journal-stack
+  .journey-day:has(.journey-day-content[open])
+  .day-card-photo-credit {
+  display: flex;
+}
+.journal-stack .journey-activity {
+  position: relative;
+}
+.journal-stack .journey-activity:has(+ .journey-activity)::before {
+  content: "";
+  position: absolute;
+  left: 15px;
+  top: 32px;
+  bottom: -18px;
+  border-left: 2px solid #d8e2ec;
+}
+.journal-stack .journey-activity-icon {
+  position: relative;
+  background: #e9eff7;
+  color: #244e74;
+  border-radius: 50%;
+}
+.journal-stack .journey-activity-kind {
+  color: #4b6177;
+}
+.journal-stack .journey-activity h4 {
+  color: var(--journal-ink);
+}
+.journal-stack .journal-paging {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  border-top: 1px solid var(--journal-line);
+  padding: 5px 12px;
+}
+.journal-paging button {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 44px;
+  background: none;
+  border: 0;
+  color: var(--journal-blue);
+  font-weight: 700;
+  cursor: pointer;
+}
+.journal-paging .journal-next {
+  margin-inline-start: auto;
+}
+@media screen {
+  .journey-workspace:has(.journal-cover) {
+    background: #f1f4f8;
+  }
+  .journey-workspace .journal-cover {
+    border-radius: 16px;
+    background: #132d47;
+  }
+  .journey-workspace .journal-cover > div {
+    background: linear-gradient(
+      95deg,
+      #102942 5%,
+      #153452ec 46%,
+      #1a345822 100%
+    );
+    color: white;
+  }
+  .journey-workspace .journal-cover h1 {
+    font-family: var(--font-display);
+    color: white;
+  }
+  .journey-workspace .journal-cover .journey-eyebrow {
+    color: #f0daae;
+    text-transform: none;
+  }
+  .journey-workspace:has(.journal-cover) .journey-tabs {
+    background: #f1f4f8e8;
+    backdrop-filter: blur(18px);
+    border: 0;
+    border-radius: 0;
+    border-bottom: 1px solid #cbd7e3;
+    box-shadow: none;
+    gap: 0;
+    padding: 0;
+  }
+  .journey-workspace:has(.journal-cover) .journey-tabs button {
+    border-radius: 0;
+    background: transparent;
+    color: #566779;
+    border-bottom: 3px solid transparent;
+  }
+  .journey-workspace:has(.journal-cover)
+    .journey-tabs
+    button[aria-selected="true"] {
+    background: transparent;
+    border-color: #224f7a;
+    color: #173a5f;
+    box-shadow: none;
+  }
+}
+@media screen and (max-width: 900px) {
+  .journey-workspace:has(.journal-cover) .journey-mobile-switch button.active {
+    background: #1a3854;
+  }
+  .journey-workspace .journal-cover > div {
+    padding: 12px 64px 12px 16px;
+  }
+  .journey-workspace .journal-cover h1 {
+    font-size: 1.55rem;
+    margin: 3px 0;
+  }
+  .journey-workspace:has(.journal-cover) .journey-mobile-actions {
+    background: linear-gradient(135deg, #324e65ed, #132d43ed);
+    border-color: #718599;
+  }
+}
+@media print {
+  .journal-stack .journal-summary {
+    display: block;
+  }
+  .journal-disclosure,
+  .journal-picture,
+  .journal-highlights,
+  .journal-paging {
+    display: none !important;
+  }
+  .journal-stack .journey-day-content > .journal-summary {
+    break-after: avoid;
+    padding: 5px;
+  }
+}
+@media screen and (max-width: 700px) {
+  .journey-workspace .journal-cover h1 {
+    font-size: clamp(1.25rem, 5.4vw, 1.55rem);
+  }
+  .journey-workspace .journey-summary-facts {
+    column-gap: 8px;
+  }
+}
+.journey-days .journal-route {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: 6px;
+  background: transparent;
+  padding: 0;
+  border: 0;
+}
+.journal-route > li {
+  flex: 0 1 auto;
+}
+.journal-route button {
+  display: grid;
+  grid-template-columns: auto auto;
+  align-content: center;
+  gap: 0 6px;
+  min-height: 44px;
+  padding: 7px 12px;
+  background: #f7f9fc;
+  color: #182e46;
+  border: 1px solid #ccd9e6;
+  border-radius: 10px;
+  text-align: start;
+  cursor: pointer;
+}
+.journal-route button > span {
+  grid-column: 1/-1;
+  color: #476482;
+  font-size: 0.68rem;
+  font-weight: 700;
+}
+.journal-route button strong {
+  font-size: 0.82rem;
+}
+.journal-route button small {
+  align-self: center;
+  font-size: 0.72rem;
+}
+
+/* The translucent controls sample the day photograph directly beneath them. */
+@media screen {
+  .journey-days .journal-stack {
+    --glass-rim:
+      inset 0 1px 1px #ffffff8c, inset 1px 0 1px #ffffff38,
+      inset 0 -1px 1px #ffffff26, 0 2px 8px #07142221;
+    --glass-tint:
+      linear-gradient(135deg, #e5f2f536, #d0efff0d 44%, #fff2), #1024309e;
+  }
+  .journey-days .journal-stack .journey-day {
+    border-radius: 22px;
+    overflow: hidden;
+    background: #f6f8f9;
+    border: 1px solid #d0dbdf;
+    box-shadow: 0 6px 18px -11px #1534406b;
+  }
+  .journey-days .journal-stack .journey-day-content > summary.journal-summary {
+    display: block;
+    position: relative;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    color: #fff;
+    background: #17333c;
+    text-align: left;
+  }
+  .journey-days .journal-stack .journal-summary > .journal-scene {
+    isolation: isolate;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: flex-start;
+    min-height: 180px;
+    gap: 0;
+    padding: 10px;
+    font: 500 0.875rem/1.4 var(--font-body);
+    color: white;
+  }
+  .journey-days .journal-stack .journal-summary .journal-picture {
+    position: absolute;
+    inset: 0;
+    height: 100%;
+    width: 100%;
+    margin: 0;
+    border-radius: 0;
+    overflow: hidden;
+    z-index: -2;
+    background: linear-gradient(125deg, #123643, #49747e);
+  }
+  .journal-stack .journal-picture img {
+    object-fit: cover;
+    object-position: center 47%;
+  }
+  .journal-stack .journal-scene::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background:
+      linear-gradient(100deg, #081c29de 0%, #112b3691 42%, #17293319 80%),
+      linear-gradient(0deg, #08222bb5, transparent 68%);
+  }
+  .journal-stack .journal-dateline,
+  .journal-stack .journal-caption,
+  .journal-stack .day-card-note .travel-note-button {
+    background: var(--glass-tint);
+    border: 1px solid #ffffff65;
+    box-shadow: var(--glass-rim);
+    backdrop-filter: blur(13px) saturate(145%);
+    -webkit-backdrop-filter: blur(13px) saturate(145%);
+    color: #fff;
+  }
+  .journal-stack .journal-dateline {
+    align-self: flex-start;
+    width: fit-content;
+    max-width: calc(100% - 110px);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    margin: 1px 0 0 2px;
+    padding: 5px 10px;
+    border-radius: 100px;
+    gap: 7px;
+    font: 630 0.72rem/1.4 var(--font-body);
+  }
+  .journal-stack .journal-dateline time {
+    border-left: 1px solid #ffffff69;
+    padding-left: 7px;
+  }
+  .journal-stack .day-card-note {
+    top: 6px;
+    right: 9px;
+    bottom: auto;
+    left: auto;
+  }
+  .journal-stack .day-card-note .travel-note-button {
+    min-height: 44px;
+    padding: 4px 12px;
+    width: auto;
+    gap: 6px;
+    border-radius: 100px;
+    font-size: 0.72rem;
+  }
+  .journal-stack .journal-story {
+    display: block;
+    margin: auto 5px 9px;
+    padding-top: 9px;
+  }
+  .journal-stack .journal-location {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    color: #f1f6f7;
+    font: 650 0.72rem/1.4 var(--font-body);
+  }
+  .journal-stack .journal-title {
+    display: block;
+    margin-top: 2px;
+    max-width: 26ch;
+    font: 530 clamp(1.52rem, 3vw, 2.25rem)/1.06 var(--font-display);
+    letter-spacing: -0.032em;
+    text-shadow: 0 1px 6px #091e28b3;
+    color: white;
+    overflow-wrap: anywhere;
+  }
+  .journal-stack .journal-caption {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 6px 10px;
+    border-radius: 14px;
+    min-height: 44px;
+  }
+  .journal-stack .journal-highlights {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    color: white;
+    font: 550 0.77rem/1.38 var(--font-body);
+    max-width: 62ch;
+  }
+  .journal-stack .journal-disclosure {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    flex: none;
+    color: white;
+    padding-left: 9px;
+    border-left: 1px solid #ffffff69;
+    font: 750 0.75rem/1.5 var(--font-body);
+  }
+  .journal-stack .journey-day-content[open] .journal-disclosure svg {
+    transform: rotate(180deg);
+  }
+  .journey-days .journal-stack .journey-day-content[open] .journal-scene {
+    min-height: clamp(225px, 30vw, 340px);
+  }
+  .journal-stack .journey-day-content[open] .journal-title {
+    font-size: clamp(1.85rem, 3.6vw, 3.2rem);
+  }
+  .journal-stack .journey-day-content[open] .journal-story {
+    margin-bottom: 16px;
+  }
+  .journal-stack .journey-day-content[open] {
+    background:
+      radial-gradient(ellipse at top right, #d9e8e9 0, transparent 58%),
+      linear-gradient(145deg, #f6f6f0, #edf3f6);
+  }
+  .journey-days .journal-stack .journey-day-overview {
+    padding: 14px 18px;
+    margin: 14px clamp(12px, 2vw, 26px) 12px !important;
+    background: #ffffff9c;
+    border: 1px solid #ffffffed;
+    border-left: 3px solid #537c80;
+    border-radius: 4px 14px 14px 4px;
+    color: #2d434b;
+    max-width: 85ch;
+  }
+  .journey-days .journal-stack .journey-activity {
+    border: 1px solid #dbe5e6;
+    background: linear-gradient(135deg, #fffffff0, #ffffffa8);
+    border-radius: 16px;
+    margin: 8px clamp(12px, 2vw, 26px);
+    padding: 14px;
+    gap: 12px;
+    box-shadow: inset 0 1px 1px white;
+  }
+  .journey-days .journal-stack .journey-activity::before {
+    display: none;
+  }
+  .journal-stack .journey-activity-icon {
+    background: #deeceb;
+    color: #265b60;
+  }
+  .journal-stack .journey-activity-kind {
+    color: #39636b;
+  }
+  .journal-stack .journey-activity p {
+    max-width: 68ch;
+  }
+  .journal-stack .journey-activity a {
+    color: #185963;
+  }
+  .journal-stack .journal-summary:focus-visible {
+    outline: 3px solid #ffdf8a;
+    outline-offset: -4px;
+  }
+}
+@media screen and (min-width: 701px) {
+  .journey-days .journal-stack .journal-summary > .journal-scene {
+    min-height: 226px;
+    padding: 16px;
+  }
+  .journal-stack .day-card-note {
+    top: 12px;
+    right: 14px;
+  }
+  .journal-stack .journal-story {
+    margin: auto 6px 14px;
+  }
+  .journal-stack .journal-caption {
+    padding: 9px 14px;
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .journey-days .journal-stack {
+    --glass-tint: #17343e;
+  }
+}
+@media print {
+  .journal-story,
+  .journal-title {
+    display: block;
+  }
+  .journal-dateline {
+    display: inline-flex;
+    gap: 8px;
+  }
+  .journal-stack .journal-location {
+    display: none;
+  }
+}
+.journal-sheet {
+  display: contents;
+}
+@media screen {
+  .journal-stack .journey-day-content[open] .journal-scene::before {
+    background: linear-gradient(0deg, #091e304d, transparent 76%);
+  }
+  .journal-stack .journey-day-content[open] .journal-sheet {
+    display: block;
+    align-self: flex-start;
+    width: min(100%, 39rem);
+    margin-top: auto;
+    padding: clamp(12px, 2vw, 22px);
+    border-radius: 20px;
+    border: 1px solid #ffffff80;
+    background:
+      linear-gradient(140deg, #f8ffff40, transparent 40%, #7da6af29), #112636a6;
+    backdrop-filter: blur(19px) saturate(155%);
+    -webkit-backdrop-filter: blur(19px) saturate(155%);
+    box-shadow:
+      inset 1px 1px 1px #ffffffe0,
+      inset -1px -1px 1px #ffffff59,
+      0 6px 22px #07142136;
+  }
+  .journal-stack .journey-day-content[open] .journal-story {
+    margin: 0 0 10px;
+    padding: 0;
+  }
+  .journal-stack .journey-day-content[open] .journal-caption {
+    min-height: 34px;
+    padding: 8px 0 0;
+    background: transparent;
+    border: 0;
+    border-top: 1px solid #ffffff59;
+    border-radius: 0;
+    box-shadow: none;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+  .journey-days .journal-stack .journey-day-content[open] .journal-scene {
+    gap: 18px;
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .journal-stack .journey-day-content[open] .journal-sheet {
+    background: #17343e;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+}
+@media screen and (min-width: 701px) {
+  .journal-stack .journey-day-content[open] .journal-sheet {
+    width: clamp(310px, 63%, 39rem);
+    max-width: 100%;
+  }
+}
+@media screen and (max-width: 700px) {
+  .journey-days .journal-stack .journey-day-content[open] .journal-scene {
+    min-height: 300px;
+  }
+}

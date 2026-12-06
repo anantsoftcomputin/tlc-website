@@ -1,0 +1,381 @@
+{
+  "status": "passed",
+  "checks": [
+    "planner composer single/multiline geometry and 44px targets at 360/390/768/1440",
+    "floating Tara uses the same input alignment and multiline behavior",
+    "branded phone loader is visible during the request, before saved trips load, and explains long waits",
+    "session bootstrap has visible connecting feedback",
+    "click-to-processing feedback under one second on a warm page",
+    "initial prompt shows the branded connecting state before session setup completes",
+    "IME, Shift+Enter and duplicate submissions behave consistently",
+    "homepage acknowledges the query while route navigation is delayed",
+    "Bangkok PDF exports all 7 days with flowing days and grouped section headings; preview fits phones",
+    "long-day print fixture exports for cross-page fragmentation verification"
+  ],
+  "measurements": [
+    {
+      "label": "planner-single-360",
+      "form": {
+        "x": 16,
+        "y": 721.5,
+        "width": 328,
+        "height": 58,
+        "right": 344,
+        "bottom": 779.5
+      },
+      "textarea": {
+        "x": 25,
+        "y": 728.5,
+        "width": 258,
+        "height": 44,
+        "right": 283,
+        "bottom": 772.5
+      },
+      "button": {
+        "x": 291,
+        "y": 728.5,
+        "width": 44,
+        "height": 44,
+        "right": 335,
+        "bottom": 772.5
+      },
+      "icon": {
+        "x": 303.5,
+        "y": 741,
+        "width": 19,
+        "height": 19,
+        "right": 322.5,
+        "bottom": 760
+      },
+      "overflow": false
+    },
+    {
+      "label": "planner-multiline-360",
+      "form": {
+        "x": 16,
+        "y": 625.5,
+        "width": 328,
+        "height": 154,
+        "right": 344,
+        "bottom": 779.5
+      },
+      "textarea": {
+        "x": 25,
+        "y": 632.5,
+        "width": 258,
+        "height": 140,
+        "right": 283,
+        "bottom": 772.5
+      },
+      "button": {
+        "x": 291,
+        "y": 728.5,
+        "width": 44,
+        "height": 44,
+        "right": 335,
+        "bottom": 772.5
+      },
+      "icon": {
+        "x": 303.5,
+        "y": 741,
+        "width": 19,
+        "height": 19,
+        "right": 322.5,
+        "bottom": 760
+      },
+      "overflow": false
+    },
+    {
+      "label": "planner-single-390",
+      "form": {
+        "x": 16,
+        "y": 721.5,
+        "width": 358,
+        "height": 58,
+        "right": 374,
+        "bottom": 779.5
+      },
+      "textarea": {
+        "x": 25,
+        "y": 728.5,
+        "width": 288,
+        "height": 44,
+        "right": 313,
+        "bottom": 772.5
+      },
+      "button": {
+        "x": 321,
+        "y": 728.5,
+        "width": 44,
+        "height": 44,
+        "right": 365,
+        "bottom": 772.5
+      },
+      "icon": {
+        "x": 333.5,
+        "y": 741,
+        "width": 19,
+        "height": 19,
+        "right": 352.5,
+        "bottom": 760
+      },
+      "overflow": false
+    },
+    {
+      "label": "planner-multiline-390",
+      "form": {
+        "x": 16,
+        "y": 649.5,
+        "width": 358,
+        "height": 130,
+        "right": 374,
+        "bottom": 779.5
+      },
+      "textarea": {
+        "x": 25,
+        "y": 656.5,
+        "width": 288,
+        "height": 116,
+        "right": 313,
+        "bottom": 772.5
+      },
+      "button": {
+        "x": 321,
+        "y": 728.5,
+        "width": 44,
+        "height": 44,
+        "right": 365,
+        "bottom": 772.5
+      },
+      "icon": {
+        "x": 333.5,
+        "y": 741,
+        "width": 19,
+        "height": 19,
+        "right": 352.5,
+        "bottom": 760
+      },
+      "overflow": false
+    },
+    {
+      "label": "planner-single-768",
+      "form": {
+        "x": 16,
+        "y": 713.5,
+        "width": 735,
+        "height": 58,
+        "right": 751,
+        "bottom": 771.5
+      },
+      "textarea": {
+        "x": 25,
+        "y": 720.5,
+        "width": 665,
+        "height": 44,
+        "right": 690,
+        "bottom": 764.5
+      },
+      "button": {
+        "x": 698,
+        "y": 720.5,
+        "width": 44,
+        "height": 44,
+        "right": 742,
+        "bottom": 764.5
+      },
+      "icon": {
+        "x": 710.5,
+        "y": 733,
+        "width": 19,
+        "height": 19,
+        "right": 729.5,
+        "bottom": 752
+      },
+      "overflow": false
+    },
+    {
+      "label": "planner-multiline-768",
+      "form": {
+        "x": 16,
+        "y": 641.5,
+        "width": 735,
+        "height": 130,
+        "right": 751,
+        "bottom": 771.5
+      },
+      "textarea": {
+        "x": 25,
+        "y": 648.5,
+        "width": 665,
+        "height": 116,
+        "right": 690,
+        "bottom": 764.5
+      },
+      "button": {
+        "x": 698,
+        "y": 720.5,
+        "width": 44,
+        "height": 44,
+        "right": 742,
+        "bottom": 764.5
+      },
+      "icon": {
+        "x": 710.5,
+        "y": 733,
+        "width": 19,
+        "height": 19,
+        "right": 729.5,
+        "bottom": 752
+      },
+      "overflow": false
+    },
+    {
+      "label": "planner-single-1440",
+      "form": {
+        "x": 20,
+        "y": 681,
+        "width": 319,
+        "height": 58,
+        "right": 339,
+        "bottom": 739
+      },
+      "textarea": {
+        "x": 29,
+        "y": 688,
+        "width": 249,
+        "height": 44,
+        "right": 278,
+        "bottom": 732
+      },
+      "button": {
+        "x": 286,
+        "y": 688,
+        "width": 44,
+        "height": 44,
+        "right": 330,
+        "bottom": 732
+      },
+      "icon": {
+        "x": 298.5,
+        "y": 700.5,
+        "width": 19,
+        "height": 19,
+        "right": 317.5,
+        "bottom": 719.5
+      },
+      "overflow": false
+    },
+    {
+      "label": "planner-multiline-1440",
+      "form": {
+        "x": 20,
+        "y": 585,
+        "width": 319,
+        "height": 154,
+        "right": 339,
+        "bottom": 739
+      },
+      "textarea": {
+        "x": 29,
+        "y": 592,
+        "width": 249,
+        "height": 140,
+        "right": 278,
+        "bottom": 732
+      },
+      "button": {
+        "x": 286,
+        "y": 688,
+        "width": 44,
+        "height": 44,
+        "right": 330,
+        "bottom": 732
+      },
+      "icon": {
+        "x": 298.5,
+        "y": 700.5,
+        "width": 19,
+        "height": 19,
+        "right": 317.5,
+        "bottom": 719.5
+      },
+      "overflow": false
+    },
+    {
+      "label": "tara-single-390",
+      "form": {
+        "x": 12,
+        "y": 705.3125,
+        "width": 366,
+        "height": 58,
+        "right": 378,
+        "bottom": 763.3125
+      },
+      "textarea": {
+        "x": 21,
+        "y": 712.3125,
+        "width": 296,
+        "height": 44,
+        "right": 317,
+        "bottom": 756.3125
+      },
+      "button": {
+        "x": 325,
+        "y": 712.3125,
+        "width": 44,
+        "height": 44,
+        "right": 369,
+        "bottom": 756.3125
+      },
+      "icon": {
+        "x": 337.5,
+        "y": 724.8125,
+        "width": 19,
+        "height": 19,
+        "right": 356.5,
+        "bottom": 743.8125
+      },
+      "overflow": false
+    },
+    {
+      "label": "tara-multiline-390",
+      "form": {
+        "x": 12,
+        "y": 657.3125,
+        "width": 366,
+        "height": 106,
+        "right": 378,
+        "bottom": 763.3125
+      },
+      "textarea": {
+        "x": 21,
+        "y": 664.3125,
+        "width": 296,
+        "height": 92,
+        "right": 317,
+        "bottom": 756.3125
+      },
+      "button": {
+        "x": 325,
+        "y": 712.3125,
+        "width": 44,
+        "height": 44,
+        "right": 369,
+        "bottom": 756.3125
+      },
+      "icon": {
+        "x": 337.5,
+        "y": 724.8125,
+        "width": 19,
+        "height": 19,
+        "right": 356.5,
+        "bottom": 743.8125
+      },
+      "overflow": false
+    },
+    {
+      "label": "send-to-visible-loader",
+      "milliseconds": 92
+    }
+  ]
+}

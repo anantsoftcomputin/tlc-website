@@ -1,0 +1,14 @@
+{
+  "checks": [
+    "360px: day images, collapsed overview, details expansion, calendar day navigation, no horizontal overflow",
+    "390px: day images, collapsed overview, details expansion, calendar day navigation, no horizontal overflow",
+    "Guest notes: immediate device storage, reload persistence, saved notebook discovery, per-note Tara control, Escape/focus modal behaviour",
+    "390px: expanded Bangkok palace photograph fills the header",
+    "430px: day images, collapsed overview, details expansion, calendar day navigation, no horizontal overflow",
+    "1440px: day images, collapsed overview, details expansion, calendar day navigation, no horizontal overflow",
+    "1440px: expanded Bangkok palace photograph fills the header",
+    "Account notes: autosave, dashboard-compatible cloud reload, sharing withdrawal persisted",
+    "PWA manifest and all install icons available"
+  ],
+  "errors": []
+}

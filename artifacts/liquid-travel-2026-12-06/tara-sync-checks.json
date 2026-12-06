@@ -1,0 +1,7 @@
+{
+  "checks": [
+    "Failed private-note sync leaves Tara available",
+    "An unsynced sharing withdrawal prevents sending stale shared context to Tara",
+    "Retry sync persists withdrawn consent before the next assistant request"
+  ]
+}

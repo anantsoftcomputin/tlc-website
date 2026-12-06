@@ -142,7 +142,7 @@ textarea {
   line-height: 1.75;
 }
 .market-browse a,
-.market-destination-grid > a,
+:is(.market-destination-grid > a, .market-destination-grid > .destination-idea-card > a),
 .market-style-rail > a {
   border-radius: 20px;
   overflow: hidden;

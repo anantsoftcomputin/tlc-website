@@ -3,7 +3,8 @@ import { googlePlacesKey } from "@tlc/integrations";
 import { consumePublicRateLimit } from "@/lib/security/public-request";
 export async function GET(request: Request) {
   const key = googlePlacesKey();
-  const name = new URL(request.url).searchParams.get("name") || "";
+  const url = new URL(request.url);
+  const name = url.searchParams.get("name") || "";
   if (
     !key ||
     name.length > 2000 ||
@@ -12,7 +13,12 @@ export async function GET(request: Request) {
     return new Response(null, { status: 404 });
   const ip =
     request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
-  const limit = await consumePublicRateLimit(`hotel-photo:${ip}`, 60, 600000);
+  const journeyPhoto = url.pathname === "/api/places/photo";
+  const limit = await consumePublicRateLimit(
+    `${journeyPhoto ? "journey-photo" : "hotel-photo"}:${ip}`,
+    journeyPhoto ? 120 : 60,
+    600000,
+  );
   if (!limit.allowed)
     return new Response(null, {
       status: 429,

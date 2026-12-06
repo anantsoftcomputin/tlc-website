@@ -1,4 +1,5 @@
 "use client";
+import { flushTravelNotes } from "@/components/notes/travel-notebook";
 import Image from "next/image";
 import { TravelImage } from "@/components/ui/travel-image";
 import Link from "next/link";
@@ -35,8 +36,9 @@ import {
   journeyStops,
   type JourneyBrief,
   type JourneyPlan,
-  type JourneyRecord,
+  type JourneyRecord as BaseJourneyRecord,
 } from "@tlc/shared";
+import { dayArtwork } from "@/lib/travel/day-artwork";
 import { journeyText } from "@/lib/travel/journey-export";
 import { publicRequestHeaders } from "@/lib/firebase/client";
 import {
@@ -55,7 +57,15 @@ import { TripBrief } from "./trip-brief";
 import { JourneyDetails } from "./journey-details";
 import { JourneyExportDialog } from "./journey-export-dialog";
 import { PlanningLoader } from "./planning-loader";
+import { TravelComposer } from "./travel-composer";
+import {
+  readPlanningHandoff,
+  readHandoffTripContext,
+} from "@/lib/travel/travel-conversation";
 
+type JourneyRecord = BaseJourneyRecord & {
+  dayImages?: Record<string, import("@/lib/travel/day-artwork").DayArtwork>;
+};
 type Message = { role: "user" | "assistant"; content: string };
 /** "2026-12-02" reads as "2 Dec 2026"; a range in one month reads as "2 – 7 Dec 2026". */
 function friendlyDates(start: string, end: string) {
@@ -94,6 +104,7 @@ export function JourneyWorkspace({
   const [text, setText] = useState("");
   const [busy, setBusy] = useState(false);
   const [planningQuery, setPlanningQuery] = useState("");
+  const sending = useRef(false);
   const mounted = useRef(true);
   const loginHandoff = useRef(false);
   useEffect(() => {
@@ -103,10 +114,15 @@ export function JourneyWorkspace({
     };
   }, []);
   const [booting, setBooting] = useState(true);
+  const [sessionAttempt, setSessionAttempt] = useState(0);
+  const [failedMessage, setFailedMessage] = useState("");
+  const handoffTripContext = useRef<Partial<JourneyBrief> | undefined>(
+    undefined,
+  );
   const [error, setError] = useState("");
   const [tab, setTab] = useState<string>(initialView);
   const [mobilePane, setMobilePane] = useState(
-    initialView === "quote" ? "plan" : "chat",
+    initialPlanId || initialView === "quote" ? "plan" : "chat",
   );
   const [details, setDetails] = useState(false);
   const [savedOpen, setSavedOpen] = useState(false);
@@ -134,17 +150,19 @@ export function JourneyWorkspace({
   }>();
   const thread = useRef<HTMLDivElement>(null);
   const composer = useRef<HTMLTextAreaElement>(null);
-  // The message box grows with the text and shrinks again once it is sent.
+  const canvas = useRef<HTMLElement>(null);
   useEffect(() => {
-    const field = composer.current;
-    if (!field) return;
-    field.style.height = "auto";
-    field.style.height = `${Math.min(field.scrollHeight, 160)}px`;
-  }, [text, mobilePane]);
+    canvas.current?.querySelector(".journey-tabs")?.scrollIntoView({
+      block: "start",
+      behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
+        ? "instant"
+        : "smooth",
+    });
+  }, [tab]);
   // A trip may include a place outside TLC's published collection.
   const destinations = [
     ...published,
-    ...onRequestDestinations(plan?.brief, published),
+    ...onRequestDestinations(plan?.brief, published, { includeArchived: true }),
   ];
   const names = Object.fromEntries(
     destinations.map((destination) => [destination.slug, destination.name]),
@@ -159,7 +177,7 @@ export function JourneyWorkspace({
     setRecommendation(undefined);
     setRecord(next);
     setPlan(next.plan);
-    setMessages([greeting, ...next.messages]);
+    setMessages(next.messages.length ? next.messages : [greeting]);
     setSaved((current) => [
       next,
       ...current.filter((item) => item.id !== next.id),
@@ -172,7 +190,11 @@ export function JourneyWorkspace({
     try {
       localStorage.setItem("tlc-last-journey", next.id);
     } catch {}
-    window.history.replaceState(null, "", `/plan-my-trip?plan=${next.id}`);
+    window.history.replaceState(
+      null,
+      "",
+      `/plan-my-trip?plan=${next.id}${window.location.hash}`,
+    );
   }
   async function action(data: Record<string, unknown>, sid = sessionId) {
     const response = await fetch("/api/concierge/plan", {
@@ -188,29 +210,42 @@ export function JourneyWorkspace({
     if (!response.ok) throw new Error(payload.error || "Please try again.");
     return payload;
   }
-  async function send(value: string, sid = sessionId, current = record) {
-    if (!value.trim() || busy || !sid) return;
-    // On a phone the conversation and the itinerary are separate views.
-    setMobilePane("plan");
+  async function send(
+    value: string,
+    sid = sessionId,
+    current = record,
+    context = messages.filter((item) => item !== greeting),
+  ) {
+    if (!value.trim() || sending.current || busy || !sid) return;
+    sending.current = true;
     setBusy(true);
     setPlanningQuery(value);
     setError("");
+    setFailedMessage("");
     setText("");
-    setMessages((items) => [...items, { role: "user", content: value }]);
+    setMessages((items) =>
+      items.at(-1)?.role === "user" && items.at(-1)?.content === value
+        ? items
+        : [...items, { role: "user", content: value }],
+    );
     try {
+      await flushTravelNotes();
       const result = await action(
         {
           action: "generate",
-          message: current
-            ? value
-            : [
-                ...messages
-                  .filter((item) => item.role === "user")
-                  .map((item) => item.content),
-                value,
-              ]
-                .join("\n")
-                .slice(-2000),
+          message: value,
+          ...(!current
+            ? {
+                conversation: (context.at(-1)?.role === "user" &&
+                context.at(-1)?.content === value
+                  ? context.slice(0, -1)
+                  : context
+                ).slice(-12),
+              }
+            : {}),
+          ...(!current && handoffTripContext.current
+            ? { tripContext: handoffTripContext.current }
+            : {}),
           ...(current
             ? { planId: current.id, revision: current.revision }
             : {}),
@@ -222,6 +257,7 @@ export function JourneyWorkspace({
         accept(result.record);
         setTab("itinerary");
         setChanges(result.changes || []);
+        if (!current) setMobilePane("plan");
       } else {
         setMobilePane("chat");
         setMessages((items) => [
@@ -235,6 +271,8 @@ export function JourneyWorkspace({
       setJourneys(result.journeys || []);
       try {
         sessionStorage.removeItem("tlc-planner-prompt");
+        sessionStorage.removeItem("tlc-planner-handoff");
+        handoffTripContext.current = undefined;
       } catch {}
       if (!result.record && window.location.hash.startsWith("#idea="))
         window.history.replaceState(
@@ -249,9 +287,11 @@ export function JourneyWorkspace({
           : "Tara could not finish that change.",
       );
       setText(value);
+      setFailedMessage(value);
     } finally {
       setPlanningQuery("");
       setBusy(false);
+      sending.current = false;
     }
   }
   useEffect(() => {
@@ -266,13 +306,30 @@ export function JourneyWorkspace({
   }, []);
   useEffect(() => {
     let active = true;
+    setBooting(true);
+    setError("");
+    let handoff: Message[] = [];
     let prompt =
       new URLSearchParams(window.location.hash.slice(1)).get("idea") || "";
     try {
+      handoff = readPlanningHandoff(
+        sessionStorage.getItem("tlc-planner-handoff"),
+      );
+      handoffTripContext.current = readHandoffTripContext(
+        sessionStorage.getItem("tlc-planner-handoff"),
+      );
       prompt ||= sessionStorage.getItem("tlc-planner-prompt") || "";
     } catch {}
     prompt ||= initialPrompt;
-    if (prompt) setText(prompt);
+    if (!prompt && !initialPlanId && handoff.length) {
+      prompt =
+        "Build my itinerary using the trip details and choices we have discussed.";
+      setMessages(handoff);
+    }
+    if (prompt) {
+      setText(prompt);
+      setPlanningQuery(prompt);
+    }
     (async () => {
       try {
         const response = await fetch("/api/concierge/session", {
@@ -284,10 +341,27 @@ export function JourneyWorkspace({
         const session = await response.json();
         if (!active) return;
         setSessionId(session.sessionId);
-        const listed = await fetch(
+        // A new request should not wait for the saved-trip index to load.
+        const listing = fetch(
           `/api/concierge/plan?sessionId=${session.sessionId}`,
-        );
-        const data = listed.ok ? await listed.json() : { records: [] };
+        )
+          .then(async (listed) => (listed.ok ? listed.json() : { records: [] }))
+          .catch(() => ({ records: [] }));
+        if (prompt && !initialPlanId) {
+          setBooting(false);
+          await send(prompt, session.sessionId, undefined, handoff);
+          const data = await listing;
+          if (active)
+            setSaved((current) => [
+              ...current,
+              ...(data.records || []).filter(
+                (item: JourneyRecord) =>
+                  !current.some((saved) => saved.id === item.id),
+              ),
+            ]);
+          return;
+        }
+        const data = await listing;
         if (!active) return;
         setSaved(data.records || []);
         if (prompt) {
@@ -296,7 +370,7 @@ export function JourneyWorkspace({
                 (item: JourneyRecord) => item.id === initialPlanId,
               )
             : undefined;
-          await send(prompt, session.sessionId, previous);
+          await send(prompt, session.sessionId, previous, handoff);
         } else {
           let id = initialPlanId;
           try {
@@ -312,12 +386,14 @@ export function JourneyWorkspace({
             );
             if (opened.ok) accept((await opened.json()).record);
             else accept(previous);
+            setMobilePane("plan");
           } else if (initialPlanId)
             setError(
               "This trip is not available in this browser session. Choose a saved trip or start a new one.",
             );
         }
       } catch (reason) {
+        if (active) setPlanningQuery("");
         if (active)
           setError(
             reason instanceof Error
@@ -333,7 +409,7 @@ export function JourneyWorkspace({
     };
     // Start one private session per workspace visit; navigation within it uses saved state.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [sessionAttempt]);
   useEffect(() => {
     thread.current?.scrollTo({
       top: thread.current.scrollHeight,
@@ -410,6 +486,7 @@ export function JourneyWorkspace({
       accept(result.record);
       setSavedOpen(false);
       setTab("itinerary");
+      setMobilePane("plan");
     } catch (reason) {
       setError(
         reason instanceof Error ? reason.message : "Could not open this trip.",
@@ -463,6 +540,8 @@ export function JourneyWorkspace({
     setError("");
     try {
       localStorage.removeItem("tlc-last-journey");
+      sessionStorage.removeItem("tlc-planner-handoff");
+      handoffTripContext.current = undefined;
     } catch {}
     window.history.replaceState(null, "", "/plan-my-trip");
   }
@@ -519,7 +598,44 @@ export function JourneyWorkspace({
           <MapPin size={16} /> My itinerary
         </button>
       </div>
-      <div className={`journey-layout mobile-${mobilePane}`}>
+      {error && (
+        <div className="journey-error" role="alert">
+          <p>{error}</p>
+          {failedMessage ? (
+            <button disabled={busy} onClick={() => void send(failedMessage)}>
+              Try this change again
+            </button>
+          ) : !sessionId ? (
+            <button onClick={() => setSessionAttempt((value) => value + 1)}>
+              Reconnect
+            </button>
+          ) : (
+            <button onClick={() => setError("")}>Dismiss</button>
+          )}
+          <Link href="/contact">Contact TLC</Link>
+        </div>
+      )}
+      <div
+        className={`journey-layout mobile-${mobilePane}${planningQuery && !plan ? " is-generating" : ""}`}
+        aria-busy={busy || booting}
+      >
+        {planningQuery && !plan && (
+          <div className="journey-generation-screen">
+            <PlanningLoader
+              query={planningQuery}
+              phase={booting && !busy ? "starting" : "planning"}
+              signedIn={signedIn}
+              guestName={guestName}
+              loginHref={`/login?${new URLSearchParams({ next: "/plan-my-trip" })}`}
+              onLogin={() => {
+                loginHandoff.current = true;
+                try {
+                  sessionStorage.setItem("tlc-planner-prompt", planningQuery);
+                } catch {}
+              }}
+            />
+          </div>
+        )}
         <aside className="journey-chat">
           <header>
             <span className="journey-tara">
@@ -548,9 +664,9 @@ export function JourneyWorkspace({
             {busy && (
               <div className="journey-thinking" role="status">
                 <LoaderCircle className="spin" size={16} />{" "}
-                {tab === "inventory"
-                  ? "Saving your trip choices…"
-                  : "Preparing your trip update…"}
+                {planningQuery
+                  ? "Tara is working on your request…"
+                  : "Saving your changes…"}
               </div>
             )}
             {!plan && messages.length === 1 && !busy && (
@@ -623,9 +739,12 @@ export function JourneyWorkspace({
             )}
           </div>
           <div className="journey-chat-compose">
-            <Link className="journey-personal-link" href="/client/preferences">
-              Manage saved preferences & learning permission
-            </Link>
+            {booting && !busy && (
+              <div className="journey-session-status" role="status">
+                <LoaderCircle className="spin" size={15} /> Connecting with
+                Tara…
+              </div>
+            )}
             {plan && (
               <div className="journey-chat-suggestions">
                 {[
@@ -643,50 +762,39 @@ export function JourneyWorkspace({
                 ))}
               </div>
             )}
-            <form
-              onSubmit={(event) => {
-                event.preventDefault();
-                void send(text);
-              }}
-            >
-              <textarea
-                aria-label="Message Tara"
-                placeholder={
-                  plan
-                    ? "Ask Tara to change anything…"
-                    : "Tell me about your dream trip…"
-                }
-                maxLength={2000}
-                rows={1}
-                value={text}
-                onChange={(event) => setText(event.target.value)}
-                ref={composer}
-                onKeyDown={(event) => {
-                  if (event.key === "Enter" && !event.shiftKey) {
-                    event.preventDefault();
-                    if (!dirty) void send(text);
-                  }
-                }}
-              />
-              <button
-                type="submit"
-                aria-label="Send message to Tara"
-                disabled={busy || booting || dirty || !text.trim()}
-              >
-                <ArrowUp size={19} />
-              </button>
-            </form>
+            <TravelComposer
+              value={text}
+              onChange={setText}
+              onSend={(value) => void send(value)}
+              busy={busy}
+              disabled={booting || dirty || !sessionId}
+              textareaRef={composer}
+              active={mobilePane === "chat"}
+              placeholder={
+                plan
+                  ? "Ask about your trip or make a change…"
+                  : "Tell me about your dream trip…"
+              }
+              sendLabel="Send message to Tara"
+            />
             <small>
               {dirty
                 ? "Save your itinerary edits before asking Tara for changes."
                 : "AI helps shape ideas. Your TLC expert confirms the details."}
             </small>
-            <Link href="/plan-my-trip?mode=search">
-              Prefer to browse stays and flights? <ArrowRight size={12} />
-            </Link>
+            <details className="journey-chat-more">
+              <summary>Preferences & other options</summary>
+              <Link href="/client/preferences">
+                Saved preferences & privacy
+              </Link>
+              <Link href="/plan-my-trip?mode=search">
+                Browse stays and flights
+              </Link>
+              <Link href="/contact">Talk to a TLC expert</Link>
+            </details>
           </div>
         </aside>
-        <main className="journey-canvas">
+        <main className="journey-canvas" ref={canvas}>
           {!booting && (
             <button
               className="journey-ask-tara"
@@ -696,29 +804,16 @@ export function JourneyWorkspace({
               {plan ? "Ask Tara to change it" : "Tell Tara your idea"}
             </button>
           )}
-          {error && (
-            <div className="journey-error" role="alert">
-              <p>{error}</p>
-              <button onClick={() => window.location.reload()}>
-                Reload planner
-              </button>
-              <Link href="/contact">Contact TLC</Link>
+          {planningQuery && plan && (
+            <div className="journey-update-status" role="status">
+              <LoaderCircle className="spin" size={18} />
+              <span>
+                Tara is working on your request. Your current itinerary is shown
+                below.
+              </span>
             </div>
           )}
-          {planningQuery ? (
-            <PlanningLoader
-              query={planningQuery}
-              signedIn={signedIn}
-              guestName={guestName}
-              loginHref={`/login?${new URLSearchParams({ next: record ? `/plan-my-trip?plan=${record.id}&view=itinerary` : "/plan-my-trip?view=itinerary" })}`}
-              onLogin={() => {
-                loginHandoff.current = true;
-                try {
-                  sessionStorage.setItem("tlc-planner-prompt", planningQuery);
-                } catch {}
-              }}
-            />
-          ) : booting && !plan ? (
+          {booting && !plan ? (
             <div className="journey-loading">
               <LoaderCircle className="spin" />
               <p>Getting your planning space ready…</p>
@@ -771,9 +866,11 @@ export function JourneyWorkspace({
             </section>
           ) : (
             <>
-              <div className="journey-cover">
+              <div className="journey-cover journal-cover">
                 <TravelImage
-                  src={selectedDestination?.image}
+                  src={
+                    selectedDestination?.image || dayArtwork(plan.days[0]).src
+                  }
                   fallbackSrc="/images/destination-panorama.png"
                   alt={selectedDestination?.name || "Your holiday"}
                   fill
@@ -782,7 +879,8 @@ export function JourneyWorkspace({
                 />
                 <div>
                   <span className="journey-eyebrow">
-                    YOUR HOLIDAY, TAKING SHAPE
+                    {plan.days.length} days · {plan.brief.nights} nights ·
+                    Planning draft
                   </span>
                   <h1>{plan.title}</h1>
                   <p>
@@ -791,6 +889,18 @@ export function JourneyWorkspace({
                       .join(" → ")}
                   </p>
                 </div>
+                <button
+                  type="button"
+                  className="trip-tools-shortcut"
+                  aria-label="Trip settings, sharing and export"
+                  onClick={() => {
+                    const tools = document.getElementById("trip-management");
+                    tools?.focus({ preventScroll: true });
+                    tools?.scrollIntoView({ block: "center" });
+                  }}
+                >
+                  <Settings2 size={19} />
+                </button>
               </div>
               <div className="journey-summary">
                 <div className="journey-summary-facts">
@@ -809,62 +919,21 @@ export function JourneyWorkspace({
                       (n, room) => n + room.adults + room.childrenAges.length,
                       0,
                     )}{" "}
-                    travellers · {plan.brief.rooms.length} room(s)
-                  </span>
-                  <span>{plan.brief.pace} pace</span>
-                  {plan.brief.budget && (
-                    <span>
-                      Budget ₹{plan.brief.budget.toLocaleString("en-IN")}
-                    </span>
-                  )}
-                </div>
-                <div className="journey-actions">
-                  <button
-                    disabled={busy || dirty}
-                    onClick={() => setDetails(true)}
-                  >
-                    <Settings2 size={15} /> Trip details
-                  </button>
-                  <button disabled={busy || dirty} onClick={() => void share()}>
-                    <Share2 size={15} /> Share itinerary
-                  </button>
-                  <button
-                    disabled={dirty}
-                    onClick={async () => {
-                      try {
-                        await navigator.clipboard.writeText(
-                          journeyText(plan, names),
-                        );
-                        setCopied(true);
-                      } catch {
-                        setError(
-                          "Copy is unavailable in this browser. Use Share itinerary or Print / PDF instead.",
-                        );
-                      }
-                    }}
-                  >
-                    <ClipboardCopy size={15} />
-                    {copied ? "Copied" : "Copy itinerary"}
-                  </button>
-                  <button
-                    disabled={dirty || busy}
-                    onClick={() => setExportOpen(true)}
-                  >
-                    <Download size={15} /> Export PDF
-                  </button>
-                  <span>
-                    <Check size={14} />
-                    {dirty ? "Unsaved edits" : "Saved privately"}
+                    travellers ·{" "}
+                    {record?.provenance?.confirmedFields?.includes("rooms")
+                      ? `${plan.brief.rooms.length} ${plan.brief.rooms.length === 1 ? "room" : "rooms"}`
+                      : "guests to confirm"}
                   </span>
                 </div>
               </div>
-              {record && (
-                <TripBrief
-                  record={record}
-                  names={names}
-                  disabled={busy || dirty}
-                  onEdit={() => setDetails(true)}
-                />
+              {record?.provenance?.needsChildAges && (
+                <button
+                  className="journey-missing-details"
+                  onClick={() => setDetails(true)}
+                >
+                  Add the children’s ages before searching stays{" "}
+                  <ArrowRight size={15} />
+                </button>
               )}
               {changes.length > 0 && (
                 <div className="journey-change-summary" role="status">
@@ -882,24 +951,6 @@ export function JourneyWorkspace({
                   )}
                 </div>
               )}
-              {shareUrl && (
-                <div className="journey-share">
-                  <p>
-                    Share snapshot created. It includes your schedule; private
-                    notes, room details and budget are excluded. The link
-                    expires in 30 days.
-                  </p>
-                  <input
-                    aria-label="Shared itinerary link"
-                    value={shareUrl}
-                    readOnly
-                    onFocus={(event) => event.target.select()}
-                  />
-                  <button disabled={busy} onClick={() => void share(true)}>
-                    Turn off link
-                  </button>
-                </div>
-              )}
               <div
                 className="journey-tabs"
                 role="tablist"
@@ -914,6 +965,7 @@ export function JourneyWorkspace({
                   <button
                     key={value}
                     role="tab"
+                    aria-label={label}
                     disabled={busy}
                     aria-controls={`journey-panel-${value}`}
                     id={`journey-tab-${value}`}
@@ -953,7 +1005,19 @@ export function JourneyWorkspace({
                     ) : (
                       <ClipboardList size={18} />
                     )}
-                    {label}
+                    <span className="journey-tab-full">{label}</span>
+                    <span className="journey-tab-short">
+                      {
+                        (
+                          {
+                            itinerary: "Days",
+                            route: "Route",
+                            inventory: "Stays",
+                            quote: "Quote",
+                          } as Record<string, string>
+                        )[value]
+                      }
+                    </span>
                   </button>
                 ))}
               </div>
@@ -979,6 +1043,46 @@ export function JourneyWorkspace({
                 id="journey-panel-itinerary"
                 aria-labelledby="journey-tab-itinerary"
               >
+                <header className="journey-itinerary-heading">
+                  <div>
+                    <h2>Your itinerary</h2>
+                  </div>
+                  <span>
+                    {plan.days.length} days ·{" "}
+                    {plan.brief.destinationSlugs.length}{" "}
+                    {plan.brief.destinationSlugs.length === 1
+                      ? "destination"
+                      : "destinations"}
+                  </span>
+                </header>
+                <fieldset className="journey-editable" disabled={busy}>
+                  <ItineraryDays
+                    days={plan.days}
+                    startDate={plan.brief.startDate}
+                    names={names}
+                    destinationImages={Object.fromEntries(
+                      destinations.map((d) => [d.slug, d.image]),
+                    )}
+                    dayImages={record?.dayImages}
+                    noteKey={record?.id || "draft"}
+                    onDates={() => setDetails(true)}
+                    stops={stops}
+                    onChange={(days) => setPlan({ ...plan, days })}
+                    onReplace={
+                      dirty
+                        ? undefined
+                        : (activityId) =>
+                            changeTrip({ action: "replace", activityId })
+                    }
+                    onAsk={(day) => {
+                      setText(`For day ${day.day} (${day.title}), `);
+                      setMobilePane("chat");
+                      composer.current?.focus();
+                    }}
+                    onSave={() => void save()}
+                    dirty={dirty}
+                  />
+                </fieldset>
                 {Boolean(record?.alternatives?.length) && (
                   <details className="journey-style-picker">
                     <summary>
@@ -1046,43 +1150,18 @@ export function JourneyWorkspace({
                     </section>
                   </details>
                 )}
-                <header className="journey-itinerary-heading">
-                  <div>
-                    <span className="journey-eyebrow">
-                      A LITTLE DISCOVERY, EVERY DAY
-                    </span>
-                    <h2>Your trip at a glance.</h2>
-                  </div>
-                  <span>
-                    {plan.days.length} days ·{" "}
-                    {plan.brief.destinationSlugs.length}{" "}
-                    {plan.brief.destinationSlugs.length === 1
-                      ? "destination"
-                      : "destinations"}
-                  </span>
-                </header>
-                <p className="journey-plan-intro">{plan.summary}</p>
-                {plan.brief.originCity && (
-                  <p className="journey-origin">
-                    <MapPin size={15} /> Starting from {plan.brief.originCity}
-                  </p>
-                )}
-                <JourneyRouteAdvice design={plan.design} />
-                <fieldset className="journey-editable" disabled={busy}>
-                  <ItineraryDays
-                    days={plan.days}
-                    startDate={plan.brief.startDate}
-                    names={names}
-                    stops={stops}
-                    onChange={(days) => setPlan({ ...plan, days })}
-                    onReplace={
-                      dirty
-                        ? undefined
-                        : (activityId) =>
-                            changeTrip({ action: "replace", activityId })
-                    }
-                  />
-                </fieldset>
+                <details className="journey-story">
+                  <summary>
+                    About this journey <ChevronDown size={15} />
+                  </summary>
+                  <p className="journey-plan-intro">{plan.summary}</p>
+                  <JourneyRouteAdvice design={plan.design} />
+                  {plan.brief.originCity && (
+                    <p className="journey-origin">
+                      <MapPin size={15} /> Starting from {plan.brief.originCity}
+                    </p>
+                  )}
+                </details>
                 <JourneyProposalDetails design={plan.design} names={names} />
                 {destinations.some(
                   (destination) =>
@@ -1168,7 +1247,12 @@ export function JourneyWorkspace({
                 </div>
               </div>
               {tab === "route" && (
-                <section className="journey-tab-panel journey-route">
+                <section
+                  className="journey-tab-panel journey-route"
+                  role="tabpanel"
+                  id="journey-panel-route"
+                  aria-labelledby="journey-tab-route"
+                >
                   <span className="journey-eyebrow">THE JOURNEY BETWEEN</span>
                   <h2>Your route, at a glance</h2>
                   <p>
@@ -1217,7 +1301,7 @@ export function JourneyWorkspace({
                             <b>{index + 1}</b>
                             <TravelImage
                               fallbackSrc="/images/destination-panorama.png"
-                              src={destination.image}
+                              src={destination.image || "/images/destination-panorama.png"}
                               alt={destination.name}
                               width={100}
                               height={80}
@@ -1225,7 +1309,7 @@ export function JourneyWorkspace({
                             <div>
                               <h3>{destination.name}</h3>
                               <p>
-                                {nights} nights · {destination.country}
+                                {nights} {nights === 1 ? "night" : "nights"}{destination.country && ` · ${destination.country}`}
                               </p>
                               {checkIn && (
                                 <p>
@@ -1257,7 +1341,12 @@ export function JourneyWorkspace({
                 </section>
               )}
               {tab === "inventory" && (
-                <section className="journey-tab-panel journey-inventory">
+                <section
+                  className="journey-tab-panel journey-inventory"
+                  role="tabpanel"
+                  id="journey-panel-inventory"
+                  aria-labelledby="journey-tab-inventory"
+                >
                   <h2>Find the stays that feel right.</h2>
                   <p>
                     Check rooms for each stop and shortlist alternatives for
@@ -1338,6 +1427,9 @@ export function JourneyWorkspace({
               )}
               <section
                 hidden={tab !== "quote"}
+                role="tabpanel"
+                id="journey-panel-quote"
+                aria-labelledby="journey-tab-quote"
                 className={`journey-tab-panel journey-quote${signedIn ? "" : " requires-login"}`}
               >
                 <div>
@@ -1485,10 +1577,119 @@ export function JourneyWorkspace({
                   )}
                 </fieldset>
               </section>
+              <section
+                id="trip-management"
+                tabIndex={-1}
+                className="trip-management"
+                aria-label="Manage your trip"
+              >
+                <div className="journey-actions">
+                  <button
+                    disabled={busy || dirty}
+                    onClick={() => setDetails(true)}
+                  >
+                    <Settings2 size={15} /> Trip details
+                  </button>
+                  <details className="journey-share-menu">
+                    <summary>
+                      <Share2 size={15} /> Share & export{" "}
+                      <ChevronDown size={15} />
+                    </summary>
+                    <div>
+                      <button
+                        disabled={busy || dirty}
+                        onClick={() => void share()}
+                      >
+                        <Share2 size={15} /> Share itinerary
+                      </button>
+                      <button
+                        disabled={dirty}
+                        onClick={async () => {
+                          try {
+                            await navigator.clipboard.writeText(
+                              journeyText(plan, names),
+                            );
+                            setCopied(true);
+                          } catch {
+                            setError(
+                              "Copy is unavailable in this browser. Use Share itinerary or Print / PDF instead.",
+                            );
+                          }
+                        }}
+                      >
+                        <ClipboardCopy size={15} />
+                        {copied ? "Copied" : "Copy itinerary"}
+                      </button>
+                      <button
+                        disabled={dirty || busy}
+                        onClick={() => setExportOpen(true)}
+                      >
+                        <Download size={15} /> Export PDF
+                      </button>
+                    </div>
+                  </details>
+                  <span>
+                    <Check size={14} />
+                    {dirty ? "Unsaved edits" : "Saved privately"}
+                  </span>
+                </div>
+                {shareUrl && (
+                  <div className="journey-share">
+                    <p>
+                      Share snapshot created. It includes your schedule; private
+                      notes, room details and budget are excluded. The link
+                      expires in 30 days.
+                    </p>
+                    <input
+                      aria-label="Shared itinerary link"
+                      value={shareUrl}
+                      readOnly
+                      onFocus={(event) => event.target.select()}
+                    />
+                    <button disabled={busy} onClick={() => void share(true)}>
+                      Turn off link
+                    </button>
+                  </div>
+                )}
+                {record && (
+                  <details className="journey-requirements">
+                    <summary>
+                      <ClipboardList size={16} /> Trip preferences{" "}
+                      <span>
+                        {record.provenance?.needsChildAges
+                          ? "Children’s ages needed"
+                          : "Dates, rooms & budget"}
+                      </span>
+                      <ChevronDown size={16} />
+                    </summary>
+                    <TripBrief
+                      record={record}
+                      names={names}
+                      disabled={busy || dirty}
+                      onEdit={() => setDetails(true)}
+                    />
+                  </details>
+                )}
+              </section>
             </>
           )}
         </main>
       </div>
+      {plan && mobilePane === "plan" && (
+        <div className="journey-mobile-actions">
+          <button onClick={() => setMobilePane("chat")}>
+            <MessageCircle size={17} /> Ask Tara
+          </button>
+          <button
+            className="journey-primary"
+            disabled={dirty || busy}
+            onClick={() => setTab(tab === "quote" ? "itinerary" : "quote")}
+          >
+            {tab === "quote" ? "Back to itinerary" : "Get a TLC quote"}
+            <ArrowRight size={17} />
+          </button>
+        </div>
+      )}
       {exportOpen && plan && (
         <JourneyExportDialog
           plan={plan}

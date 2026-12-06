@@ -9,6 +9,30 @@ import { planJourney } from "./journey-engine";
 import { planningDestinations } from "../travel/planning-destinations";
 
 describe("journey intake", () => {
+  it("builds from the handed-over user decisions and preserves their corrections", async () => {
+    const { destinations, trips } = await import("../data");
+    const result = await planJourney(
+      "Goa instead of Bali",
+      planningDestinations(destinations, trips),
+      undefined,
+      {
+        conversation: [
+          {
+            role: "user",
+            content:
+              "A trip to Bali for 2 adults for 5 nights, budget INR 180000",
+          },
+          { role: "assistant", content: "I could also suggest Maldives." },
+        ],
+      },
+    );
+    expect(result.plan?.brief).toMatchObject({
+      destinationSlugs: ["goa"],
+      nights: 5,
+      budget: 180000,
+      rooms: [{ adults: 2, childrenAges: [] }],
+    });
+  });
   afterEach(() => {
     vi.useRealTimers();
     vi.clearAllMocks();
@@ -38,7 +62,7 @@ describe("journey intake", () => {
     expect(result.plan).toBeUndefined();
     expect(result.message).toContain("Atlantis");
     expect(result.message).toContain("2026-12-28");
-    expect(result.question).toMatch(/budget/);
+    expect(result.question).toMatch(/adults and children/);
     expect(generateModelResponse).not.toHaveBeenCalled();
   });
   it("keeps explicit calendar fields when the model proposes conflicting dates", async () => {
@@ -65,6 +89,28 @@ describe("journey intake", () => {
     const result = await planJourney(
       "Trip to Ooty on 28 Dec 2026 till 5 Jan 2027",
       planningDestinations([]),
+      undefined,
+      {
+        explorationNotes: [
+          {
+            context: {
+              key: "destination:ooty",
+              title: "Ooty",
+              href: "/plan-my-trip",
+            },
+            body: "Prefer gentle afternoon walks",
+          },
+        ],
+      },
+    );
+    const request = JSON.parse(
+      vi.mocked(generateModelResponse).mock.calls[0][0].messages[0].content,
+    );
+    expect(request.explorationNotes[0].body).toBe(
+      "Prefer gentle afternoon walks",
+    );
+    expect(request.explorationNotePolicy).toContain(
+      "Current explicit choices win",
     );
     expect(result.plan?.brief).toMatchObject({
       startDate: "2026-12-28",

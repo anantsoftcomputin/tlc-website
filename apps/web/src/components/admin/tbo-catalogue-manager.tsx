@@ -1,10 +1,9 @@
 "use client";
 
 import { DownloadCloud, LoaderCircle, Settings2 } from "lucide-react";
-import { httpsCallable } from "firebase/functions";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, type FormEvent } from "react";
-import { getFirebaseFunctions } from "@/lib/firebase/client";
+import { adminCallable } from "@/lib/firebase/client";
 
 type Option = { code: string; name: string };
 type Providers = { available: { flights: string[]; hotels: string[] }; selected: { flights: string; hotels: string } };
@@ -23,10 +22,10 @@ export function TboCatalogueManager({ destinations, canManageProviders }: { dest
   const [providers, setProviders] = useState<Providers>();
 
   useEffect(() => {
-    httpsCallable<Record<string, never>, { countries: Option[] }>(getFirebaseFunctions(), "listTboCities")({})
+    adminCallable<Record<string, never>, { countries: Option[] }>("listTboCities")({})
       .then((result) => setCountries(result.data.countries))
       .catch((caught) => setError(message(caught)));
-    httpsCallable<Record<string, never>, Providers>(getFirebaseFunctions(), "inventoryProviderStatus")({})
+    adminCallable<Record<string, never>, Providers>("inventoryProviderStatus")({})
       .then((result) => setProviders(result.data))
       .catch(() => undefined);
   }, []);
@@ -34,7 +33,7 @@ export function TboCatalogueManager({ destinations, canManageProviders }: { dest
   useEffect(() => {
     setCities([]);
     if (!country) return;
-    httpsCallable<{ countryCode: string }, { cities: Option[] }>(getFirebaseFunctions(), "listTboCities")({ countryCode: country })
+    adminCallable<{ countryCode: string }, { cities: Option[] }>("listTboCities")({ countryCode: country })
       .then((result) => setCities(result.data.cities))
       .catch((caught) => setError(message(caught)));
   }, [country]);
@@ -48,7 +47,7 @@ export function TboCatalogueManager({ destinations, canManageProviders }: { dest
     if (!city) { setError("Choose a city from the list."); return; }
     setBusy("sync"); setError(undefined); setNotice(undefined);
     try {
-      const result = await httpsCallable<Record<string, unknown>, { imported: number; published: number; drafts: number; preserved: number }>(getFirebaseFunctions(), "syncTboCatalogue")({
+      const result = await adminCallable<Record<string, unknown>, { imported: number; published: number; drafts: number; preserved: number }>("syncTboCatalogue")({
         countryCode: country, cityCode: city.code, cityName: city.name,
         destinationSlug: String(form.get("destinationSlug")),
         maxHotels: Number(form.get("maxHotels")), minStars: Number(form.get("minStars")),
@@ -65,7 +64,7 @@ export function TboCatalogueManager({ destinations, canManageProviders }: { dest
     setBusy("providers"); setError(undefined); setNotice(undefined);
     try {
       const selection = { flights: String(form.get("flights")), hotels: String(form.get("hotels")) };
-      await httpsCallable(getFirebaseFunctions(), "updateInventoryProviders")(selection);
+      await adminCallable("updateInventoryProviders")(selection);
       setProviders((current) => current && { ...current, selected: selection });
       setNotice("Inventory providers updated. New searches use them immediately.");
     } catch (caught) { setError(message(caught)); } finally { setBusy(undefined); }

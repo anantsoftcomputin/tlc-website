@@ -17,6 +17,12 @@ const nextConfig: NextConfig = {
       { protocol: "https", hostname: "api.tbotechnology.in" },
     ],
   },
+  async rewrites() {
+    const host = process.env.FIREBASE_STORAGE_EMULATOR_HOST;
+    return host && process.env.NEXT_PUBLIC_USE_FIREBASE_EMULATORS === "true"
+      ? [{ source: "/local-storage/v0/b/:path*", destination: `http://${host}/v0/b/:path*` }]
+      : [];
+  },
   async redirects() {
     return [
       { source: "/about_us.php", destination: "/about", permanent: true },

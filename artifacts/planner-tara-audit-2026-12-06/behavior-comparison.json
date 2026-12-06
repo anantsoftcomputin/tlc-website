@@ -1,0 +1,142 @@
+{
+  "mode": "Models disabled; checked-in catalogue; no Places or supplier calls",
+  "cases": [
+    {
+      "message": "Plan a relaxed trip to Bali for 2 adults for 6 days from Mumbai, budget INR 180000, include flights",
+      "chat": {
+        "message": "Based on what you’ve shared, I’d start with Bali; Bali for Two. I’ve only shown options from TLC’s published collection; dates, rates and availability will be checked before anything is proposed.",
+        "followUpQuestions": [
+          "Would you like a TLC expert to check live availability and shape this into a personal quote?"
+        ],
+        "cards": [
+          "Bali",
+          "Bali for Two"
+        ]
+      },
+      "planner": {
+        "message": "Here’s a 6-day starting plan for Bali, for 2 adults. Highlights include Ubud's green heart, Temples and highlands and South to the cliffs. Edit any day, or tell me what to change: length, pace, another stop, travellers or budget. These are sightseeing ideas; TLC will confirm transport, stays and costs.",
+        "question": "Do you have travel dates in mind, or should we keep them flexible?",
+        "brief": {
+          "destinationSlugs": [
+            "bali"
+          ],
+          "nights": 5,
+          "startDate": null,
+          "originCity": "Mumbai",
+          "requestedDestinations": [
+            "Bali"
+          ],
+          "rooms": [
+            {
+              "adults": 2,
+              "childrenAges": []
+            }
+          ],
+          "nationality": "IN",
+          "budget": 180000,
+          "pace": "relaxed",
+          "interests": [],
+          "language": "English",
+          "themes": [],
+          "avoid": [],
+          "mustVisit": [],
+          "destinationDetails": [
+            {
+              "slug": "bali",
+              "name": "Bali",
+              "country": "Indonesia"
+            }
+          ],
+          "amenities": [],
+          "minStars": 3,
+          "includeFlights": true,
+          "notes": ""
+        },
+        "days": 6
+      }
+    },
+    {
+      "message": "Plan a trip to Ooty for 2 adults on 28 December 2026 until 5 January 2027, budget INR 90000",
+      "chat": {
+        "message": "Based on what you’ve shared, I’d start with Maldives; Switzerland; Thailand. I’ve only shown options from TLC’s published collection; dates, rates and availability will be checked before anything is proposed.",
+        "followUpQuestions": [
+          "Would you prefer India, an international holiday, or are you open to both?"
+        ],
+        "cards": [
+          "Maldives",
+          "Switzerland",
+          "Thailand",
+          "Dubai",
+          "Singapore",
+          "Bali"
+        ]
+      },
+      "planner": {
+        "message": "Here’s a 9-day starting plan for Ooty, 2026-12-28 to 2027-01-05 (8 nights / 9 days), for 2 adults. Highlights include Government Botanical Garden, Doddabetta viewpoint and Government Rose Garden. 3 days are left open to relax or add your own ideas. Edit any day, or tell me what to change: length, pace, another stop, travellers or budget. These are sightseeing ideas; TLC will confirm transport, stays and costs.",
+        "question": "Would you like to adjust the pace or find stays?",
+        "brief": {
+          "destinationSlugs": [
+            "ooty"
+          ],
+          "nights": 8,
+          "startDate": "2026-12-28",
+          "requestedDestinations": [
+            "Ooty"
+          ],
+          "rooms": [
+            {
+              "adults": 2,
+              "childrenAges": []
+            }
+          ],
+          "nationality": "IN",
+          "budget": 90000,
+          "pace": "balanced",
+          "interests": [],
+          "language": "English",
+          "themes": [],
+          "avoid": [],
+          "mustVisit": [],
+          "destinationDetails": [
+            {
+              "slug": "ooty",
+              "name": "Ooty",
+              "country": "India"
+            }
+          ],
+          "amenities": [],
+          "minStars": 3,
+          "includeFlights": false,
+          "notes": ""
+        },
+        "days": 9
+      }
+    },
+    {
+      "message": "Plan a trip to Kyoto for 2 adults for 7 days, budget INR 250000",
+      "chat": {
+        "message": "Based on what you’ve shared, I’d start with Thailand; Maldives; Dubai, the Family Edit. I’ve only shown options from TLC’s published collection; dates, rates and availability will be checked before anything is proposed.",
+        "followUpQuestions": [
+          "Would you prefer India, an international holiday, or are you open to both?"
+        ],
+        "cards": [
+          "Thailand",
+          "Maldives",
+          "Dubai, the Family Edit",
+          "Bali for Two"
+        ]
+      },
+      "planner": {
+        "message": "I have your request for Kyoto. I can’t draft a day-by-day plan for it here yet, so I’ve kept your request in this conversation and a TLC consultant can plan it with you. Use “Contact TLC” or tell me another place you are considering.",
+        "question": "How many people are travelling, and what is your total budget?"
+      }
+    }
+  ],
+  "switchConstraints": {
+    "destinationSlugs": [
+      "bali",
+      "goa"
+    ],
+    "styles": []
+  }
+}

@@ -1,3 +1,4 @@
+import { taraNotebookContext } from "@/lib/notes/server";
 import { getAdminFirestore } from "@/lib/firebase/admin";
 import { personalClientContext } from "@/lib/personalization/client-context";
 import {
@@ -143,6 +144,7 @@ export async function POST(request: Request) {
               : parsed.data,
             personal,
             safeTrip,
+            await taraNotebookContext(),
           )
         : undefined;
     if (response && personal && trip && parsed.data.refreshInventory) {

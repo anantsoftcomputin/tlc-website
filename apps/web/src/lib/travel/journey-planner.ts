@@ -1,4 +1,5 @@
 import { journeyDates, JourneyInputError } from "./journey-dates";
+import { positiveTravelRequest } from "./request-language";
 import {
   journeyStops,
   journeyBriefSchema,
@@ -64,11 +65,12 @@ export function onRequestDestinations(
         Partial<Pick<JourneyBrief, "destinationDetails">>)
     | undefined,
   known: PlanningDestination[] = [],
+  { includeArchived = false } = {},
 ): PlanningDestination[] {
   return (brief?.destinationSlugs || [])
     .filter(
       (slug) =>
-        isOnRequest(slug) &&
+        (includeArchived || isOnRequest(slug)) &&
         !known.some((destination) => destination.slug === slug),
     )
     .map((slug) => ({
@@ -457,6 +459,7 @@ export function parseJourneyMessage(
     /\b(?:i\s+(?:stay|live|am based)\s+in|(?:starting|departing|travelling|traveling)\s+from|from)\s+([a-z][a-z .'-]{1,80}?)(?=\s+(?:want|would|wish|plan|to|and|on|for|going|goto)\b|[,;.!?]|$)/i
       .exec(message)?.[1]
       ?.trim();
+  const destinationText = positiveTravelRequest(text);
   const mentioned = destinations
     .filter(
       (destination) =>
@@ -467,7 +470,7 @@ export function parseJourneyMessage(
         ].some((name) =>
           new RegExp(
             `\\b${name.toLowerCase().replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\b`,
-          ).test(text),
+          ).test(destinationText),
         ) &&
         ![
           destination.name,
@@ -494,7 +497,7 @@ export function parseJourneyMessage(
   // Earlier messages are replayed before a plan exists, so the latest request wins.
   // "a week in Kutch" and "5 nights at Coorg" name a place as surely as "trip to Kutch".
   const requested = [
-    ...message.matchAll(
+    ...positiveTravelRequest(message).matchAll(
       /\b(?:goto|go\s+to|visit|travel(?:ling|ing)?\s+to|(?:weeks?|days?|nights?|weekend|holiday|vacation|honeymoon|trip|getaway)\s+(?:in|at|to|around))\s+(.+?)(?=\s+(?:on|from|for|with|along|till|until|during|starting|in\s+\d)\b|[,.!?;\n]|$)/gim,
     ),
   ]
@@ -616,19 +619,37 @@ export function parseJourneyMessage(
     patch.pace = "relaxed";
   if (/active|packed|more activities/.test(text)) patch.pace = "active";
   if (/balanced/.test(text)) patch.pace = "balanced";
-  if (/without flights|remove (the )?flights|no flights/.test(text))
+  if (
+    /without flights|remove (the )?flights|no flights|(?:do not|don’t|don't) include flights|exclude flights/.test(
+      text,
+    )
+  )
     patch.includeFlights = false;
   else if (/include flights|with flights/.test(text))
     patch.includeFlights = true;
   const stars = /\b([1-5])[ -]*star/.exec(text);
   if (stars) patch.minStars = Number(stars[1]);
   const interests = (Object.keys(interestWords) as Interest[]).filter(
-    (interest) => interestWords[interest].test(text),
+    (interest) => interestWords[interest].test(destinationText),
   );
-  if (interests.length)
+  const exclusions = [
+    ...message.matchAll(
+      /\b(?:avoid|exclude|no)\s+([^,.!?;\n]+?)(?=\s+(?:but|in|for|with|on|from)\s+|[,;.!?\n]|$)/gi,
+    ),
+  ]
+    .map((match) => match[1].trim())
+    .filter((value) => value && !/^flights?$/i.test(value));
+  if (exclusions.length)
+    patch.avoid = [
+      ...new Set([...(current?.avoid || []), ...exclusions]),
+    ].slice(0, 8);
+  if (interests.length || exclusions.length)
     patch.interests = [
       ...new Set([...(current?.interests || []), ...interests]),
-    ];
+    ].filter(
+      (interest) =>
+        !exclusions.some((value) => interestWords[interest].test(value)),
+    );
   const adults = /\b(\d+)\s*adults?/.exec(text);
   const ages = /(?:ages?|aged)\s*(\d+(?:(?:\s*,\s*|\s+and\s+)\d+)*)/i.exec(
     text,

@@ -1,0 +1,1732 @@
+/* Phone-first travel surfaces. Glass is reserved for chrome; reading surfaces stay opaque. */
+:root {
+  --travel-ink: #342338;
+  --travel-muted: #746574;
+  --travel-accent: #863552;
+  --travel-border: rgba(109, 73, 103, 0.14);
+  --travel-glass: rgba(255, 255, 255, 0.82);
+  --travel-shadow: 0 8px 32px #482e4510, inset 0 1px 0 #fff;
+  --travel-radius: 24px;
+}
+.journey-workspace {
+  background:
+    radial-gradient(ellipse at 90% 0, #ecdff2 0, transparent 50%),
+    radial-gradient(ellipse at 0 80%, #f3e5dd 0, transparent 50%), #f8f5f8;
+  color: var(--travel-ink);
+}
+.journey-workspace .journey-canvas {
+  background: transparent;
+}
+.journey-topbar,
+.journey-workspace .journey-mobile-switch,
+.journey-workspace .journey-tabs,
+.journey-workspace .journey-chat-form,
+.site-header.market-header,
+.client-topbar {
+  background: var(--travel-glass);
+  backdrop-filter: blur(22px) saturate(145%);
+  -webkit-backdrop-filter: blur(22px) saturate(145%);
+  border-color: var(--travel-border);
+  box-shadow: inset 0 1px 0 #fff;
+}
+.journey-workspace .journey-plan-header {
+  background: transparent;
+}
+.journey-workspace .journey-tabs {
+  border-radius: 18px;
+  padding: 5px;
+  gap: 4px;
+  border: 1px solid #fff;
+  box-shadow: var(--travel-shadow);
+}
+.journey-workspace .journey-tabs button {
+  border: 0;
+  border-radius: 13px;
+  color: var(--travel-muted);
+  transition:
+    background 0.18s,
+    color 0.18s,
+    box-shadow 0.18s;
+}
+.journey-workspace .journey-tabs button[aria-selected="true"] {
+  background: #fff;
+  color: var(--travel-accent);
+  box-shadow: 0 2px 8px #45233e12;
+}
+.journey-workspace .journey-day-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+  align-items: flex-start;
+}
+.journey-days .journey-day {
+  position: relative;
+  display: block;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 1px solid #fff;
+  border-radius: var(--travel-radius);
+  background: #fff;
+  box-shadow: var(--travel-shadow);
+  overflow: hidden;
+  scroll-margin-top: 78px;
+  transition:
+    box-shadow 0.2s,
+    border-color 0.2s;
+}
+.journey-days .journey-day:has(.journey-day-content[open]) {
+  grid-column: 1/-1;
+  border-color: #d7c0d0;
+  box-shadow: 0 12px 38px #482e4516;
+}
+.journey-days .journey-day-marker {
+  display: none;
+}
+.journey-days .journey-day-content {
+  display: block;
+  width: 100%;
+  padding: 0;
+  min-width: 0;
+  border: 0;
+  border-radius: inherit;
+  background: #fff;
+}
+.journey-days .journey-day-summary,
+.journey-days .journey-day-content[open] > .journey-day-summary {
+  display: block;
+  position: relative;
+  padding: 0;
+  gap: 0;
+  background: #fff;
+  cursor: pointer;
+  list-style: none;
+  border: 0;
+  border-radius: 0;
+  overflow: hidden;
+  color: var(--travel-ink);
+}
+.journey-day-summary::-webkit-details-marker {
+  display: none;
+}
+.journey-day-summary::marker {
+  content: "";
+}
+.journey-days .journey-day-summary .day-card-artwork {
+  display: block;
+  position: relative;
+  width: 100%;
+  height: 194px;
+  overflow: hidden;
+  background: #c1a9b7;
+}
+.day-card-artwork > img {
+  object-fit: cover;
+  transition: transform 0.45s cubic-bezier(0.2, 0.65, 0.3, 1);
+}
+.day-card-shade {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    #23112526 0%,
+    #23112500 28%,
+    #1e122480 65%,
+    #1e1224db 100%
+  );
+}
+.journey-days .journey-day-summary .day-card-date {
+  position: absolute;
+  left: 16px;
+  top: 15px;
+  display: inline-flex;
+  align-items: center;
+  min-height: 30px;
+  padding: 6px 10px;
+  border-radius: 10px;
+  border: 1px solid #ffffff66;
+  background: #fffdf2e8;
+  backdrop-filter: blur(14px);
+  color: #3d273b;
+  font: 750 0.6875rem/1.3 var(--font-body);
+  letter-spacing: 0.06em;
+  box-shadow: inset 0 1px 0 #ffffff99;
+}
+.day-card-heading {
+  position: absolute;
+  left: 18px;
+  right: 18px;
+  bottom: 17px;
+  display: block;
+}
+.journey-days .journey-day-summary .day-card-heading small {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font: 650 0.6875rem/1.4 var(--font-body);
+  color: #fff;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  margin: 0 0 5px;
+}
+.journey-days .journey-day-summary .day-card-heading b {
+  display: block;
+  margin: 0;
+  color: #fff;
+  font: 550 1.6rem/1.15 var(--font-display);
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+.journey-days .journey-day-summary > .day-card-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  padding: 15px 17px 12px;
+  font-size: inherit;
+  align-items: stretch;
+  justify-content: flex-start;
+}
+.day-card-highlights {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  min-height: 38px;
+  padding-bottom: 12px;
+  color: #574454;
+  font: 550 0.75rem/1.5 var(--font-body);
+}
+.day-card-highlights > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.day-card-highlights i {
+  display: block;
+  flex: none;
+  width: 4px;
+  height: 4px;
+  background: #b38391;
+  border-radius: 50%;
+}
+.day-card-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  border-top: 1px solid #eee7ed;
+  padding-top: 10px;
+}
+.journey-days .journey-day-summary .journey-macro-overnight,
+.journey-day-content[open] .journey-macro-overnight {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  font: 550 0.75rem/1.4 var(--font-body);
+  color: #746574;
+  min-width: 0;
+}
+.journey-macro-overnight svg {
+  flex: none;
+}
+.day-card-details {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  flex: none;
+  min-height: 38px;
+  padding: 8px 12px;
+  background: #f3ebf1;
+  border: 1px solid #e8dce5;
+  border-radius: 12px;
+  font: 750 0.75rem/1.2 var(--font-body);
+  color: #73334f;
+}
+.day-card-less {
+  display: none;
+}
+.journey-day-content[open] .day-card-more {
+  display: none;
+}
+.journey-day-content[open] .day-card-less {
+  display: inline;
+}
+.journey-day-chevron {
+  transition: transform 0.2s;
+}
+.journey-day-content[open] .journey-day-chevron {
+  transform: rotate(180deg);
+}
+.day-card-photo-credit {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  padding: 0 18px 10px;
+  color: #82727e;
+  font-size: 0.625rem;
+  line-height: 1.5;
+}
+.day-card-photo-credit a {
+  text-decoration: underline;
+  color: inherit;
+}
+.journey-days .journey-day-overview {
+  margin: 6px 18px 12px !important;
+  font-size: 0.875rem !important;
+  line-height: 1.65;
+  color: #655263;
+}
+.journey-days .journey-activity {
+  margin: 0 18px;
+  padding: 16px 0;
+  border-color: #efe8ee;
+}
+.journey-days .journey-day-content > header,
+.journey-days .journey-overnight {
+  margin-left: 18px;
+  margin-right: 18px;
+}
+.journey-days .journey-day-ask,
+.journey-days .journey-add-note {
+  width: calc(100% - 36px);
+  margin: 8px 18px 18px;
+  min-height: 44px;
+  border-radius: 12px;
+  justify-content: center;
+  background: #f7f1f6;
+  color: #743550;
+  border: 1px solid #eadde6;
+}
+.journey-activity-icon {
+  background: #f4edf3;
+  color: #91566d;
+  border-radius: 12px;
+}
+.day-card-note {
+  position: absolute;
+  z-index: 2;
+  right: 12px;
+  top: 11px;
+}
+.travel-note-button,
+.glass-icon-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 44px;
+  padding: 10px 13px;
+  border: 1px solid var(--travel-border);
+  border-radius: 13px;
+  background: #fff;
+  color: var(--travel-accent);
+  font: 700 0.75rem/1.4 var(--font-body);
+  cursor: pointer;
+  transition:
+    background 0.18s,
+    transform 0.18s,
+    box-shadow 0.18s;
+}
+.travel-note-button.is-compact,
+.glass-icon-button {
+  position: relative;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  flex: none;
+}
+.day-card-note .travel-note-button,
+.destination-card-shell > .travel-note-button {
+  background: #fffc;
+  backdrop-filter: blur(18px) saturate(160%);
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
+  border-color: #ffffffab;
+  box-shadow:
+    inset 0 1px 0 #fff,
+    0 2px 8px #22112415;
+  color: #492c43;
+}
+.travel-note-button.has-note {
+  color: #853552;
+  background: #fceff4;
+}
+.travel-note-button i {
+  position: absolute;
+  right: 9px;
+  top: 8px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #a43158;
+  border: 1px solid white;
+}
+.trip-calendar-card {
+  margin: 0 0 16px;
+  border: 1px solid #fff;
+  border-radius: 18px;
+  background: #ffffffc9;
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  box-shadow: var(--travel-shadow);
+  overflow: hidden;
+}
+.trip-calendar-card > summary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  list-style: none;
+  padding: 13px 15px;
+  cursor: pointer;
+  color: #734a65;
+  min-height: 60px;
+}
+.trip-calendar-card > summary::-webkit-details-marker {
+  display: none;
+}
+.trip-calendar-card > summary > span {
+  display: flex;
+  flex: 1;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+}
+.trip-calendar-card b {
+  font-size: 0.8125rem;
+  color: #483344;
+}
+.trip-calendar-card small {
+  font-size: 0.6875rem;
+  color: #7c6978;
+}
+.trip-calendar-card[open] > summary > svg:last-child {
+  transform: rotate(180deg);
+}
+.trip-calendar-body {
+  max-width: 440px;
+  padding: 0 16px 16px;
+  margin: auto;
+}
+.trip-calendar-body > header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-top: 1px solid #eee5ed;
+  padding-top: 8px;
+}
+.trip-calendar-body button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+  border-radius: 12px;
+  border: 0;
+  background: transparent;
+  color: #7f3857;
+  cursor: pointer;
+}
+.trip-calendar-body p {
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  color: #776475;
+}
+.trip-calendar-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 4px;
+  margin: 8px 0;
+}
+.trip-calendar-grid > span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  font-size: 0.8125rem;
+  color: #7b6b78;
+}
+.trip-calendar-grid > .calendar-weekday {
+  min-height: 28px;
+  font-size: 0.625rem;
+  font-weight: 750;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+.trip-calendar-grid > .is-trip-date {
+  min-width: 0;
+  background: #eee0ea;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  border: 1px solid #dec8d8;
+}
+.trip-calendar-grid > .is-trip-date b {
+  font-size: 0.8125rem;
+}
+.trip-calendar-grid > .is-trip-date small {
+  font-size: 0.5625rem;
+  font-weight: 700;
+  color: #773750;
+}
+.trip-calendar-body > footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 4px;
+  font-size: 0.625rem;
+  color: #7e6979;
+}
+.trip-calendar-body > footer > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.trip-calendar-body > footer i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #bc8ca7;
+}
+.trip-calendar-body > footer button {
+  font: 700 0.6875rem var(--font-body);
+  gap: 3px;
+}
+.destination-card-shell {
+  position: relative;
+  min-width: 0;
+  display: block;
+  isolation: isolate;
+}
+.destination-card-shell > .dest-card {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.destination-card-shell > .travel-note-button {
+  position: absolute;
+  right: 14px;
+  top: 14px;
+  z-index: 3;
+}
+.dest-card,
+.market-trip-card {
+  border-radius: 24px;
+  overflow: hidden;
+  box-shadow: var(--travel-shadow);
+}
+.trip-card-notes {
+  display: flex;
+  justify-content: flex-end;
+  margin: -5px 0 9px;
+}
+.trip-card-notes .travel-note-button {
+  min-height: 36px;
+  padding: 7px 10px;
+  background: #f8f3f7;
+  font-size: 0.6875rem;
+}
+.trip-card-notes .travel-note-button svg {
+  width: 15px;
+  height: 15px;
+}
+.market-trip-card .market-card-footer {
+  border-top-color: #ece4ea;
+}
+.market-trip-card .market-save {
+  backdrop-filter: blur(16px);
+  background: #ffffffe0;
+  border: 1px solid #ffffffbd;
+}
+.travel-note-sheet {
+  position: fixed;
+  inset: auto 0 0;
+  margin: 0 auto;
+  width: min(100%, 560px);
+  max-width: 100%;
+  max-height: min(88dvh, 850px);
+  padding: 0;
+  border: 1px solid #fff;
+  border-bottom: 0;
+  border-radius: 28px 28px 0 0;
+  background: #fcf9fc;
+  color: var(--travel-ink);
+  box-shadow: 0 -16px 80px #27132933;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.travel-note-sheet::backdrop {
+  background: #20162870;
+  backdrop-filter: blur(5px);
+  -webkit-backdrop-filter: blur(5px);
+}
+.travel-note-sheet > header {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 20px;
+  border-bottom: 1px solid #e8dce6;
+  background: #fcf9fcf2;
+  backdrop-filter: blur(20px);
+}
+.notebook-symbol {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border: 1px solid #ead8e4;
+  border-radius: 15px;
+  background: linear-gradient(135deg, #fff, #eedce9);
+  color: #8b3c5c;
+  box-shadow: inset 0 1px 0 #fff;
+}
+.travel-note-sheet > header > div {
+  flex: 1;
+  min-width: 0;
+}
+.travel-note-sheet > header small {
+  font-size: 0.5625rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  color: #8e677f;
+}
+.travel-note-sheet h2 {
+  margin: 4px 0 0;
+  font: 550 1.35rem/1.25 var(--font-display);
+  overflow-wrap: anywhere;
+}
+.travel-note-sheet-body {
+  padding: 20px 20px max(24px, env(safe-area-inset-bottom));
+}
+.notebook-editor label > span:first-child {
+  display: block;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  margin-bottom: 10px;
+}
+.notebook-editor textarea {
+  display: block;
+  resize: vertical;
+  min-height: 160px;
+  max-height: 40dvh;
+  width: 100%;
+  border: 1px solid #ded0db;
+  border-radius: 16px;
+  background: #fff;
+  padding: 14px;
+  font: 450 1rem/1.65 var(--font-body);
+  color: #493446;
+  box-shadow: inset 0 2px 8px #38203103;
+  scroll-margin-bottom: 120px;
+}
+.notebook-editor textarea::placeholder {
+  color: #a08d9a;
+  font-size: 0.875rem;
+}
+.notebook-editor-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  color: #947f8e;
+  font-size: 0.625rem;
+}
+.notebook-editor-meta > button {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 40px;
+  border: 0;
+  background: transparent;
+  color: #866778;
+  font: 600 0.6875rem var(--font-body);
+  cursor: pointer;
+}
+.notebook-editor .notebook-tara-switch {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border: 1px solid #eadce6;
+  border-radius: 16px;
+  background: #f5edf3;
+  padding: 14px;
+  margin: 8px 0 0;
+  cursor: pointer;
+  min-height: 64px;
+}
+.notebook-tara-switch input {
+  width: 21px;
+  height: 21px;
+  flex: none;
+  accent-color: #8c3b60;
+}
+.notebook-tara-switch span {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0;
+}
+.notebook-tara-switch b {
+  font-size: 0.8125rem;
+  font-weight: 750;
+}
+.notebook-tara-switch small {
+  font-size: 0.6875rem;
+  line-height: 1.5;
+  color: #82667a;
+}
+.notebook-status {
+  padding: 12px 0;
+  color: #7e6878;
+  font-size: 0.75rem;
+  line-height: 1.6;
+}
+.notebook-status > span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.notebook-status p {
+  margin: 8px 0 0;
+  max-width: 65ch;
+  font-size: 0.75rem !important;
+}
+.notebook-status a {
+  color: #853b5b;
+  text-decoration: underline;
+}
+.notebook-status button {
+  min-height: 44px;
+  border: 0;
+  background: transparent;
+  color: #863552;
+  font: 750 0.75rem var(--font-body);
+  text-decoration: underline;
+  cursor: pointer;
+}
+.notebook-status .notebook-error {
+  color: #99414c;
+}
+.notebook-account-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 48px;
+  margin-top: 12px;
+  border-top: 1px solid #eadfe7;
+  padding-top: 12px;
+  color: #793452;
+  font-size: 0.8125rem;
+  font-weight: 750;
+}
+.travel-notebook-panel {
+  margin: 40px 0;
+  padding: 24px;
+  background: linear-gradient(135deg, #fbf7fa, #f3ebf4);
+  border: 1px solid #fff;
+  border-radius: 26px;
+  box-shadow: var(--travel-shadow);
+  color: var(--travel-ink);
+}
+.travel-notebook-panel > header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 18px;
+  flex-wrap: wrap;
+}
+.travel-notebook-panel h2 {
+  margin: 6px 0 8px;
+  font: 500 clamp(1.65rem, 3vw, 2.3rem)/1.15 var(--font-display);
+  letter-spacing: -0.03em;
+}
+.travel-notebook-panel h2 em {
+  color: #926281;
+}
+.travel-notebook-panel > header p {
+  font-size: 0.8125rem;
+  line-height: 1.6;
+  margin: 0;
+  color: #80697a;
+}
+.travel-notebook-panel > header .eyebrow {
+  font-size: 0.625rem;
+  letter-spacing: 0.12em;
+  font-weight: 800;
+  color: #9d718b;
+}
+.notebook-new {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 44px;
+  padding: 10px 15px;
+  border: 1px solid #7e3454;
+  border-radius: 13px;
+  background: #793650;
+  color: #fff;
+  font: 700 0.75rem var(--font-body);
+  cursor: pointer;
+}
+.notebook-empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  text-align: center;
+  padding: 32px 18px;
+  color: #ad8da4;
+  border: 1px dashed #ddcbd9;
+  border-radius: 20px;
+  margin-top: 12px;
+}
+.notebook-empty h3 {
+  font: 550 1.25rem var(--font-display);
+  color: #63445b;
+  margin: 12px 0 6px;
+}
+.notebook-empty p {
+  max-width: 48ch;
+  font-size: 0.8125rem;
+  line-height: 1.6;
+  color: #8b7284;
+  margin: 0;
+}
+.notebook-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr));
+  align-items: flex-start;
+  gap: 16px;
+  margin-top: 12px;
+}
+.notebook-card {
+  padding: 18px;
+  background: #fff;
+  border: 1px solid #ede2eb;
+  border-radius: 20px;
+  min-width: 0;
+}
+.notebook-card > header {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  justify-content: space-between;
+  padding-bottom: 14px;
+  margin-bottom: 12px;
+  border-bottom: 1px solid #f1e9ef;
+}
+.notebook-card > header a {
+  display: flex;
+  gap: 5px;
+  font-size: 0.8125rem;
+  font-weight: 750;
+  color: #70415b;
+}
+.notebook-card > header span {
+  font-size: 0.625rem;
+  flex: none;
+  color: #97808f;
+}
+.notebook-card textarea {
+  min-height: 110px;
+  font-size: 0.9375rem;
+}
+.market-tour-detail .journey-day-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+.market-tour-itinerary .journey-days > div {
+  margin-top: 0;
+}
+.market-tour-itinerary .journey-day-content {
+  padding: 0;
+}
+.market-tour-itinerary .journey-day-content > summary {
+  margin: 0;
+}
+.market-tour-itinerary .journey-days-toolbar {
+  margin-bottom: 12px;
+}
+.market-tour-itinerary .journey-day-jump {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.market-tour-itinerary .journey-day-jump button {
+  border: 1px solid #e7dce4;
+  background: #fff;
+  border-radius: 10px;
+  padding: 8px;
+  min-height: 44px;
+  color: #77465f;
+}
+.market-tour-itinerary .journey-day-summary b {
+  font-family: var(--font-display);
+}
+.market-tour-itinerary .trip-calendar-card {
+  display: none;
+}
+.market-tour-title .travel-note-button {
+  display: inline-flex;
+}
+.destination-notes-action {
+  display: flex;
+  justify-content: flex-end;
+  padding: 16px 5vw 0;
+}
+.client-workspace {
+  background:
+    radial-gradient(ellipse at 100% 0, #eee1ef, transparent 50%), #f8f5f8;
+}
+.client-workspace .travel-notebook-panel {
+  margin-top: 0;
+}
+.client-topbar nav {
+  scrollbar-width: none;
+}
+@media (hover: hover) {
+  .journey-day-summary:hover .day-card-artwork > img {
+    transform: scale(1.035);
+  }
+  .travel-note-button:hover,
+  .glass-icon-button:hover {
+    background: #f6eaf2;
+    box-shadow: 0 4px 14px #51233812;
+  }
+  .trip-calendar-grid > .is-trip-date:hover {
+    background: #dfc4d6;
+  }
+  .journey-days .journey-day:hover {
+    box-shadow: 0 12px 32px #482e451a;
+  }
+  .notebook-new:hover {
+    background: #63283f;
+  }
+}
+:is(
+    .journey-days,
+    .trip-calendar-card,
+    .travel-note-sheet,
+    .travel-notebook-panel,
+    .destination-card-shell,
+    .trip-card-notes
+  )
+  :is(button, a, summary, textarea, input):focus-visible {
+  outline: 3px solid #b76d94;
+  outline-offset: 3px;
+}
+@media (min-width: 701px) {
+  .travel-note-sheet {
+    inset: 0;
+    margin: auto;
+    border-radius: 28px;
+    border: 1px solid #fff;
+    height: fit-content;
+    max-height: 88dvh;
+  }
+  .journey-day-content[open] .day-card-artwork {
+    height: 230px;
+  }
+}
+@media (max-width: 700px) {
+  .journey-workspace .journey-day-grid,
+  .market-tour-detail .journey-day-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+  .journey-days .journey-day {
+    border-radius: 22px;
+    margin: 0;
+  }
+  .journey-days .journey-day-summary .day-card-artwork {
+    height: 178px;
+  }
+  .journey-days .journey-day-summary .day-card-heading b {
+    font-size: 1.45rem;
+    line-height: 1.18;
+  }
+  .journey-days .journey-day-summary .day-card-date {
+    left: 14px;
+    top: 13px;
+    font-size: 0.625rem;
+  }
+  .day-card-heading {
+    left: 16px;
+    bottom: 15px;
+  }
+  .journey-days .journey-day-summary > .day-card-copy {
+    padding: 13px 15px 10px;
+  }
+  .day-card-highlights {
+    font-size: 0.75rem;
+    min-height: 0;
+    padding-bottom: 10px;
+    gap: 5px 10px;
+  }
+  .day-card-details {
+    min-height: 44px;
+    padding: 9px 11px;
+  }
+  .journey-days .journey-day-summary .journey-macro-overnight {
+    font-size: 0.6875rem;
+    line-height: 1.4;
+    display: inline-flex;
+    gap: 5px;
+    max-width: 60%;
+  }
+  .trip-calendar-card {
+    margin-bottom: 14px;
+    border-radius: 16px;
+  }
+  .trip-calendar-card > summary {
+    padding: 10px 13px;
+    min-height: 52px;
+  }
+  .trip-calendar-card b {
+    font-size: 0.75rem;
+  }
+  .trip-calendar-card small {
+    font-size: 0.625rem;
+  }
+  .journey-days-toolbar {
+    margin-bottom: 10px;
+  }
+  .journey-workspace .journey-tabs {
+    border-radius: 15px;
+    margin-bottom: 12px;
+  }
+  .journey-workspace .journey-tabs button {
+    border-radius: 11px;
+  }
+  .travel-notebook-panel {
+    padding: 18px 15px;
+    border-radius: 22px;
+    margin-top: 28px;
+  }
+  .notebook-card {
+    padding: 15px;
+  }
+  .notebook-new {
+    min-height: 44px;
+  }
+  .client-topbar nav {
+    display: flex;
+    overflow-x: auto;
+    max-width: 100%;
+    flex-wrap: nowrap;
+  }
+  .client-topbar nav a {
+    white-space: nowrap;
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    padding: 0 10px;
+  }
+  .travel-note-sheet > header {
+    padding: 18px 16px;
+  }
+  .travel-note-sheet h2 {
+    font-size: 1.2rem;
+  }
+  .travel-note-sheet-body {
+    padding: 16px 16px max(24px, env(safe-area-inset-bottom));
+  }
+  .notebook-editor textarea {
+    font-size: 1rem;
+    min-height: 155px;
+  }
+  .destination-card-shell {
+    height: 100%;
+  }
+  .market-tour-title > div:last-child {
+    flex-wrap: wrap;
+  }
+  .journey-workspace .journey-activity {
+    margin: 0 15px;
+  }
+  .market-tour-itinerary .journey-day-summary .day-card-heading b {
+    font-size: 1.45rem;
+  }
+  .market-tour-itinerary .journey-day-jump {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .day-card-artwork > img,
+  .journey-day-chevron,
+  .travel-note-button,
+  .journey-days .journey-day {
+    transition: none !important;
+  }
+  .journey-day-summary:hover .day-card-artwork > img {
+    transform: none;
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .journey-topbar,
+  .journey-workspace .journey-mobile-switch,
+  .journey-workspace .journey-tabs,
+  .trip-calendar-card,
+  .client-topbar,
+  .site-header.market-header {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    background: #fff !important;
+  }
+}
+@media print {
+  .journey-day-grid {
+    display: block !important;
+  }
+  .journey-days .journey-day {
+    box-shadow: none;
+    border: 1px solid #ddd;
+    margin-bottom: 10px;
+    border-radius: 0;
+  }
+  .journey-days .journey-day-summary .day-card-artwork {
+    height: auto;
+    min-height: 0;
+    background: none;
+  }
+  .day-card-artwork > img,
+  .day-card-shade,
+  .day-card-date,
+  .day-card-details,
+  .day-card-photo-credit,
+  .day-card-note,
+  .trip-calendar-card,
+  .travel-note-button,
+  .travel-note-sheet,
+  .travel-notebook-panel {
+    display: none !important;
+  }
+  .day-card-heading {
+    position: static;
+    color: #222;
+    padding: 12px;
+  }
+  .journey-days .journey-day-summary .day-card-heading b,
+  .journey-days .journey-day-summary .day-card-heading small {
+    color: #222;
+  }
+  .journey-days .journey-day-summary > .day-card-copy {
+    display: none;
+  }
+  .journey-day-content {
+    break-inside: auto !important;
+  }
+}
+/* Keep controls together so the first day, rather than setup chrome, owns the first screen. */
+.journey-workspace .journey-cover {
+  height: 164px;
+  min-height: 0;
+  border-radius: 20px 20px 0 0;
+  overflow: hidden;
+}
+.journey-workspace .journey-cover h1 {
+  font-size: 2rem;
+}
+.journey-workspace .journey-cover > div {
+  padding: 22px 26px;
+}
+.journey-workspace .journey-summary {
+  padding-top: 12px;
+  padding-bottom: 8px;
+}
+.journey-workspace .journey-itinerary-heading h2 {
+  font-size: 1.6rem;
+  margin: 4px 0;
+}
+.journey-workspace .journey-itinerary-heading {
+  margin-bottom: 16px;
+}
+.journey-workspace .journey-tabs button {
+  padding: 10px 15px;
+  min-height: 48px;
+}
+.journey-workspace .journey-days-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.journey-day-controls {
+  min-width: 0;
+}
+.journey-days .journey-macro-intro.is-single-stop {
+  display: none;
+}
+.journey-days .journey-macro-intro:empty {
+  display: none;
+}
+.journey-story {
+  margin-top: 18px;
+}
+.journey-days .day-card-photo-credit {
+  padding: 0 17px 12px;
+  min-height: 15px;
+}
+.journey-days .day-card-photo-credit a {
+  overflow-wrap: anywhere;
+}
+@media (max-width: 700px) {
+  .journey-workspace .journey-cover {
+    height: auto;
+    min-height: 78px;
+    margin-top: 10px;
+    border-radius: 18px;
+    padding: 12px 88px 12px 14px;
+  }
+  .journey-workspace .journey-cover > div {
+    padding: 0;
+  }
+  .journey-workspace .journey-cover > img {
+    width: 60px !important;
+    inset: 10px 10px auto auto !important;
+    height: calc(100% - 20px) !important;
+    border-radius: 12px;
+  }
+  .journey-workspace .journey-cover h1 {
+    font-size: 1.25rem;
+    margin: 5px 0 4px;
+    line-height: 1.2;
+  }
+  .journey-workspace .journey-cover p {
+    font-size: 0.6875rem;
+  }
+  .journey-workspace .journey-cover .journey-eyebrow {
+    font-size: 0.5625rem;
+    letter-spacing: 0.045em;
+  }
+  .journey-workspace .journey-summary {
+    padding-top: 8px;
+    padding-bottom: 0;
+  }
+  .journey-workspace .journey-summary-facts {
+    gap: 3px 10px;
+    margin-bottom: 7px;
+  }
+  .journey-workspace .journey-summary-facts > span {
+    font-size: 0.6875rem;
+  }
+  .journey-workspace .journey-tabs {
+    margin-top: 0;
+    margin-bottom: 0;
+    padding: 4px;
+  }
+  .journey-workspace .journey-tabs button {
+    padding: 6px 2px;
+    min-height: 44px;
+    height: 44px;
+  }
+  .journey-workspace .journey-itinerary-heading {
+    display: none;
+  }
+  .journey-workspace .journey-tab-panel {
+    padding-top: 12px;
+    background: transparent;
+  }
+  .journey-day-controls {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 44px;
+    gap: 8px;
+    margin-bottom: 12px;
+    align-items: flex-start;
+  }
+  .journey-workspace .journey-days-toolbar {
+    margin: 0;
+    gap: 6px;
+  }
+  .journey-days-toolbar .journey-days-actions {
+    gap: 6px;
+  }
+  .journey-days-actions .journey-view-options > summary {
+    padding: 8px;
+    min-width: 44px;
+  }
+  .journey-day-controls > .trip-calendar-card {
+    margin: 0;
+    border-radius: 13px;
+    min-width: 0;
+    background: #fff;
+  }
+  .journey-day-controls > .trip-calendar-card > summary {
+    padding: 11px;
+    min-height: 44px;
+    justify-content: center;
+    gap: 0;
+  }
+  .journey-day-controls > .trip-calendar-card:not([open]) > summary > span,
+  .journey-day-controls
+    > .trip-calendar-card:not([open])
+    > summary
+    > svg:last-child {
+    display: none;
+  }
+  .journey-day-controls > .trip-calendar-card[open] {
+    grid-column: 1/-1;
+  }
+  .journey-day-controls > .trip-calendar-card[open] > summary {
+    justify-content: flex-start;
+    padding: 12px 14px;
+    gap: 10px;
+  }
+  .journey-days .journey-macro-intro {
+    margin-bottom: 10px;
+  }
+  .journey-days .journey-macro-intro.is-single-stop {
+    display: none;
+  }
+  .day-card-photo-credit {
+    font-size: 0.5625rem;
+  }
+  .journey-workspace .journey-story {
+    margin-top: 16px;
+  }
+}
+@media print {
+  .journey-day-controls {
+    display: none !important;
+  }
+}
+.destination-idea-card {
+  position: relative;
+  min-width: 0;
+  isolation: isolate;
+}
+.destination-idea-card > a {
+  height: 100%;
+  width: 100%;
+}
+.destination-idea-card > .travel-note-button {
+  position: absolute;
+  right: 12px;
+  top: 12px;
+  z-index: 3;
+  background: #ffffffe0;
+  border-color: #ffffffb0;
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  box-shadow: 0 2px 10px #39223415;
+}
+.market-trip-card .trip-card-notes {
+  position: absolute;
+  right: 14px;
+  top: 64px;
+  z-index: 2;
+  margin: 0;
+}
+.market-trip-card .trip-card-notes .travel-note-button {
+  width: 44px;
+  height: 44px;
+  min-height: 44px;
+  background: #ffffffe0;
+  border-color: #ffffffb0;
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+.market-trip-card.is-horizontal .trip-card-notes {
+  left: 14px;
+  right: auto;
+}
+.dest-masonry > .destination-card-shell:nth-child(6n + 1),
+.dest-masonry > .destination-card-shell:nth-child(6n + 5) {
+  grid-column: span 2;
+}
+.dest-masonry > .destination-card-shell .dest-card {
+  height: 480px;
+}
+@media (max-width: 700px) {
+  .dest-masonry > .destination-card-shell:nth-child(n) {
+    grid-column: auto;
+  }
+  .dest-masonry > .destination-card-shell .dest-card {
+    height: 400px;
+  }
+}
+.destination-notes-action {
+  position: relative;
+  z-index: 1;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 16px 24px 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.destination-notes-action > span {
+  font-size: 0.8125rem;
+  color: #88657c;
+}
+.market-tour-itinerary .journey-days .journey-day-content {
+  border: 0;
+}
+.market-tour-itinerary .journey-days .journey-day-summary span {
+  font-weight: inherit;
+}
+.market-tour-itinerary .journey-days .journey-day-summary .day-card-details {
+  font-weight: 750;
+}
+.market-trip-card h3 {
+  font: 550 1.5rem/1.2 var(--font-display);
+  text-transform: none;
+  letter-spacing: -0.025em;
+  color: #412d40;
+}
+.market-tour-title button {
+  border-radius: 13px;
+  min-height: 44px;
+  border-color: #e5d9e1;
+  box-shadow: inset 0 1px 0 white;
+  color: #714158;
+}
+.market-tour-detail .market-tour-title > div:last-child {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.market-tour-itinerary .journey-day-controls {
+  display: block;
+}
+.market-tour-itinerary .journey-days-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-direction: row;
+  gap: 10px;
+  margin: 0 0 14px;
+}
+.market-tour-itinerary .journey-days-actions {
+  margin-left: auto;
+}
+.market-tour-itinerary .day-card-highlights > span {
+  font-size: 0.75rem;
+  line-height: 1.5;
+  font-weight: 500;
+  color: #72586c;
+}
+.notebook-dashboard-preview {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 18px;
+  padding: 22px;
+  margin: 0 0 24px;
+  border: 1px solid #fff;
+  border-radius: 22px;
+  background: linear-gradient(120deg, #fff9fc, #eee4f0);
+  box-shadow: var(--travel-shadow);
+}
+.notebook-dashboard-preview > div {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+}
+.notebook-dashboard-preview > div > svg {
+  color: #9d6082;
+  flex: none;
+}
+.notebook-dashboard-preview small {
+  font-size: 0.5625rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  color: #a16d89;
+}
+.notebook-dashboard-preview h2 {
+  font: 550 1.4rem/1.2 var(--font-display);
+  margin: 4px 0 6px;
+  color: #4c3247;
+}
+.notebook-dashboard-preview p {
+  font-size: 0.75rem;
+  line-height: 1.5;
+  color: #896b80;
+  margin: 0;
+}
+.notebook-dashboard-preview > a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 44px;
+  white-space: nowrap;
+  padding: 10px 14px;
+  border: 1px solid #e4d0e0;
+  border-radius: 12px;
+  background: #ffffffb8;
+  color: #7c3f60;
+  font-size: 0.75rem;
+  font-weight: 750;
+}
+@media (max-width: 700px) {
+  .notebook-dashboard-preview {
+    padding: 18px;
+    flex-wrap: wrap;
+    gap: 14px;
+  }
+  .notebook-dashboard-preview h2 {
+    font-size: 1.2rem;
+  }
+  .notebook-dashboard-preview > a {
+    width: 100%;
+  }
+}
+.journey-day-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+  align-items: start;
+}
+.journey-days .day-card-photo-credit {
+  font-size: 0.625rem;
+  color: #75616f;
+}
+@media (max-width: 700px) {
+  .journey-day-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+}
+/* Installed-phone chrome respects display cutouts and keeps long titles usable. */
+.journey-workspace {
+  padding-left: env(safe-area-inset-left, 0px);
+  padding-right: env(safe-area-inset-right, 0px);
+}
+.journey-workspace .journey-topbar {
+  height: calc(80px + env(safe-area-inset-top, 0px));
+  padding-top: env(safe-area-inset-top, 0px);
+}
+.travel-note-sheet h2,
+.journey-days .journey-day-summary .day-card-heading b {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  -webkit-line-clamp: 3;
+}
+.travel-note-sheet h2 {
+  -webkit-line-clamp: 2;
+}
+@media (max-width: 900px) {
+  .journey-workspace .journey-topbar {
+    height: calc(60px + env(safe-area-inset-top, 0px));
+  }
+  .site-header.market-header {
+    height: calc(60px + env(safe-area-inset-top, 0px));
+    padding-top: env(safe-area-inset-top, 0px);
+  }
+  .site-header.market-header.is-scrolled {
+    height: calc(56px + env(safe-area-inset-top, 0px));
+  }
+}
+
+.trip-management {
+  margin: 16px clamp(16px, 4vw, 42px) 32px;
+}
+.trip-management .journey-requirements {
+  margin-inline: 0;
+}
+.trip-management .journey-share-menu > div {
+  top: auto;
+  bottom: 100%;
+}
+@media screen and (max-width: 900px) {
+  .journey-workspace {
+    background:
+      radial-gradient(ellipse at 100% 10%, #c3e2dc, transparent 55%),
+      linear-gradient(145deg, #f8f4e9, #e6eee9 65%, #d3e7e1);
+  }
+  .journey-workspace .journey-cover {
+    position: relative;
+    isolation: isolate;
+    border-radius: 18px;
+    padding: 0;
+    margin: 8px 14px 0;
+    background: #16383d;
+    color: white;
+    height: auto;
+    min-height: 0;
+    overflow: hidden;
+  }
+  .journey-workspace .journey-cover > img {
+    inset: 0 !important;
+    width: 100% !important;
+    height: 100% !important;
+    border-radius: 0;
+    object-fit: cover;
+    object-position: center 50%;
+  }
+  .journey-workspace .journey-cover > div {
+    position: relative;
+    padding: 15px 16px;
+    background: linear-gradient(90deg, #102f38f2, #103338a8 60%, #12373533);
+  }
+  .journey-workspace .journey-cover h1 {
+    margin: 6px 0 0;
+    font: 530 clamp(1.55rem, 6vw, 2rem)/1.12 var(--font-display);
+    color: white;
+  }
+  .journey-workspace .journey-cover .journey-eyebrow {
+    color: #d5f0e4;
+    font: 750 0.6rem/1.4 var(--font-body);
+    letter-spacing: 0.1em;
+  }
+  .journey-workspace .journey-cover p {
+    margin: 4px 0 0;
+    color: white;
+  }
+  .journey-workspace .journey-summary {
+    padding: 4px 14px;
+  }
+  .journey-workspace .journey-summary-facts {
+    margin: 0;
+  }
+  .journey-workspace .journey-summary-facts > span {
+    background: transparent;
+    color: #354d4b;
+  }
+  .journey-workspace .journey-tabs {
+    margin-inline: 14px;
+    border-radius: 14px;
+    background: #ffffff75;
+    border: 1px solid #fff;
+    box-shadow:
+      inset 0 1px 1px white,
+      0 2px 9px #173a3814;
+  }
+  .journey-workspace .journey-tabs button[aria-selected="true"] {
+    background: #214e4c;
+    color: white;
+  }
+  .journey-workspace .journey-mobile-switch button.active {
+    background: #244d4c;
+    color: white;
+  }
+  .journey-workspace .journey-mobile-actions,
+  .mobile-bottom-nav:has(.travel-site-dock) {
+    background: linear-gradient(155deg, #315956ee, #112f38ee 75%);
+    border: 1px solid #73918c;
+    border-radius: 26px;
+    backdrop-filter: blur(18px) saturate(160%);
+    -webkit-backdrop-filter: blur(18px) saturate(160%);
+    box-shadow:
+      inset 0 1px 1px #ffffff88,
+      inset 0 -1px 1px #15373c,
+      0 6px 20px #173c3930;
+  }
+  .journey-workspace .journey-mobile-actions {
+    padding: 5px;
+    margin: 2px 12px max(6px, env(safe-area-inset-bottom));
+    gap: 5px;
+  }
+  .journey-workspace .journey-mobile-actions button {
+    border-radius: 22px;
+    background: transparent;
+    border: 0;
+    color: white;
+    padding: 8px 16px;
+    min-height: 44px;
+  }
+  .journey-workspace .journey-mobile-actions .journey-primary {
+    background: linear-gradient(145deg, #eff8eb, #c6dfd4);
+    color: #183c38;
+  }
+  .mobile-bottom-nav:has(.travel-site-dock) {
+    left: 12px;
+    right: 12px;
+    bottom: max(7px, env(safe-area-inset-bottom));
+  }
+  .mobile-bottom-nav .travel-site-dock {
+    background: none;
+    box-shadow: none;
+    border: none;
+    border-radius: inherit;
+    padding: 4px;
+    gap: 2px;
+    height: 58px;
+  }
+  .travel-site-dock > a,
+  .travel-site-dock > a.primary {
+    margin: 0;
+    background: transparent;
+    color: #edf7f3;
+    border: none;
+    box-shadow: none;
+    gap: 1px;
+    font-size: 0.66rem;
+    font-weight: 650;
+    border-radius: 22px;
+  }
+  .travel-site-dock > a.primary .mobile-nav-icon {
+    margin: 0;
+    background: transparent;
+    box-shadow: none;
+    color: inherit;
+    border: 0;
+    width: 26px;
+    height: 26px;
+  }
+  .travel-site-dock > a.active:not(.primary),
+  .travel-site-dock > a[aria-current="page"] {
+    background: linear-gradient(145deg, #eff8eb, #c6dfd4);
+    color: #163c38;
+    box-shadow: inset 0 1px 1px white;
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .mobile-bottom-nav:has(.travel-site-dock),
+  .journey-workspace .journey-mobile-actions {
+    background: #193c40;
+    backdrop-filter: none;
+  }
+}
+@media print {
+  .trip-management {
+    display: none;
+  }
+}
+
+.journey-cover {
+  position: relative;
+}
+.journey-cover > div {
+  padding-right: 66px;
+}
+.journey-cover .trip-tools-shortcut {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid #ffffff82;
+  border-radius: 50%;
+  color: white;
+  background: linear-gradient(140deg, #486766b8, #143538bd);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow: inset 0 1px 2px #ffffff75;
+}
+@media screen and (max-width: 900px) {
+  .journey-workspace .journey-cover > div {
+    padding-right: 66px;
+  }
+}
+@media print {
+  .trip-tools-shortcut {
+    display: none !important;
+  }
+}

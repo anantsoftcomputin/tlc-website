@@ -4,6 +4,8 @@
 
 Tara is a text-only customer-facing assistant rendered on every public website route. It is hidden from login, shared-itinerary and CRM routes. On mobile it becomes a full-screen chat experience above the primary navigation.
 
+The floating conversation and itinerary planner share current-trip extraction and the conversational provider wrapper (`TLC_ITINERARY_PROVIDER`, otherwise OpenAI when configured unless AI is disabled). Catalogue ranking remains independent. Only user decisions constrain retrieval; the current structured trip context survives the recent-message window and is validated again when carried into the planner. Unsupported named destinations never fall through to unrelated catalogue cards. See the [phone planning implementation record](PLANNER_TARA_FIXES_2026-12-06.md) for UI behavior and verification.
+
 Every turn searches TLC's published destination, trip and hotel CMS. The application—not the language model—creates the visual cards, entity links, images, availability label and grounding IDs. Prices and live availability are never inferred. A request to book, obtain a quote, discuss payment, resolve a complaint or speak to a person opens the CRM handover form.
 
 The handover creates an `ai_concierge` inquiry plus linked customer and lead, applies the configured lead-assignment policy, preserves the transcript summary in the lead requirement and attaches the complete conversation to the lead.

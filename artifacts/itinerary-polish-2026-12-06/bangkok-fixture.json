@@ -1,0 +1,288 @@
+{
+  "id": "00000000-0000-4000-8000-000000000001",
+  "revision": 1,
+  "updatedAt": "2026-12-06T14:00:00Z",
+  "messages": [
+    {
+      "role": "assistant",
+      "content": "Your Bangkok holiday is ready to review."
+    }
+  ],
+  "plan": {
+    "title": "Family Bangkok Escape",
+    "summary": "A family-friendly Bangkok holiday with a mix of interactive attractions, iconic sights, and relaxed evenings by the river. The itinerary balances child-focused fun with classic city highlights so everyone gets a good first taste of Thailand.",
+    "brief": {
+      "destinationSlugs": [
+        "x-bangkok"
+      ],
+      "destinationDetails": [
+        {
+          "slug": "x-bangkok",
+          "name": "Bangkok",
+          "country": "Thailand"
+        }
+      ],
+      "nights": 6,
+      "startDate": "2026-12-26",
+      "rooms": [
+        {
+          "adults": 2,
+          "childrenAges": []
+        }
+      ],
+      "nationality": "IN",
+      "budget": null,
+      "pace": "balanced",
+      "interests": [
+        "family"
+      ],
+      "themes": [],
+      "avoid": [],
+      "mustVisit": [],
+      "language": "English",
+      "amenities": [],
+      "minStars": 3,
+      "includeFlights": false,
+      "notes": ""
+    },
+    "days": [
+      {
+        "id": "day-1",
+        "day": 1,
+        "destinationSlug": "x-bangkok",
+        "title": "Hello, Bangkok",
+        "activities": [
+          {
+            "id": "activity-1-1",
+            "kind": "arrival",
+            "title": "Arrive in Bangkok",
+            "description": "Arrive and settle into your stay in Bangkok. Keep the first part of the day free for your arrival, transfer and check-in; any outing depends on when you reach the hotel.",
+            "planningNote": "Arrive and settle into your stay in Bangkok. Keep the first part of the day free for your arrival, transfer and check-in; any outing depends on when you reach the hotel.",
+            "timeOfDay": "flexible"
+          },
+          {
+            "id": "activity-1-3",
+            "kind": "free_time",
+            "title": "Settle into your stay",
+            "description": "Leave room for a leisurely meal, a quiet walk or time to relax at your stay.",
+            "planningNote": "Leave room for a leisurely meal, a quiet walk or time to relax at your stay.",
+            "timeOfDay": "evening"
+          }
+        ],
+        "overview": "Ease into Bangkok with time to check in, rest, and get your bearings after the journey. If everyone has energy, keep the evening simple with a gentle riverside or mall-based outing rather than a full sightseeing day."
+      },
+      {
+        "id": "day-2",
+        "day": 2,
+        "destinationSlug": "x-bangkok",
+        "title": "Hands-on family fun",
+        "activities": [
+          {
+            "id": "activity-2-1",
+            "kind": "experience",
+            "title": "Children\u2019s Discovery Museum",
+            "description": "Begin with the a sightseeing stop while the day is cool and energy is high. Let the kids spend time on the interactive exhibits first, then move through the outdoor areas at an easy pace.",
+            "planningNote": "Begin with the a sightseeing stop while the day is cool and energy is high. Let the kids spend time on the interactive exhibits first, then move through the outdoor areas at an easy pace.",
+            "timeOfDay": "morning"
+          },
+          {
+            "id": "activity-2-3",
+            "kind": "experience",
+            "title": "Playmondo",
+            "description": "After lunch, continue to a sightseeing stop for a more playful indoor break. It works well as a lighter second stop, especially if you want the afternoon to stay simple for the children.",
+            "planningNote": "After lunch, continue to a sightseeing stop for a more playful indoor break. It works well as a lighter second stop, especially if you want the afternoon to stay simple for the children.",
+            "timeOfDay": "afternoon"
+          },
+          {
+            "id": "activity-2-5",
+            "kind": "free_time",
+            "title": "Time for yourself",
+            "description": "Leave room for a leisurely meal, a quiet walk or time to relax at your stay.",
+            "planningNote": "Leave room for a leisurely meal, a quiet walk or time to relax at your stay.",
+            "timeOfDay": "evening"
+          }
+        ],
+        "overview": "Start with an indoor attraction that gives the children plenty to explore, then keep the rest of the day flexible for food, shopping, or a shorter second stop nearby. This is a good day for easy pacing and low- stress movement around the city."
+      },
+      {
+        "id": "day-3",
+        "day": 3,
+        "destinationSlug": "x-bangkok",
+        "title": "Royal Bangkok and riverside views",
+        "activities": [
+          {
+            "id": "activity-3-1",
+            "kind": "experience",
+            "title": "The Grand Palace",
+            "description": "Visit a sightseeing stop early so you can move through the complex before the day gets too warm and busy. Keep the visit focused and allow enough time for the palace grounds rather than rushing straight through.",
+            "planningNote": "Visit a sightseeing stop early so you can move through the complex before the day gets too warm and busy. Keep the visit focused and allow enough time for the palace grounds rather than rushing straight through.",
+            "timeOfDay": "morning"
+          },
+          {
+            "id": "activity-3-3",
+            "kind": "experience",
+            "title": "The Temple of the Emerald Buddha",
+            "description": "Continue directly to a sightseeing stop while you are already on the same grounds. Seeing it after the palace keeps the sequence efficient and avoids extra travel across the city.",
+            "planningNote": "Continue directly to a sightseeing stop while you are already on the same grounds. Seeing it after the palace keeps the sequence efficient and avoids extra travel across the city.",
+            "timeOfDay": "morning"
+          },
+          {
+            "id": "activity-3-5",
+            "kind": "experience",
+            "title": "Asiatique The Riverfront",
+            "description": "Finish at a sightseeing stop for a more relaxed family evening by the water. You can walk, browse, and choose dinner without needing a packed sightseeing schedule.",
+            "planningNote": "Finish at a sightseeing stop for a more relaxed family evening by the water. You can walk, browse, and choose dinner without needing a packed sightseeing schedule.",
+            "timeOfDay": "evening"
+          },
+          {
+            "id": "activity-3-7",
+            "kind": "free_time",
+            "title": "Time for yourself",
+            "description": "Leave room for a leisurely meal, a quiet walk or time to relax at your stay.",
+            "planningNote": "Leave room for a leisurely meal, a quiet walk or time to relax at your stay.",
+            "timeOfDay": "evening"
+          }
+        ],
+        "overview": "Use the morning for Bangkok\u2019s most important historic landmarks, then leave the afternoon open for a slower rhythm. The day ends well with a riverfront stop where the family can enjoy a more relaxed evening atmosphere."
+      },
+      {
+        "id": "day-4",
+        "day": 4,
+        "destinationSlug": "x-bangkok",
+        "title": "Aquarium and city time",
+        "activities": [
+          {
+            "id": "activity-4-1",
+            "kind": "experience",
+            "title": "SEA LIFE Bangkok",
+            "description": "Start at a sightseeing stop while everyone is fresh and ready for a longer indoor visit. It pairs well with a shopping or lunch break nearby so the day does not feel rushed.",
+            "planningNote": "Start at a sightseeing stop while everyone is fresh and ready for a longer indoor visit. It pairs well with a shopping or lunch break nearby so the day does not feel rushed.",
+            "timeOfDay": "morning"
+          },
+          {
+            "id": "activity-4-3",
+            "kind": "experience",
+            "title": "King Power Mahanakhon",
+            "description": "Head to a sightseeing stop later in the day so the skyline visit feels like a change of pace after the aquarium. If you choose to go up, plan extra time for arrival and the return journey.",
+            "planningNote": "Head to a sightseeing stop later in the day so the skyline visit feels like a change of pace after the aquarium. If you choose to go up, plan extra time for arrival and the return journey.",
+            "timeOfDay": "afternoon"
+          },
+          {
+            "id": "activity-4-5",
+            "kind": "free_time",
+            "title": "Time for yourself",
+            "description": "Leave room for a leisurely meal, a quiet walk or time to relax at your stay.",
+            "planningNote": "Leave room for a leisurely meal, a quiet walk or time to relax at your stay.",
+            "timeOfDay": "evening"
+          }
+        ],
+        "overview": "Today mixes an easy indoor highlight with a central Bangkok stop, which helps keep the pace balanced for the family. It is a good chance to stay mostly in the city core and avoid overloading the day."
+      },
+      {
+        "id": "day-5",
+        "day": 5,
+        "destinationSlug": "x-bangkok",
+        "title": "Animals and interactive adventures",
+        "activities": [
+          {
+            "id": "activity-5-1",
+            "kind": "experience",
+            "title": "Safari World",
+            "description": "Spend the morning at a sightseeing stop so you have the best chance to enjoy the full experience at an unhurried pace. It is a better fit as the main outing of the day than as a quick add-on.",
+            "planningNote": "Spend the morning at a sightseeing stop so you have the best chance to enjoy the full experience at an unhurried pace. It is a better fit as the main outing of the day than as a quick add-on.",
+            "timeOfDay": "morning"
+          },
+          {
+            "id": "activity-5-3",
+            "kind": "experience",
+            "title": "Jurassic World: The Experience Bangkok",
+            "description": "If everyone still has energy, head to a sightseeing stop for a more playful second stop. Keep it later in the day so you can decide after lunch whether the family wants to continue.",
+            "planningNote": "If everyone still has energy, head to a sightseeing stop for a more playful second stop. Keep it later in the day so you can decide after lunch whether the family wants to continue.",
+            "timeOfDay": "afternoon"
+          },
+          {
+            "id": "activity-5-5",
+            "kind": "free_time",
+            "title": "Time for yourself",
+            "description": "Leave room for a leisurely meal, a quiet walk or time to relax at your stay.",
+            "planningNote": "Leave room for a leisurely meal, a quiet walk or time to relax at your stay.",
+            "timeOfDay": "evening"
+          }
+        ],
+        "overview": "This day is built for the children, with a larger-scale attraction that gives the family plenty to do together. Keep the evening open afterwards so the pace stays comfortable rather than overpacked."
+      },
+      {
+        "id": "day-6",
+        "day": 6,
+        "destinationSlug": "x-bangkok",
+        "title": "Markets, skyline and a final family evening",
+        "activities": [
+          {
+            "id": "activity-6-1",
+            "kind": "experience",
+            "title": "Chinatown Bangkok (Yaowarat)",
+            "description": "Walk through a sightseeing stop when the family is ready for a lively food-and-street atmosphere. Keep the visit flexible so you can pause often and decide how long everyone wants to stay.",
+            "planningNote": "Walk through a sightseeing stop when the family is ready for a lively food-and-street atmosphere. Keep the visit flexible so you can pause often and decide how long everyone wants to stay.",
+            "timeOfDay": "afternoon"
+          },
+          {
+            "id": "activity-6-3",
+            "kind": "experience",
+            "title": "Asiatique Sky",
+            "description": "End with a sightseeing stop after dark for a clear final-night viewpoint over the river. It gives the trip a memorable finish without adding a complicated transfer.",
+            "planningNote": "End with a sightseeing stop after dark for a clear final-night viewpoint over the river. It gives the trip a memorable finish without adding a complicated transfer.",
+            "timeOfDay": "evening"
+          },
+          {
+            "id": "activity-6-5",
+            "kind": "free_time",
+            "title": "Time for yourself",
+            "description": "Leave room for a leisurely meal, a quiet walk or time to relax at your stay.",
+            "planningNote": "Leave room for a leisurely meal, a quiet walk or time to relax at your stay.",
+            "timeOfDay": "evening"
+          }
+        ],
+        "overview": "Use the last full day for a mix of easy walking, city views, and a lively final dinner area. This leaves room to enjoy Bangkok without squeezing in too many separate stops."
+      },
+      {
+        "id": "day-7",
+        "day": 7,
+        "destinationSlug": "x-bangkok",
+        "title": "One last look, then home",
+        "activities": [
+          {
+            "id": "activity-7-1",
+            "kind": "departure",
+            "title": "Time to head home",
+            "description": "Keep your departure flexible until flights and transfers are confirmed.",
+            "planningNote": "Keep your departure flexible until flights and transfers are confirmed.",
+            "timeOfDay": "flexible"
+          }
+        ]
+      }
+    ],
+    "design": {
+      "routeReason": "All 6 nights are kept in Bangkok to avoid unnecessary hotel changes and to make family logistics simpler over a short trip. This gives enough time to mix major landmarks with indoor, child-friendly stops while keeping evenings flexible for rest or riverfront time.",
+      "travelNotes": [
+        "Check transfer times carefully if you plan to move between the main hotel area, the old town, and the riverfront on the same day; Bangkok traffic can make short distances take longer than expected.",
+        "Family attraction timings and ticket arrangements should be confirmed before departure, especially for the late December period.",
+        "If you want to add a day outside the city, we can discuss whether that should replace one of the sightseeing days rather than being added on top."
+      ],
+      "extras": [
+        {
+          "title": "Family room or connected rooms request",
+          "description": "Ask for a family-friendly room setup with enough space for 2 adults and 2 children, or connected rooms if available."
+        },
+        {
+          "title": "Child-friendly private transfer request",
+          "description": "Request private airport and sightseeing transfers sized for a family of four to reduce waiting and simplify logistics."
+        },
+        {
+          "title": "Early dinner reservation request",
+          "description": "Ask for a couple of early, child-friendly dinner reservations on evenings when you want to keep the day easy."
+        }
+      ],
+      "stays": []
+    }
+  }
+}

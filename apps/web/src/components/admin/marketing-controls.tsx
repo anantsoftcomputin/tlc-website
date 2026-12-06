@@ -2,7 +2,6 @@
 
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent, type ReactNode } from "react";
-import { httpsCallable } from "firebase/functions";
 import {
   AlertTriangle,
   Check,
@@ -12,7 +11,7 @@ import {
   Send,
   Sparkles,
 } from "lucide-react";
-import { getFirebaseFunctions } from "@/lib/firebase/client";
+import { adminCallable } from "@/lib/firebase/client";
 
 function message(error: unknown) {
   return error instanceof Error
@@ -41,7 +40,7 @@ export function MarketingAction({
     setBusy(true);
     setError("");
     try {
-      await httpsCallable(getFirebaseFunctions(), name)(data);
+      await adminCallable(name)(data);
       router.refresh();
     } catch (cause) {
       setError(message(cause));
@@ -84,10 +83,7 @@ export function OfferBuilder() {
     setError("");
     const form = new FormData(event.currentTarget);
     try {
-      await httpsCallable(
-        getFirebaseFunctions(),
-        "saveMarketingOffer",
-      )({
+      await adminCallable("saveMarketingOffer")({
         title: form.get("title"),
         type: form.get("type"),
         destinations: String(form.get("destinations") || "")
@@ -261,10 +257,7 @@ export function CampaignBuilder({
     const trigger = String(form.get("trigger"));
     const sendAt = String(form.get("sendAt") || "");
     try {
-      await httpsCallable(
-        getFirebaseFunctions(),
-        "saveMarketingCampaign",
-      )({
+      await adminCallable("saveMarketingCampaign")({
         offerId: form.get("offerId"),
         name: form.get("name"),
         channel: form.get("channel"),

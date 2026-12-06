@@ -1,11 +1,10 @@
 "use client";
 
 import type { FinancePeriod } from "@tlc/shared";
-import { httpsCallable } from "firebase/functions";
 import { CalendarCheck } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { getFirebaseFunctions } from "@/lib/firebase/client";
+import { adminCallable } from "@/lib/firebase/client";
 
 export function FinancePeriodControls({
   periods,
@@ -21,7 +20,7 @@ export function FinancePeriodControls({
     setBusy(true);
     setError(undefined);
     try {
-      await httpsCallable(getFirebaseFunctions(), name)(data);
+      await adminCallable(name)(data);
       router.refresh();
     } catch (caught) {
       setError(

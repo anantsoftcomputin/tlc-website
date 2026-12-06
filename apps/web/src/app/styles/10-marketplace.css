@@ -508,7 +508,7 @@
   grid-template-columns: repeat(4, 1fr);
   gap: 14px;
 }
-.market-destination-grid > a {
+:is(.market-destination-grid > a, .market-destination-grid > .destination-idea-card > a) {
   position: relative;
   height: 245px;
   overflow: hidden;
@@ -519,13 +519,13 @@
   object-fit: cover;
   transition: transform 0.45s var(--ease-out);
 }
-.market-destination-grid > a::after {
+:is(.market-destination-grid > a, .market-destination-grid > .destination-idea-card > a)::after {
   content: "";
   position: absolute;
   inset: 40% 0 0;
   background: linear-gradient(transparent, rgba(0, 0, 0, 0.72));
 }
-.market-destination-grid > a:hover img {
+:is(.market-destination-grid > a, .market-destination-grid > .destination-idea-card > a):hover img {
   transform: scale(1.05);
 }
 .market-destination-grid span {
@@ -953,25 +953,25 @@
   grid-template-columns: repeat(3, 1fr);
   gap: 22px;
 }
-.market-destination-catalogue > a {
+:is(.market-destination-catalogue > a, .market-destination-catalogue > .destination-idea-card > a) {
   overflow: hidden;
   border: 1px solid #ddd;
   border-radius: 9px;
   background: #fff;
   transition: 0.25s ease;
 }
-.market-destination-catalogue > a:hover {
+:is(.market-destination-catalogue > a, .market-destination-catalogue > .destination-idea-card > a):hover {
   transform: translateY(-3px);
   box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
 }
-.market-destination-catalogue > a > div {
+:is(.market-destination-catalogue > a, .market-destination-catalogue > .destination-idea-card > a) > div {
   position: relative;
   height: 220px;
 }
 .market-destination-catalogue img {
   object-fit: cover;
 }
-.market-destination-catalogue > a > div > span {
+:is(.market-destination-catalogue > a, .market-destination-catalogue > .destination-idea-card > a) > div > span {
   position: absolute;
   left: 12px;
   top: 12px;
@@ -1250,7 +1250,7 @@
     grid-template-columns: 1fr 1fr;
     gap: 9px;
   }
-  .market-destination-grid > a {
+  :is(.market-destination-grid > a, .market-destination-grid > .destination-idea-card > a) {
     height: 190px;
   }
   .market-destination-grid b {
@@ -1364,11 +1364,11 @@
     grid-template-columns: 1fr;
     gap: 15px;
   }
-  .market-destination-catalogue > a {
+  :is(.market-destination-catalogue > a, .market-destination-catalogue > .destination-idea-card > a) {
     display: grid;
     grid-template-columns: 42% 1fr;
   }
-  .market-destination-catalogue > a > div {
+  :is(.market-destination-catalogue > a, .market-destination-catalogue > .destination-idea-card > a) > div {
     height: 100%;
     min-height: 230px;
   }

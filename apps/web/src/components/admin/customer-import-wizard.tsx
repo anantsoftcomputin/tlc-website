@@ -5,8 +5,7 @@ import { ArrowLeft, ArrowRight, Check, FileSpreadsheet, LoaderCircle, ShieldChec
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { readSheet } from "read-excel-file/browser";
-import { httpsCallable } from "firebase/functions";
-import { getFirebaseFunctions } from "@/lib/firebase/client";
+import { adminCallable } from "@/lib/firebase/client";
 import type { CustomerImportResult, CustomerImportReview } from "@/repositories/interfaces/customer-repository";
 
 type DataRow = Record<string, ImportCell>;
@@ -80,7 +79,7 @@ export function CustomerImportWizard() {
     if (!mapping.name || !mapping.phone) { setError("Map the customer name and phone columns."); return; }
     setBusy(true); setError("");
     try {
-      const call = httpsCallable(getFirebaseFunctions(), "previewCustomerImport");
+      const call = adminCallable("previewCustomerImport");
       const response = await call({ fileName, mapping, rows, defaults: { source: "customer-import", ownerUid: "session", consent } });
       const next = response.data as CustomerImportReview; setReview(next);
       setDecisions(Object.fromEntries(next.rows.map(({ normalized, candidates }) => {
@@ -99,7 +98,7 @@ export function CustomerImportWizard() {
   async function commit() {
     if (!review) return; setBusy(true); setError("");
     try {
-      const call = httpsCallable(getFirebaseFunctions(), "commitCustomerImport");
+      const call = adminCallable("commitCustomerImport");
       const response = await call({ importId: review.importId, decisions: Object.values(decisions) }); setResult(response.data as CustomerImportResult);
     } catch (cause) { setError(cause instanceof Error ? cause.message : "Import could not be completed."); }
     finally { setBusy(false); }

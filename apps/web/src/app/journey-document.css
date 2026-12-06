@@ -65,7 +65,7 @@
 }
 .journey-document {
   background: white;
-  font: 15px/1.75 var(--body);
+  font: 14px/1.6 var(--body);
   color: #392e39;
   overflow-wrap: anywhere;
 }
@@ -83,7 +83,7 @@
   font: 500 clamp(25px, 4vw, 35px)/1.25 var(--display);
   letter-spacing: -0.035em;
   color: #482136;
-  margin: 8px 0 24px;
+  margin: 5px 0 14px;
 }
 .journey-document h3 {
   font: 700 18px/1.4 var(--body);
@@ -101,7 +101,7 @@
   text-decoration: none;
 }
 .document-brand {
-  padding: 32px 40px;
+  padding: 20px 32px;
   display: flex;
   flex-wrap: wrap;
   gap: 20px;
@@ -120,7 +120,7 @@
 }
 .document-cover-visual {
   position: relative;
-  min-height: 420px;
+  min-height: 240px;
   display: flex;
   align-items: flex-end;
   background: linear-gradient(135deg, #352638, #8e526b 65%, #ceb4c8);
@@ -133,6 +133,9 @@
   height: 100%;
   object-fit: cover;
 }
+.document-cover-visual.is-text-only {
+  min-height: 160px;
+}
 .document-cover-shade {
   position: absolute;
   inset: 0;
@@ -140,7 +143,7 @@
 }
 .document-cover-copy {
   position: relative;
-  padding: 44px 40px;
+  padding: 28px 32px;
   color: white;
 }
 .document-cover-copy > span {
@@ -160,7 +163,7 @@
   font-size: 15px;
 }
 .document-cover-details {
-  padding: 26px 40px;
+  padding: 18px 32px;
   display: grid;
   grid-template-columns: 1fr 1.5fr 1fr;
   gap: 20px;
@@ -186,7 +189,7 @@
   line-height: 1.65;
 }
 .document-intro {
-  padding: 36px 40px;
+  padding: 22px 32px;
 }
 .document-intro p {
   font-size: 15px;
@@ -196,13 +199,13 @@
   flex-wrap: wrap;
   justify-content: space-between;
   gap: 16px;
-  padding: 22px 40px;
+  padding: 12px 32px;
   border-top: 1px solid #ece5ec;
   color: #816879;
   font-size: 11px;
 }
 .document-section {
-  padding: 36px 40px;
+  padding: 22px 32px;
   border-top: 1px solid #ece5ec;
 }
 .document-route {
@@ -211,9 +214,9 @@
 .document-route ol {
   list-style: none;
   padding: 0;
-  margin: 28px 0;
+  margin: 16px 0;
   display: grid;
-  gap: 22px;
+  gap: 14px;
 }
 .document-route li {
   position: relative;
@@ -253,8 +256,8 @@
   border: 1px solid #e7dde8;
 }
 .document-day {
-  margin-top: 30px;
-  padding-top: 26px;
+  margin-top: 18px;
+  padding-top: 16px;
   border-top: 1px solid #e8e0e8;
 }
 .document-day > header {
@@ -285,23 +288,27 @@
   margin-top: 16px !important;
 }
 .document-activities {
-  margin-top: 20px;
+  margin-top: 12px;
 }
 .document-activity {
   display: grid;
   grid-template-columns: 95px minmax(0, 1fr);
   gap: 18px;
-  padding: 13px 0;
+  padding: 9px 0;
 }
 .document-activity > span {
   text-transform: capitalize;
   font-size: 11px;
   color: #956e86;
 }
+.document-activity-day {
+  display: none;
+  font: inherit;
+}
 .document-activity p {
   margin-top: 4px;
   font-size: 13px;
-  line-height: 1.8;
+  line-height: 1.6;
 }
 .document-overnight {
   margin-top: 12px !important;
@@ -327,15 +334,15 @@
   margin-top: 4px;
   font-size: 13px;
 }
-.document-conditions > div {
-  margin-top: 20px;
+.document-conditions-list > div {
+  margin-top: 12px;
 }
 .document-conditions h3 {
   font-size: 14px;
 }
 .document-conditions p {
   font-size: 12px;
-  line-height: 1.85;
+  line-height: 1.6;
 }
 .document-contact {
   background: linear-gradient(125deg, #f5e9ef, #f0eef8 65%, #edf4f3);
@@ -346,8 +353,8 @@
 .document-contact-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 24px;
-  margin: 28px 0;
+  gap: 18px;
+  margin: 16px 0;
 }
 .document-contact-grid > div {
   display: grid;
@@ -432,7 +439,7 @@
 @media print {
   @page {
     size: A4;
-    margin: 14mm 14mm 18mm;
+    margin: 12mm 14mm 16mm;
     @bottom-left {
       content: "TLC HOLIDAYS  ·  tlcholidays.in  ·  +91 89488 88873";
       font:
@@ -471,54 +478,88 @@
     box-shadow: none;
   }
   .journey-document {
-    font-size: 10.5pt;
-    line-height: 1.7;
+    font-size: 10pt;
+    line-height: 1.5;
     print-color-adjust: exact;
     -webkit-print-color-adjust: exact;
   }
   .journey-document h2 {
-    font-size: 25pt;
+    font-size: 18pt;
+    margin: 3px 0 10px;
+    line-height: 1.2;
+  }
+  .journey-document h3 {
+    font-size: 12pt;
   }
   .document-cover {
-    break-after: page;
+    break-after: auto;
   }
   .document-brand {
-    padding: 6mm 0 8mm;
+    padding: 1mm 0 5mm;
+  }
+  .document-brand img {
+    width: 120px;
   }
   .document-cover-visual {
-    min-height: 110mm;
+    min-height: 48mm;
+  }
+  .document-cover-visual.is-text-only {
+    min-height: 30mm;
   }
   .document-cover-copy {
-    padding: 10mm;
+    padding: 4mm 6mm;
   }
   .document-cover-copy h1 {
-    font-size: 35pt;
+    font-size: 26pt;
+    margin: 6px 0;
+  }
+  .document-cover-copy > span {
+    display: none;
   }
   .document-cover-details {
-    padding: 7mm 5mm;
+    padding: 3mm 5mm;
+    gap: 4mm;
     grid-template-columns: 1fr 1.5fr 1fr;
   }
   .document-cover-details > div:nth-child(2) {
     grid-column: auto;
     grid-row: auto;
   }
+  .document-cover-details b {
+    font-size: 9pt;
+  }
   .document-intro {
-    padding: 8mm 0;
+    padding: 3mm 0;
+  }
+  .document-intro p {
+    font-size: 10pt;
+    margin-top: 6px;
+  }
+  .document-intro > .document-eyebrow,
+  .document-route > header > .document-eyebrow {
+    display: none;
   }
   .document-cover-foot {
-    padding: 5mm 0;
+    display: none;
   }
   .document-section {
-    padding: 8mm 0;
+    padding: 3mm 0 0;
+    margin-top: 3mm;
+  }
+  .document-section-heading {
+    break-inside: avoid;
+    break-after: avoid;
   }
   .document-route {
-    padding: 8mm;
+    padding: 3mm 5mm;
     border: 1px solid #e9dfea;
+    break-inside: avoid;
   }
   .document-route ol {
     display: flex;
     flex-wrap: wrap;
-    gap: 8mm;
+    gap: 4mm;
+    margin: 6px 0;
   }
   .document-route li {
     flex: 1 1 40mm;
@@ -526,66 +567,158 @@
   .document-route li::after {
     display: none;
   }
+  .document-route li h3 {
+    font-size: 11pt;
+  }
+  .document-route li p {
+    font-size: 9pt;
+  }
   .document-route-reason {
-    font-size: 10pt;
+    font-size: 9.5pt;
+    padding: 0;
+    border: 0;
+    background: none;
   }
+  /* Flow long days between pages; keep headings and individual visits readable. */
   .document-day {
-    break-inside: avoid;
-    margin-top: 20px;
-    padding-top: 18px;
+    break-inside: auto;
+    margin-top: 10px;
+    padding-top: 10px;
   }
-  .document-day > header,
-  .document-day-overview,
-  .document-activity,
-  .document-note,
-  .document-conditions > div,
-  .document-overnight {
+  .document-day > header {
+    gap: 12px;
     break-inside: avoid;
+    break-after: avoid;
   }
-  .document-day > header,
-  .journey-document h2,
-  .journey-document h3,
-  .journey-document h4,
-  .document-eyebrow {
+  .document-day > header > span {
+    padding: 5px 8px;
+    font-size: 8pt;
+  }
+  .document-day > header h3 {
+    font-size: 13pt;
+  }
+  .document-day > header p {
+    font-size: 8pt;
+  }
+  .document-day-overview {
+    margin-top: 6px !important;
+    font-size: 9.5pt;
+    break-inside: avoid;
+    break-after: avoid;
+  }
+  .document-activities {
+    margin-top: 6px;
     break-after: avoid;
   }
   .document-activity {
-    grid-template-columns: 24mm minmax(0, 1fr);
-    gap: 5mm;
-    padding-block: 8px;
+    grid-template-columns: 22mm minmax(0, 1fr);
+    gap: 4mm;
+    padding-block: 4px;
+    break-inside: avoid;
   }
-  .document-activity p {
+  .document-activity:last-child {
+    break-after: avoid;
+  }
+  .document-activity > span {
+    font-size: 8pt;
+  }
+  .document-activity-day {
+    display: inline;
+  }
+  .document-activity h4 {
     font-size: 10pt;
   }
-  .document-finishing-touches > div {
-    break-inside: avoid;
-    margin-block: 18px;
+  .document-activity p {
+    font-size: 9.5pt;
+    line-height: 1.45;
+    margin-top: 3px;
   }
-  .document-conditions {
-    break-before: auto;
+  .document-overnight {
+    margin-top: 6px !important;
+    padding: 6px 10px;
+    font-size: 8pt;
+    break-inside: avoid;
+    break-before: avoid;
+  }
+  .document-finishing-touches > div {
+    break-inside: auto;
+    margin-block: 12px;
+  }
+  .document-finishing-touches h3 {
+    break-after: avoid;
+  }
+  .document-finishing-touches li {
+    font-size: 9.5pt;
+    margin-bottom: 5px;
+    break-inside: avoid;
+  }
+  .document-note {
+    padding-block: 8px;
+    break-inside: avoid;
+  }
+  .document-note p {
+    font-size: 9.5pt;
+    line-height: 1.5;
+  }
+  .document-conditions-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px 20px;
+  }
+  .document-conditions-list > div {
+    margin: 0;
+    break-inside: avoid;
+  }
+  .document-conditions h3 {
+    font-size: 9pt;
+    margin-bottom: 4px;
   }
   .document-conditions p {
-    font-size: 9pt;
+    font-size: 8.5pt;
+    line-height: 1.5;
+  }
+  .document-conditions > header > p {
+    margin: 0 0 10px;
   }
   .document-contact {
-    margin-top: 6mm;
-    padding: 8mm;
+    margin-top: 5mm;
+    padding: 5mm;
     break-inside: avoid;
   }
   .document-contact h2 {
-    font-size: 23pt;
+    font-size: 17pt;
+  }
+  .document-contact > p {
+    font-size: 9pt;
   }
   .document-contact-grid {
-    grid-template-columns: 1fr 1fr;
-    gap: 5mm;
+    grid-template-columns: 1fr 1fr 1.3fr;
+    gap: 4mm;
+    margin: 12px 0;
+  }
+  .document-contact-grid > div:last-child {
+    grid-column: auto;
   }
   .document-contact-grid a,
   .document-contact-grid address {
-    font-size: 9pt;
+    font-size: 8.5pt;
+    line-height: 1.5;
+  }
+  .document-contact footer {
+    padding-top: 10px;
+  }
+  .document-contact footer img {
+    width: 95px;
+  }
+  .document-contact footer span {
+    font-size: 8pt;
   }
   .journey-document p,
   .journey-document li {
-    orphans: 3;
-    widows: 3;
+    orphans: 2;
+    widows: 2;
+  }
+  .document-eyebrow {
+    font-size: 7pt;
   }
 }

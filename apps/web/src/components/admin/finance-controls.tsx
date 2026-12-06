@@ -1,11 +1,10 @@
 "use client";
 
 import type { LedgerEntry, SupplierSettlement } from "@tlc/shared";
-import { httpsCallable } from "firebase/functions";
 import { BadgeCheck, Banknote, CircleX, Send } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { getFirebaseFunctions } from "@/lib/firebase/client";
+import { adminCallable } from "@/lib/firebase/client";
 
 function errorMessage(error: unknown) {
   return error instanceof Error
@@ -37,7 +36,7 @@ export function FinanceControls({
     setBusy(key);
     setError(undefined);
     try {
-      await httpsCallable(getFirebaseFunctions(), name)(data);
+      await adminCallable(name)(data);
       router.refresh();
     } catch (caught) {
       setError(errorMessage(caught));

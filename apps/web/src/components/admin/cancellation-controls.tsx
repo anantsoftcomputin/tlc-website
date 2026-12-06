@@ -1,11 +1,10 @@
 "use client";
 
 import type { Booking, CancellationRequest } from "@tlc/shared";
-import { httpsCallable } from "firebase/functions";
 import { BadgeCheck, CircleX, RotateCcw } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { getFirebaseFunctions } from "@/lib/firebase/client";
+import { adminCallable } from "@/lib/firebase/client";
 
 export function CancellationControls({
   bookings,
@@ -29,7 +28,7 @@ export function CancellationControls({
     setBusy(key);
     setError(undefined);
     try {
-      await httpsCallable(getFirebaseFunctions(), name)(data);
+      await adminCallable(name)(data);
       router.refresh();
     } catch (caught) {
       setError(

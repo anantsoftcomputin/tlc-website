@@ -78,7 +78,9 @@ export function ContentEditor({
         ? `/destinations/${value(initial, "slug")}`
         : collection === "travelStyles"
           ? `/holidays/${value(initial, "slug")}`
-          : "";
+          : collection === "hotels"
+            ? `/hotels/${value(initial, "slug")}`
+            : "";
 
   async function upload() {
     if (readOnly) return;

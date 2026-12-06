@@ -1,0 +1,231 @@
+{
+  "routes": [
+    {
+      "path": "/admin/alerts",
+      "heading": "Alerts centre"
+    },
+    {
+      "path": "/admin/audit",
+      "heading": "Audit trail"
+    },
+    {
+      "path": "/admin/bookings/qa-feature-review",
+      "heading": "Feature Review Traveller"
+    },
+    {
+      "path": "/admin/bookings",
+      "heading": "Bookings"
+    },
+    {
+      "path": "/admin/communications/emails",
+      "heading": "Every message. A little more TLC."
+    },
+    {
+      "path": "/admin/communications",
+      "heading": "Communications centre"
+    },
+    {
+      "path": "/admin/content/destinations/qa-feature-review",
+      "heading": "Review destination"
+    },
+    {
+      "path": "/admin/content/trips/qa-feature-review",
+      "heading": "Review holiday"
+    },
+    {
+      "path": "/admin/content/hotels/qa-feature-review",
+      "heading": "Review destination"
+    },
+    {
+      "path": "/admin/content/travelStyles/qa-feature-review",
+      "heading": "Review destination"
+    },
+    {
+      "path": "/admin/content/tripCategories/qa-feature-review",
+      "heading": "Review destination"
+    },
+    {
+      "path": "/admin/content/destinations/new",
+      "heading": "New destination"
+    },
+    {
+      "path": "/admin/content/trips/new",
+      "heading": "New tour package"
+    },
+    {
+      "path": "/admin/content/hotels/new",
+      "heading": "New hotel"
+    },
+    {
+      "path": "/admin/content/travelStyles/new",
+      "heading": "New holiday style"
+    },
+    {
+      "path": "/admin/content/tripCategories/new",
+      "heading": "New category"
+    },
+    {
+      "path": "/admin/content/destinations",
+      "heading": "Destinations"
+    },
+    {
+      "path": "/admin/content/trips",
+      "heading": "Tours & packages"
+    },
+    {
+      "path": "/admin/content/hotels",
+      "heading": "Hotels & resorts"
+    },
+    {
+      "path": "/admin/content/travelStyles",
+      "heading": "Holiday styles"
+    },
+    {
+      "path": "/admin/content/tripCategories",
+      "heading": "Categories"
+    },
+    {
+      "path": "/admin/content",
+      "heading": "Travel catalogue"
+    },
+    {
+      "path": "/admin/content/suppliers",
+      "heading": "TBO catalogue"
+    },
+    {
+      "path": "/admin/conversations/qa-feature-review",
+      "heading": "Read-only audit thread"
+    },
+    {
+      "path": "/admin/conversations",
+      "heading": "Conversation inbox"
+    },
+    {
+      "path": "/admin/crm/inbound-phone-1796577047793",
+      "heading": "Bangkok — Feature Review Traveller"
+    },
+    {
+      "path": "/admin/crm/new",
+      "heading": "Create a lead"
+    },
+    {
+      "path": "/admin/crm",
+      "heading": "Lead pipeline"
+    },
+    {
+      "path": "/admin/customers/inbound-phone-1796577047793",
+      "heading": "Feature Review Traveller"
+    },
+    {
+      "path": "/admin/customers/import",
+      "heading": "Import customers"
+    },
+    {
+      "path": "/admin/customers",
+      "heading": "Customer directory"
+    },
+    {
+      "path": "/admin/dispatch",
+      "heading": "Dispatch queue"
+    },
+    {
+      "path": "/admin/employee",
+      "heading": "Make today a great travel day."
+    },
+    {
+      "path": "/admin/finance/documents/qa-feature-review",
+      "heading": "AUDIT-PRIVATE-INVOICE"
+    },
+    {
+      "path": "/admin/finance",
+      "heading": "Finance control centre"
+    },
+    {
+      "path": "/admin/inquiries",
+      "heading": "Inquiry inbox"
+    },
+    {
+      "path": "/admin/inventory",
+      "heading": "Live inventory"
+    },
+    {
+      "path": "/admin/management",
+      "heading": "Business performance"
+    },
+    {
+      "path": "/admin/marketing/campaigns",
+      "heading": "Campaign operations"
+    },
+    {
+      "path": "/admin/marketing/models",
+      "heading": "Model health & registry"
+    },
+    {
+      "path": "/admin/marketing/offers",
+      "heading": "Offer control room"
+    },
+    {
+      "path": "/admin/marketing",
+      "heading": "Marketing intelligence"
+    },
+    {
+      "path": "/admin/marketing/propensity",
+      "heading": "Propensity explorer"
+    },
+    {
+      "path": "/admin/owner",
+      "heading": "The whole journey, in view."
+    },
+    {
+      "path": "/admin",
+      "heading": "The whole journey, in view."
+    },
+    {
+      "path": "/admin/payments",
+      "heading": "Payments"
+    },
+    {
+      "path": "/admin/quotes/q8oiE1vQIn3jR7jfZvNX",
+      "heading": "Bangkok — Feature Review Traveller"
+    },
+    {
+      "path": "/admin/quotes/new",
+      "heading": "Build a travel quote"
+    },
+    {
+      "path": "/admin/quotes",
+      "heading": "Quotes"
+    },
+    {
+      "path": "/admin/settings/leads",
+      "heading": "Lead assignment"
+    },
+    {
+      "path": "/admin/settings/persona",
+      "heading": "Persona studio"
+    },
+    {
+      "path": "/admin/settings/personalization",
+      "heading": "Personal travel pricing"
+    },
+    {
+      "path": "/admin/support/qa-feature-review",
+      "heading": "Airport pickup"
+    },
+    {
+      "path": "/admin/support",
+      "heading": "Client support"
+    },
+    {
+      "path": "/admin/team",
+      "heading": "Your TLC team"
+    }
+  ],
+  "checks": [
+    "Browser sign-in, staff lead capture, customer creation and quote draft persisted through Functions",
+    "Public catalogue publish, destination, trip, hotel and style pages, and Storage media download",
+    "Concurrent persona edits saved as distinct audited versions",
+    "Finance CSV, persona version, lead assignment settings, catalogue archive and public removal"
+  ],
+  "errors": []
+}

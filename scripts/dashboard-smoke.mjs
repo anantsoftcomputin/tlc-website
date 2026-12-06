@@ -587,19 +587,19 @@ try {
     if (role === "owner") {
       await page.goto(`${base}/admin/finance`);
       assert.match(
-        await page.locator(".finance-kpi-grid").innerText(),
+        await page.locator(".finance-kpi-grid:visible").innerText(),
         /INR 10,000/,
       );
       assert.doesNotMatch(
-        await page.locator(".finance-kpi-grid").innerText(),
+        await page.locator(".finance-kpi-grid:visible").innerText(),
         /11,000/,
       );
-      await page.getByLabel("Reporting currency").selectOption("USD");
+      await page.getByRole("combobox", { name: /Reporting currency/ }).selectOption("USD");
       await page
         .getByRole("button", { name: "Show currency", exact: true })
         .click();
       assert.match(
-        await page.locator(".finance-kpi-grid").innerText(),
+        await page.locator(".finance-kpi-grid:visible").innerText(),
         /USD 1,000/,
       );
       const csv = await context.request.get(

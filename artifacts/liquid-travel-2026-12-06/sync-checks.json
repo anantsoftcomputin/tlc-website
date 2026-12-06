@@ -1,0 +1,10 @@
+{
+  "checks": [
+    "Concurrent edits offer an explicit account-copy recovery",
+    "Keeping a device copy uses the current server revision",
+    "Clearing text and withdrawing sharing replace the old cloud content",
+    "Deleting during the first save does not resurrect a shared note",
+    "Sign-out removes account notes from view; guest import is explicit and scoped to the new account"
+  ],
+  "errors": []
+}

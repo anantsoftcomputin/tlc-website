@@ -9,7 +9,11 @@ const ORG_ID = process.env.TLC_ORG_ID || "tlc-vacations";
 async function published<T>(collection: string): Promise<T[]> {
   if (!isFirebaseAdminConfigured) return [];
   const snapshot = await getAdminFirestore().collection(collection).where("orgId", "==", ORG_ID).where("status", "==", "published").get();
-  return snapshot.docs.map((document) => ({ id: document.id, ...document.data() }) as T).sort((a, b) => {
+  // Supplier inventory can share a collection with CMS records. Only routable records belong in the public catalogue.
+  return snapshot.docs.filter((document) => {
+    const slug = document.get("slug");
+    return typeof slug === "string" && slug.trim().length > 0;
+  }).map((document) => ({ id: document.id, ...document.data() }) as T).sort((a, b) => {
     const left = (a as { sortOrder?: number }).sortOrder ?? 100;
     const right = (b as { sortOrder?: number }).sortOrder ?? 100;
     return left - right;
@@ -33,7 +37,7 @@ const loadPublicContent = unstable_cache(async () => {
     if (isFirebaseAdminConfigured) throw error;
     return { destinations: fallbackDestinations, trips: fallbackTrips, styles: fallbackStyles, hotels: [] as HotelContent[], categories: [] as TripCategoryContent[] };
   }
-}, ["tlc-public-content", ORG_ID], { revalidate: 300, tags: ["public-content"] });
+}, ["tlc-public-content-v2", ORG_ID], { revalidate: 300, tags: ["public-content"] });
 
 type PublicContent = Awaited<ReturnType<typeof loadPublicContent>>;
 let lastGood: PublicContent | undefined;

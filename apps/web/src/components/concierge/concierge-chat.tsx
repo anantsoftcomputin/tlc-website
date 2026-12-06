@@ -1,4 +1,5 @@
 "use client";
+import { flushTravelNotes } from "@/components/notes/travel-notebook";
 import { publicRequestHeaders } from "@/lib/firebase/client";
 
 import Image from "next/image";
@@ -14,10 +15,12 @@ import {
   UserRound,
   X,
 } from "lucide-react";
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ConciergeCards } from "./concierge-cards";
 import { ConciergeHandover } from "./concierge-handover";
 import type { ConciergeResponse, DisplayMessage } from "./concierge-types";
+import { TravelComposer } from "../journey/travel-composer";
+import type { JourneyBrief } from "@tlc/shared";
 
 const greeting: DisplayMessage = {
   id: "welcome",
@@ -39,15 +42,42 @@ export function ConciergeChat({
   const router = useRouter();
   const [open, setOpen] = useState(embedded);
   const [sessionId, setSessionId] = useState("");
+  const [sessionAttempt, setSessionAttempt] = useState(0);
+  const [tripContext, setTripContext] = useState<Partial<JourneyBrief>>();
+  const [mobile, setMobile] = useState(false);
   const [messages, setMessages] = useState<DisplayMessage[]>([greeting]);
   const [suggestions, setSuggestions] = useState(starterPrompts);
   const [handover, setHandover] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [busyLabel, setBusyLabel] = useState(
+    "Tara is working on your request…",
+  );
+  const sending = useRef(false);
   const [error, setError] = useState("");
   const [draft, setDraft] = useState("");
   const [confirmedMessages, setConfirmedMessages] = useState<string[]>([]);
   const [feedback, setFeedback] = useState<number | null>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
+  const panelRef = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    const media = window.matchMedia("(max-width: 700px)");
+    const update = () => setMobile(media.matches);
+    update();
+    media.addEventListener("change", update);
+    return () => media.removeEventListener("change", update);
+  }, []);
+  useEffect(() => {
+    if (!open || embedded || !mobile) return;
+    const previous = document.activeElement as HTMLElement | null;
+    const overflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    panelRef.current?.querySelector<HTMLButtonElement>("button")?.focus();
+    return () => {
+      document.body.style.overflow = overflow;
+      previous?.focus();
+    };
+  }, [open, mobile, embedded]);
 
   useEffect(() => {
     const reset = () => {
@@ -55,6 +85,7 @@ export function ConciergeChat({
       setSessionId("");
       setFeedback(null);
       setConfirmedMessages([]);
+      setTripContext(undefined);
       setHandover(false);
       setOpen(embedded);
     };
@@ -81,7 +112,7 @@ export function ConciergeChat({
     return () => {
       active = false;
     };
-  }, [open, sessionId]);
+  }, [open, sessionId, sessionAttempt]);
   useEffect(() => {
     if (!open || !sessionId) return;
     let active = true;
@@ -95,6 +126,7 @@ export function ConciergeChat({
             setMessages([greeting]);
             setSessionId("");
             setFeedback(null);
+            setTripContext(undefined);
           }
           return;
         }
@@ -148,18 +180,49 @@ export function ConciergeChat({
     return null;
 
   async function send(value: string, refreshInventory = false) {
-    const message = value.trim();
-    if (!message || busy || !sessionId) return;
-    const prior = messages;
-    setMessages((current) => [
-      ...current,
-      { id: crypto.randomUUID(), role: "user", content: message },
-    ]);
+    let message = value.trim();
+    const ordinal =
+      /\b(first|second|third|1st|2nd|3rd)\s+(?:option|one|trip)\b/i
+        .exec(message)?.[1]
+        ?.toLowerCase();
+    if (ordinal) {
+      const index = (
+        {
+          first: 0,
+          second: 1,
+          third: 2,
+          "1st": 0,
+          "2nd": 1,
+          "3rd": 2,
+        } as Record<string, number>
+      )[ordinal];
+      const choices = messages.findLast(
+        (item) => item.role === "assistant" && item.cards?.length,
+      )?.cards;
+      if (choices?.[index]?.planningPrompt)
+        message += `. ${choices[index].planningPrompt}`;
+    }
+    if (!message || busy || sending.current || !sessionId) return;
+    sending.current = true;
+    const prior =
+      messages.at(-1)?.role === "user" && messages.at(-1)?.content === message
+        ? messages.slice(0, -1)
+        : messages;
+    setMessages((current) =>
+      current.at(-1)?.role === "user" && current.at(-1)?.content === message
+        ? current
+        : [
+            ...current,
+            { id: crypto.randomUUID(), role: "user", content: message },
+          ],
+    );
     setDraft("");
     setSuggestions([]);
+    setBusyLabel("Tara is working on your request…");
     setBusy(true);
     setError("");
     try {
+      await flushTravelNotes();
       const response = await fetch("/api/concierge/chat", {
         method: "POST",
         headers: await publicRequestHeaders(),
@@ -169,6 +232,7 @@ export function ConciergeChat({
           refreshInventory,
           message,
           page: pathname,
+          tripContext,
           history: prior
             .filter((item) => item.id !== "welcome")
             .slice(-12)
@@ -192,16 +256,20 @@ export function ConciergeChat({
         },
       ]);
       setSuggestions(payload.followUpQuestions);
+      setTripContext(payload.tripContext);
       setHandover(payload.handover.required);
     } catch (reason) {
+      setDraft(message);
       setError(reason instanceof Error ? reason.message : "Please try again.");
     } finally {
+      sending.current = false;
       setBusy(false);
     }
   }
 
   async function confirmPreferences(message: DisplayMessage) {
     if (!message.preferenceUpdates?.length || !sessionId) return;
+    setBusyLabel("Saving your preferences…");
     setBusy(true);
     setError("");
     try {
@@ -243,9 +311,36 @@ export function ConciergeChat({
     }).catch(() => undefined);
   }
 
-  function submit(event: FormEvent) {
-    event.preventDefault();
-    void send(draft);
+  function buildItinerary(prompt?: string) {
+    const transcript = messages
+      .filter((message) => message.id !== "welcome")
+      .map(({ role, content }) => ({ role, content }));
+    for (const item of messages.filter((message) =>
+      confirmedMessages.includes(message.id),
+    )) {
+      transcript.push({
+        role: "user",
+        content: `Confirmed for this trip: ${item.preferenceUpdates?.map((update) => `${update.path}: ${Array.isArray(update.value) ? update.value.join(", ") : String(update.value)}`).join("; ")}`,
+      });
+    }
+    if (prompt) transcript.push({ role: "user", content: prompt });
+    try {
+      sessionStorage.setItem(
+        "tlc-planner-handoff",
+        JSON.stringify({
+          version: 1,
+          messages: transcript.slice(-12),
+          tripContext,
+        }),
+      );
+      sessionStorage.removeItem("tlc-planner-prompt");
+      router.push("/plan-my-trip");
+      setOpen(false);
+    } catch {
+      setError(
+        "Your browser could not carry this conversation over. Open Plan my trip and paste your travel requirements.",
+      );
+    }
   }
 
   const destinationIds = [
@@ -278,9 +373,27 @@ export function ConciergeChat({
       {open && (
         <section
           className="concierge-panel"
+          ref={panelRef}
           role="dialog"
-          aria-modal="false"
+          aria-modal={mobile && !embedded}
           aria-label="TLC AI travel assistant"
+          onKeyDown={(event) => {
+            if (!mobile || embedded || event.key !== "Tab") return;
+            const controls = Array.from(
+              panelRef.current?.querySelectorAll<HTMLElement>(
+                "button:not(:disabled), a[href], input, textarea, select",
+              ) || [],
+            ).filter((element) => element.getClientRects().length);
+            const first = controls[0],
+              last = controls.at(-1);
+            if (event.shiftKey && document.activeElement === first) {
+              event.preventDefault();
+              last?.focus();
+            } else if (!event.shiftKey && document.activeElement === last) {
+              event.preventDefault();
+              first?.focus();
+            }
+          }}
         >
           <header className="concierge-panel-head">
             <span className="concierge-avatar">
@@ -320,7 +433,12 @@ export function ConciergeChat({
                 </span>
                 <div>
                   <p>{message.content}</p>
-                  {message.cards && <ConciergeCards cards={message.cards} />}
+                  {message.cards && (
+                    <ConciergeCards
+                      cards={message.cards}
+                      onPlan={buildItinerary}
+                    />
+                  )}
                   {message.preferenceUpdates?.length ? (
                     <div className="concierge-preferences">
                       <b>
@@ -350,27 +468,48 @@ export function ConciergeChat({
                 </div>
               </article>
             ))}
+            {!sessionId && !error && (
+              <div className="concierge-thinking" role="status">
+                <LoaderCircle className="spin" /> Connecting with Tara…
+              </div>
+            )}
             {busy && (
-              <div className="concierge-thinking">
-                <LoaderCircle className="spin" /> Tara is exploring TLC’s
-                collection…
+              <div className="concierge-thinking" role="status">
+                <LoaderCircle className="spin" /> {busyLabel}
               </div>
             )}
             {error && (
               <div className="concierge-error" role="alert">
                 {error}
+                <button
+                  disabled={busy}
+                  onClick={() => {
+                    setError("");
+                    if (!sessionId) setSessionAttempt((value) => value + 1);
+                    else void send(draft);
+                  }}
+                >
+                  Try again
+                </button>
               </div>
             )}
             {suggestions.length > 0 && !busy && (
               <div className="concierge-suggestions">
-                {suggestions.map((suggestion) => (
-                  <button
-                    key={suggestion}
-                    onClick={() => void send(suggestion)}
-                  >
-                    {suggestion}
-                  </button>
-                ))}
+                {suggestions.map((suggestion) =>
+                  suggestion.trim().endsWith("?") ? (
+                    <p className="concierge-question" key={suggestion}>
+                      {suggestion}
+                    </p>
+                  ) : (
+                    <button
+                      key={suggestion}
+                      disabled={!sessionId || busy}
+                      onClick={() => void send(suggestion)}
+                    >
+                      {suggestion}
+                    </button>
+                  ),
+                )}
               </div>
             )}
             {handover && sessionId && (
@@ -380,52 +519,27 @@ export function ConciergeChat({
                 destinationIds={destinationIds}
               />
             )}
-          </div>
-          <form className="concierge-composer" onSubmit={submit}>
-            <textarea
-              value={draft}
-              onChange={(event) => setDraft(event.target.value.slice(0, 2000))}
-              onKeyDown={(event) => {
-                if (event.key === "Enter" && !event.shiftKey) {
-                  event.preventDefault();
-                  void send(draft);
-                }
-              }}
-              rows={1}
-              placeholder="Describe your ideal holiday…"
-              aria-label="Message Tara"
-            />
-            <button
-              disabled={!draft.trim() || busy || !sessionId}
-              aria-label="Send message"
-            >
-              <ArrowUp />
-            </button>
-          </form>
-          <footer>
-            {messages.some((message) => message.role === "user") && (
+            {messages.some((message) => message.role === "user") && !busy && (
               <button
                 className="concierge-plan-handoff"
-                onClick={() => {
-                  const prompt = messages
-                    .filter((message) => message.role === "user")
-                    .map((message) => message.content)
-                    .join("\n")
-                    .slice(-2000);
-                  try {
-                    sessionStorage.setItem("tlc-planner-prompt", prompt);
-                    router.push("/plan-my-trip");
-                    setOpen(false);
-                  } catch {
-                    setError(
-                      "Your browser could not carry this conversation over. Open Plan my trip and paste your travel requirements.",
-                    );
-                  }
-                }}
+                onClick={() => buildItinerary()}
               >
-                <Sparkles /> Build my day-by-day itinerary
+                <Sparkles size={17} /> Build my day-by-day itinerary{" "}
+                <ArrowUp size={16} />
               </button>
             )}
+          </div>
+          <TravelComposer
+            className="concierge-composer"
+            value={draft}
+            onChange={setDraft}
+            onSend={(value) => void send(value)}
+            busy={busy}
+            disabled={!sessionId}
+            placeholder="Describe your ideal holiday…"
+            sendLabel="Send message"
+          />
+          <footer>
             {embedded && (
               <button
                 disabled={busy || !sessionId}

@@ -10,12 +10,11 @@ import type {
   SupplierSettlement,
   TaxProfile,
 } from "@tlc/shared";
-import { httpsCallable } from "firebase/functions";
 import { FileCheck2, RefreshCw } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { getFirebaseFunctions } from "@/lib/firebase/client";
+import { adminCallable } from "@/lib/firebase/client";
 
 export function FinanceDocumentControls({
   bookings,
@@ -51,7 +50,7 @@ export function FinanceDocumentControls({
     setBusy(key);
     setError(undefined);
     try {
-      await httpsCallable(getFirebaseFunctions(), name)(data);
+      await adminCallable(name)(data);
       router.refresh();
     } catch (caught) {
       setError(

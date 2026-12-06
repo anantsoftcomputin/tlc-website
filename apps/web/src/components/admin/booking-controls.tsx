@@ -1,7 +1,6 @@
 "use client";
 
 import type { Booking, Payment } from "@tlc/shared";
-import { httpsCallable } from "firebase/functions";
 import {
   BadgeCheck,
   CreditCard,
@@ -12,7 +11,7 @@ import {
 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { getFirebaseFunctions } from "@/lib/firebase/client";
+import { adminCallable } from "@/lib/firebase/client";
 import {
   HotelIdentityForm,
   type HotelIdentityRequirements,
@@ -79,7 +78,7 @@ export function BookingControls({
     setSupplierNotice(undefined);
     setSupplierPrompt(undefined);
     try {
-      const result = await httpsCallable<
+      const result = await adminCallable<
         Record<string, unknown>,
         {
           pnr: string;
@@ -87,7 +86,7 @@ export function BookingControls({
           supplierCost: number;
           variance: number;
         }
-      >(getFirebaseFunctions(), "fulfilSupplierItem", { timeout: 300_000 })({
+      >("fulfilSupplierItem", { timeout: 300_000 })({
         bookingId: booking.id,
         itemId,
         ...extra,
@@ -136,10 +135,7 @@ export function BookingControls({
     setBusy(name + String(data.itemId || data.paymentId || ""));
     setError(undefined);
     try {
-      const result = (await httpsCallable(
-        getFirebaseFunctions(),
-        name,
-      )(data)) as { data: { linkUrl?: string } };
+      const result = (await adminCallable(name)(data)) as { data: { linkUrl?: string } };
       if (result.data.linkUrl)
         window.open(result.data.linkUrl, "_blank", "noopener,noreferrer");
       router.refresh();
