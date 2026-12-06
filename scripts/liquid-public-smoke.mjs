@@ -20,6 +20,25 @@ try {
         json: { error: "Sign in to sync your notebook." },
       }),
     );
+    await page.goto(origin);
+    const homeCards = page.locator(".market-destination-grid .destination-idea-card");
+    await homeCards.first().waitFor();
+    for (const card of await homeCards.all()) {
+      const link = card.getByRole("link");
+      await link.scrollIntoViewIfNeeded();
+      await link.locator("img").evaluate(image => image.decode());
+      const bounds = await link.boundingBox();
+      assert(bounds && bounds.height >= 100 && bounds.width >= 100, "Homepage destination has a usable photo and link");
+    }
+    const firstCard = homeCards.first();
+    await firstCard.getByRole("button").click();
+    await page.locator(".travel-note-sheet textarea").waitFor();
+    await page.keyboard.press("Escape");
+    const firstLink = firstCard.getByRole("link");
+    const firstHref = await firstLink.getAttribute("href");
+    await firstLink.click();
+    await page.waitForURL(origin + firstHref);
+    checks.push(`${width}px: homepage destination photos, notes and navigation`);
     await page.goto(`${origin}/destinations`, { waitUntil: "networkidle" });
     const card = page.locator(".destination-idea-card").first();
     await card.scrollIntoViewIfNeeded();

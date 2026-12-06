@@ -244,8 +244,19 @@ try {
           path.replace("[collection]", coll).replace("[id]", id),
         )
       : [path.replace("[id]", params[path.split("/")[2]] || id)];
-    for (const item of cases)
-      routes.push({ path: item, heading: await visit(item) });
+    for (const item of cases) {
+      const heading = await visit(item);
+      const layouts = [];
+      for (const width of [1440, 390]) {
+        await page.setViewportSize({ width, height: 900 });
+        layouts.push(await page.locator(".admin-main:visible").evaluate(main => ({
+          width: innerWidth,
+          titleSize: parseFloat(getComputedStyle(main.querySelector("h1")).fontSize),
+          overflow: Math.max(main.scrollWidth - main.clientWidth, document.documentElement.scrollWidth - innerWidth),
+        })));
+      }
+      routes.push({ path: item, heading, layouts });
+    }
   }
   const csv = await request(
     "/admin/finance/export?report=ledger&currency=INR",
@@ -288,6 +299,12 @@ try {
   checks.push(
     "Finance CSV, persona version, lead assignment settings, catalogue archive and public removal",
   );
+  for (const { path, layouts } of routes) {
+    for (const { width, overflow, titleSize } of layouts) {
+      assert(overflow <= 1, path + " overflows by " + overflow + "px at " + width);
+      assert(titleSize <= 40, path + " heading exceeds 40px at " + width);
+    }
+  }
   assert.deepEqual(errors, []);
 } catch (error) {
   console.error(

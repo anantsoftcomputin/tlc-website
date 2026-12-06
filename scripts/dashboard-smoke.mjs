@@ -262,6 +262,13 @@ await db.doc("conversations/audit-readonly-thread").set({
   personaSnapshot: { name: "Tara", version: 1 },
   ...audit,
 });
+await db.doc("conversations/audit-sales-transfer").set({
+  ...(await db.doc("conversations/audit-readonly-thread").get()).data(),
+  id: "audit-sales-transfer",
+  assignedUid: "smoke-sales",
+  summary: "Confirm the airport transfer in Bangkok",
+  status: "human",
+});
 await db.doc("conversations/audit-whatsapp-unassigned").set({
   id: "audit-whatsapp-unassigned",
   orgId,
@@ -624,7 +631,26 @@ try {
           .innerText(),
         /Quotes in progress\n1\n/,
       );
-      await page.goto(`${base}/admin/conversations`);
+      const shell = await page.locator(".admin-shell:visible").elementHandle();
+      const communications = page.getByRole("navigation", {name: "Admin navigation"}).getByRole("link", {name: "Communications", exact: true});
+      await communications.click();
+      await page.getByRole("heading", {name: "Recent conversations"}).waitFor();
+      assert(await shell.evaluate(node => node.isConnected), "Admin navigation should retain the shell");
+      assert.equal(await communications.getAttribute("aria-current"), "page");
+      await page.getByRole("link", { name: /Confirm the airport transfer in Bangkok/ }).waitFor();
+      assert.doesNotMatch(await mainText(page), /Read-only audit thread|New WhatsApp unassigned case/);
+      for (const width of [1440,390]) {
+        await page.setViewportSize({width, height:900});
+        const title = page.getByRole("heading", {level:1, name:"Communications"});
+        assert(await title.evaluate(el => parseFloat(getComputedStyle(el).fontSize) <= 40));
+        if (width === 390) {
+          await page.waitForFunction(() => document.querySelector(".admin-sidebar").getBoundingClientRect().right <= 0);
+        }
+        await page.screenshot({path:`${output}/communications-sales-${width}.png`, animations: "disabled"});
+      }
+      await page.getByRole("link", {name:"Open inbox",exact:true}).click();
+      await page.getByRole("heading",{name:"Conversation inbox"}).waitFor();
+      await page.setViewportSize({width:1440,height:1000});
       assert.doesNotMatch(await mainText(page), /New WhatsApp unassigned case/);
     }
     if (role === "readonly" || role === "accounts") {

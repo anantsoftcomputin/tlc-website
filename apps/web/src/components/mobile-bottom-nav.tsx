@@ -1,16 +1,9 @@
 "use client";
 
-import {
-  Compass,
-  Heart,
-  House,
-  Phone,
-  Sparkles,
-  type LucideIcon,
-} from "lucide-react";
+import { Compass, Heart, House, Phone, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useSyncExternalStore } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 
 const savedEvent = "tlc:saved-changed";
 
@@ -39,7 +32,6 @@ type MobileNavItem = {
   href: string;
   icon: LucideIcon;
   matches: string[];
-  primary?: boolean;
   saved?: boolean;
 };
 
@@ -50,13 +42,6 @@ const items: MobileNavItem[] = [
     href: "/destinations",
     icon: Compass,
     matches: ["/destinations", "/trips", "/holidays"],
-  },
-  {
-    label: "Plan",
-    href: "/plan-my-trip",
-    icon: Sparkles,
-    matches: ["/plan-my-trip"],
-    primary: true,
   },
   {
     label: "Saved",
@@ -76,6 +61,48 @@ export function MobileBottomNav() {
     () => 0,
   );
 
+  const nav = useRef<HTMLElement>(null);
+  const [compact, setCompact] = useState(false);
+
+  useEffect(() => {
+    setCompact(false);
+    if (!nav.current) return;
+    const mobile = window.matchMedia("(max-width: 700px)");
+    let collapsed = false;
+    let anchor = window.scrollY;
+
+    function reset() {
+      anchor = window.scrollY;
+      collapsed = false;
+      setCompact(false);
+    }
+
+    function onScroll() {
+      if (!mobile.matches) return;
+      // Ignore rubber-band overscroll at either edge of the page.
+      const bottom = Math.max(
+        0,
+        document.documentElement.scrollHeight - window.innerHeight,
+      );
+      const y = Math.max(0, Math.min(window.scrollY, bottom));
+      anchor = collapsed ? Math.max(anchor, y) : Math.min(anchor, y);
+      const next = collapsed
+        ? y > 24 && anchor - y < 10
+        : y > 48 && y - anchor >= 20;
+      if (next === collapsed) return;
+      collapsed = next;
+      anchor = y;
+      setCompact(next);
+    }
+
+    window.addEventListener("scroll", onScroll, { passive: true });
+    mobile.addEventListener("change", reset);
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      mobile.removeEventListener("change", reset);
+    };
+  }, [pathname]);
+
   if (
     pathname.startsWith("/admin") ||
     pathname.startsWith("/client") ||
@@ -86,9 +113,14 @@ export function MobileBottomNav() {
     return null;
 
   return (
-    <nav className="mobile-bottom-nav" aria-label="Primary mobile navigation">
+    <nav
+      ref={nav}
+      className="mobile-bottom-nav"
+      data-compact={compact || undefined}
+      aria-label="Primary mobile navigation"
+    >
       <div className="mobile-nav-dock travel-site-dock">
-        {items.map(({ label, href, icon: Icon, matches, primary, saved }) => {
+        {items.map(({ label, href, icon: Icon, matches, saved }) => {
           const active = matches.some((prefix) =>
             prefix === "/" ? pathname === "/" : pathname.startsWith(prefix),
           );
@@ -96,7 +128,7 @@ export function MobileBottomNav() {
             <Link
               key={label}
               href={href}
-              className={`${active ? "active" : ""} ${primary ? "primary" : ""}`}
+              className={active ? "active" : undefined}
               aria-current={active ? "page" : undefined}
             >
               <span className="mobile-nav-icon">
@@ -107,7 +139,7 @@ export function MobileBottomNav() {
                   </b>
                 )}
               </span>
-              <span>{label}</span>
+              <span className="mobile-nav-label">{label}</span>
             </Link>
           );
         })}

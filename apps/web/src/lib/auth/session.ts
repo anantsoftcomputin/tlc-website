@@ -1,4 +1,5 @@
 import "server-only";
+import { cache } from "react";
 import { hasVerifiedTokenIdentity } from "./verified-identity";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
@@ -29,7 +30,8 @@ export function requiresMfa(role: string) {
     !process.env.FIREBASE_AUTH_EMULATOR_HOST
   );
 }
-export async function getSessionUser(): Promise<AdminUser | null> {
+// Share verification between layouts and pages only within this server render.
+export const getSessionUser = cache(async (): Promise<AdminUser | null> => {
   if (!isFirebaseAdminConfigured) return null;
   const cookie = (await cookies()).get(sessionCookieName)?.value;
   if (!cookie) return null;
@@ -72,7 +74,7 @@ export async function getSessionUser(): Promise<AdminUser | null> {
   } catch {
     return null;
   }
-}
+});
 export async function getAdminUser() {
   const user = await getSessionUser();
   return user && hasPermission(user.role, "admin:access") ? user : null;

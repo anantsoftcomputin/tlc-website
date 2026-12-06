@@ -9,6 +9,7 @@ import "./planner-refinements.css";
 import "./travel-planning.css";
 import "./liquid-travel.css";
 import "./itinerary-reader.css";
+import "./alpine-theme.css";
 import { TravelNotebookProvider } from "@/components/notes/travel-notebook";
 import { TravelPwa } from "@/components/travel-pwa";
 import { FirebaseAnalytics } from "@/components/firebase-analytics";
@@ -28,7 +29,7 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
-  themeColor: "#793650",
+  themeColor: "#d6e1de",
 };
 
 export const metadata: Metadata = {

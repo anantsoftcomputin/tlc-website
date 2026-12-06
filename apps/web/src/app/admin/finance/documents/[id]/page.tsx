@@ -47,24 +47,26 @@ export default async function FinanceDocumentPage({
           <small>SAC {document.sac}</small>
         </div>
       </section>
-      <table className="admin-table">
-        <thead>
-          <tr>
-            <th>Description</th>
-            <th>Taxable value</th>
-            <th>GST rate</th>
-            <th>Total</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td>Travel planning and reservation services</td>
-            <td>{money(document.taxableValue, document.currency)}</td>
-            <td>{document.gstRatePct}%</td>
-            <td>{money(document.total, document.currency)}</td>
-          </tr>
-        </tbody>
-      </table>
+      <div className="finance-line-items" role="region" aria-label="Invoice line items" tabIndex={0}>
+        <table className="admin-table">
+          <thead>
+            <tr>
+              <th>Description</th>
+              <th>Taxable value</th>
+              <th>GST rate</th>
+              <th>Total</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Travel planning and reservation services</td>
+              <td>{money(document.taxableValue, document.currency)}</td>
+              <td>{document.gstRatePct}%</td>
+              <td>{money(document.total, document.currency)}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
       <div className="finance-tax-totals">
         <span>
           CGST <b>{money(document.cgst, document.currency)}</b>

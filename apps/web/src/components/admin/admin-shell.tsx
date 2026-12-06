@@ -39,8 +39,9 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { signOut } from "firebase/auth";
+import { dashboardPath } from "@tlc/shared";
 import { hasPermission } from "@/lib/auth/roles";
 import type { AdminUser } from "@/lib/auth/session";
 import { Logo } from "@/components/logo";
@@ -294,6 +295,7 @@ export function AdminShell({
   const router = useRouter();
   const searchRef = useRef<HTMLInputElement>(null);
   const sidebarRef = useRef<HTMLElement>(null);
+  const mainRef = useRef<HTMLElement>(null);
   const commandRef = useRef<HTMLElement>(null);
   const [smallScreen, setSmallScreen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
@@ -302,6 +304,25 @@ export function AdminShell({
   const [mobileOpen, setMobileOpen] = useState(false);
   const [collapsed, setCollapsed] = useState(false);
   const [query, setQuery] = useState("");
+  const [navigating, startNavigation] = useTransition();
+  const [destination, setDestination] = useState("");
+  function menuLink(href: string) {
+    return {
+      href,
+      onFocus: () => router.prefetch(href),
+      onMouseEnter: () => router.prefetch(href),
+      onNavigate: (event: { preventDefault(): void }) => {
+        event.preventDefault();
+        setMobileOpen(false);
+        setCommandOpen(false);
+        setQuickOpen(false);
+        setProfileOpen(false);
+        if (window.location.pathname + window.location.search === href) return;
+        setDestination(href);
+        startNavigation(() => router.push(href));
+      },
+    };
+  }
   const visibleGroups = useMemo(
     () =>
       navGroups
@@ -310,7 +331,7 @@ export function AdminShell({
           items: group.items.filter(
             (item) =>
               !item.permission || hasPermission(user.role, item.permission),
-          ),
+          ).map(item => item.href === "/admin" ? { ...item, href: dashboardPath(user.role) } : item),
         }))
         .filter((group) => group.items.length),
     [user.role],
@@ -322,7 +343,10 @@ export function AdminShell({
     `${item.label} ${item.group}`.toLowerCase().includes(query.toLowerCase()),
   );
   const parts = pathname.split("/").filter(Boolean);
-  const currentTitle = routeNames[parts[1] || "admin"] || "TLC Operations";
+  const currentItem = searchableItems.filter(item => pathname === item.href || pathname.startsWith(item.href + "/"))
+    .sort((a, b) => b.href.length - a.href.length)[0];
+  const currentTitle = currentItem?.label || routeNames[parts[1] || "admin"] || "TLC Operations";
+  const nextTitle = searchableItems.find(item => item.href === destination)?.label || "workspace";
 
   useEffect(() => {
     const media = window.matchMedia("(max-width: 760px)");
@@ -397,6 +421,7 @@ export function AdminShell({
     setMobileOpen(false);
     setCommandOpen(false);
     setQuery("");
+    if (!window.location.hash) mainRef.current?.scrollTo({ top: 0 });
   }, [pathname]);
   useEffect(() => {
     if (commandOpen) requestAnimationFrame(() => searchRef.current?.focus());
@@ -452,15 +477,12 @@ export function AdminShell({
             <section key={group.label}>
               <p>{group.label}</p>
               {group.items.map(({ label, href, icon: Icon }) => {
-                const active =
-                  pathname === href ||
-                  (!["/admin", "/admin/content"].includes(href) &&
-                    pathname.startsWith(`${href}/`));
+                const active = currentItem?.href === href;
                 return (
                   <Link
-                    className={active ? "active" : ""}
+                    className={(navigating ? destination === href : active) ? "active" : ""}
                     key={href}
-                    href={href}
+                    {...menuLink(href)}
                     title={label}
                     aria-label={label}
                     aria-current={active ? "page" : undefined}
@@ -505,7 +527,7 @@ export function AdminShell({
             </button>
             <div>
               <small>Workspace</small>
-              <b>{currentTitle}</b>
+              <b>{navigating ? nextTitle : currentTitle}</b>
             </div>
           </div>
           <button
@@ -535,7 +557,7 @@ export function AdminShell({
                 {quickOpen && (
                   <div className="admin-quick-menu">
                     {hasPermission(user.role, "crm:write") && (
-                      <Link href="/admin/crm/new">
+                      <Link {...menuLink("/admin/crm/new")}>
                         <BriefcaseBusiness />
                         <span>
                           <b>New lead</b>
@@ -544,7 +566,7 @@ export function AdminShell({
                       </Link>
                     )}
                     {hasPermission(user.role, "quotes:write") && (
-                      <Link href="/admin/quotes/new">
+                      <Link {...menuLink("/admin/quotes/new")}>
                         <FileText />
                         <span>
                           <b>Build quote</b>
@@ -553,7 +575,7 @@ export function AdminShell({
                       </Link>
                     )}
                     {hasPermission(user.role, "quotes:write") && (
-                      <Link href="/admin/inventory">
+                      <Link {...menuLink("/admin/inventory")}>
                         <PlaneTakeoff />
                         <span>
                           <b>Search inventory</b>
@@ -562,7 +584,7 @@ export function AdminShell({
                       </Link>
                     )}
                     {hasPermission(user.role, "content:write") && (
-                      <Link href="/admin/content/trips/new">
+                      <Link {...menuLink("/admin/content/trips/new")}>
                         <LibraryBig />
                         <span>
                           <b>New package</b>
@@ -577,7 +599,7 @@ export function AdminShell({
             {hasPermission(user.role, "crm:read") && (
               <Link
                 className="admin-alert-shortcut"
-                href="/admin/alerts"
+                {...menuLink("/admin/alerts")}
                 aria-label="Open alerts"
               >
                 <BellRing />
@@ -617,7 +639,8 @@ export function AdminShell({
             </div>
           </div>
         </header>
-        <main className="admin-main">{children}</main>
+        {navigating && <div className="admin-navigation-status" role="status">Opening {nextTitle}…</div>}
+        <main ref={mainRef} className="admin-main" aria-busy={navigating || undefined}>{children}</main>
       </div>
       {commandOpen && (
         <div
@@ -646,7 +669,7 @@ export function AdminShell({
             <div>
               <p>{query ? "Search results" : "Quick navigation"}</p>
               {matches.map(({ label, href, icon: Icon, group }) => (
-                <Link key={href} href={href}>
+                <Link key={href} {...menuLink(href)}>
                   <span>
                     <Icon />
                   </span>

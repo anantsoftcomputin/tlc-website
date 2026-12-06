@@ -1,4 +1,4 @@
-/* Notifications and a neutral public offline fallback; no customer-data caching. */
+/* Notifications and the alpine-themed public offline fallback; no customer-data caching. */
 self.addEventListener("push", (event) => {
   let data = {};
   try {

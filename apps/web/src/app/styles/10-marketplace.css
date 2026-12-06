@@ -509,6 +509,7 @@
   gap: 14px;
 }
 :is(.market-destination-grid > a, .market-destination-grid > .destination-idea-card > a) {
+  display: block;
   position: relative;
   height: 245px;
   overflow: hidden;

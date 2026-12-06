@@ -4,6 +4,8 @@ import Image from "next/image";
 import Link from "next/link";
 import {
   ArrowRight,
+  ArrowUpRight,
+  MapPin,
   BadgeCheck,
   BadgeIndianRupee,
   Headphones,
@@ -71,14 +73,18 @@ export default async function Home() {
   return (
     <div className="tr-home glass-home">
       <section className="market-hero">
-        <Image
-          src="/images/hero-braies.jpg"
-          alt="A wooden boat on Lago di Braies beneath the Dolomite mountains"
-          fill
-          priority
-          sizes="100vw"
-        />
-        <div className="market-hero-shade" />
+        <svg
+          className="home-photo-mask"
+          aria-hidden="true"
+          width="0"
+          height="0"
+        >
+          <defs>
+            <clipPath id="alpine-photo-shape" clipPathUnits="objectBoundingBox">
+              <path d="M.30,0 H.92 Q1,0 1,.095 V.81 Q1,.88 .94,.88 H.74 Q.69,.88 .68,.94 Q.67,1 .61,1 H.09 Q0,1 0,.90 V.42 Q0,.34 .075,.34 H.14 Q.225,.34 .225,.24 V.09 Q.225,0 .30,0 Z" />
+            </clipPath>
+          </defs>
+        </svg>
         <div className="market-hero-content">
           <div className="home-intro">
             <h1>Imagine your next holiday.</h1>
@@ -87,6 +93,41 @@ export default async function Home() {
               every detail your own with a TLC travel expert.
             </p>
           </div>
+          <Link
+            className="home-landscape"
+            href={
+              destinations.some((place) => place.slug === "switzerland")
+                ? "/destinations/switzerland"
+                : "/destinations"
+            }
+          >
+            <span className="home-landscape-image">
+              <Image
+                src="/images/destinations/switzerland.jpg"
+                alt="An alpine lake beneath the snow-covered peaks of Switzerland"
+                fill
+                priority
+                sizes="(max-width: 900px) 95vw, 53vw"
+              />
+              <svg
+                className="home-route-trace"
+                viewBox="0 0 600 400"
+                preserveAspectRatio="none"
+                aria-hidden="true"
+              >
+                <path d="M53 311 C130 332 161 248 228 258 S269 291 338 231 S420 202 460 164" />
+                <circle cx="53" cy="311" r="5" />
+                <circle cx="228" cy="258" r="5" />
+                <circle cx="460" cy="164" r="6" />
+              </svg>
+              <span className="home-place-pin">
+                <MapPin size={16} /> Swiss Alps
+              </span>
+            </span>
+            <span className="home-landscape-link">
+              Explore <ArrowUpRight size={17} />
+            </span>
+          </Link>
           <PlanningPrompt />
           <div className="market-quick-links">
             <span>Popular:</span>

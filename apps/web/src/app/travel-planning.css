@@ -832,14 +832,14 @@ body:has(.market-mobile-enquire) .concierge-widget:not(.is-open) {
   gap: 8px;
   padding: 6px 8px;
   margin: 0;
-  border: 1px solid #e1d3df;
+  border: 1px solid var(--border);
   border-radius: 16px;
-  background: #fcf9fc;
+  background: var(--tlc-ivory);
   box-shadow: none;
 }
 .travel-composer:focus-within {
-  border-color: #ac7698;
-  box-shadow: 0 0 0 3px #ba93ae24;
+  border-color: var(--travel-accent);
+  box-shadow: 0 0 0 3px #48785e24;
 }
 .travel-composer textarea,
 .journey-workspace .journey-chat-compose .travel-composer textarea {
@@ -856,7 +856,7 @@ body:has(.market-mobile-enquire) .concierge-widget:not(.is-open) {
   border: 0;
   border-radius: 0;
   background: transparent;
-  color: #423141;
+  color: var(--ink);
   font:
     400 16px/24px var(--font-body),
     sans-serif;
@@ -886,7 +886,7 @@ body:has(.market-mobile-enquire) .concierge-widget:not(.is-open) {
   margin: 0;
   border: 0;
   border-radius: 50%;
-  background: #7c3d60;
+  background: var(--tlc-wine);
   color: #fff;
   cursor: pointer;
   box-shadow: none;

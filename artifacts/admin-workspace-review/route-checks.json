@@ -1,0 +1,891 @@
+{
+  "routes": [
+    {
+      "path": "/admin/alerts",
+      "heading": "Alerts centre",
+      "layouts": [
+        {
+          "width": 1440,
+          "titleSize": 30.24,
+          "overflow": 0
+        },
+        {
+          "width": 390,
+          "titleSize": 24,
+          "overflow": 0
+        }
+      ]
+    },
+    {
+      "path": "/admin/audit",
+      "heading": "Audit trail",
+      "layouts": [
+        {
+          "width": 1440,
+          "titleSize": 30.24,
+          "overflow": 0
+        },
+        {
+          "width": 390,
+          "titleSize": 24,
+          "overflow": 0
+        }
+      ]
+    },
+    {
+      "path": "/admin/bookings/qa-feature-review",
+      "heading": "Feature Review Traveller",
+      "layouts": [
+        {
+          "width": 1440,
+          "titleSize": 30.24,
+          "overflow": 0
+        },
+        {
+          "width": 390,
+          "titleSize": 24,
+          "overflow": 0
+        }
+      ]
+    },
+    {
+      "path": "/admin/bookings",
+      "heading": "Bookings",
+      "layouts": [
+        {
+          "width": 1440,
+          "titleSize": 30.24,
+          "overflow": 0
+        },
+        {
+          "width": 390,
+          "titleSize": 24,
+          "overflow": 0
+        }
+      ]
+    },
+    {
+      "path": "/admin/communications/emails",
+      "heading": "Every message. A little more TLC.",
+      "layouts": [
+        {
+          "width": 1440,
+          "titleSize": 30.24,
+          "overflow": 0
+        },
+        {
+          "width": 390,
+          "titleSize": 24,
+          "overflow": 0
+        }
+      ]
+    },
+    {
+      "path": "/admin/communications",
+      "heading": "Communications centre",
+      "layouts": [
+        {
+          "width": 1440,
+          "titleSize": 30.24,
+          "overflow": 0
+        },
+        {
+          "width": 390,
+          "titleSize": 24,
+          "overflow": 0
+        }
+      ]
+    },
+    {
+      "path": "/admin/content/destinations/qa-feature-review",
+      "heading": "Review destination",
+      "layouts": [
+        {
+          "width": 1440,
+          "titleSize": 30.24,
+          "overflow": 0
+        },
+        {
+          "width": 390,
+          "titleSize": 24,
+          "overflow": 0
+        }
+      ]
+    },
+    {
+      "path": "/admin/content/trips/qa-feature-review",
+      "heading": "Review holiday",
+      "layouts": [
+        {
+          "width": 1440,
+          "titleSize": 30.24,
+          "overflow": 0
+        },
+        {
+          "width": 390,
+          "titleSize": 24,
+          "overflow": 0
+        }
+      ]
+    },
+    {
+      "path": "/admin/content/hotels/qa-feature-review",
+      "heading": "Review destination",
+      "layouts": [
+        {
+          "width": 1440,
+          "titleSize": 30.24,
+          "overflow": 0
+        },
+        {
+          "width": 390,
+          "titleSize": 24,
+          "overflow": 0
+        }
+      ]
+    },
+    {
+      "path": "/admin/content/travelStyles/qa-feature-review",
+      "heading": "Review destination",
+      "layouts": [
+        {
+          "width": 1440,
+          "titleSize": 30.24,
+          "overflow": 0
+        },
+        {
+          "width": 390,
+          "titleSize": 24,
+          "overflow": 0
+        }
+      ]
+    },
+    {
+      "path": "/admin/content/tripCategories/qa-feature-review",
+      "heading": "Review destination",
+      "layouts": [
+        {
+          "width": 1440,
+          "titleSize": 30.24,
+          "overflow": 0
+        },
+        {
+          "width": 390,
+          "titleSize": 24,
+          "overflow": 0
+        }
+      ]
+    },
+    {
+      "path": "/admin/content/destinations/new",
+      "heading": "New destination",
+      "layouts": [
+        {
+          "width": 1440,
+          "titleSize": 30.24,
+          "overflow": 0
+        },
+        {
+          "width": 390,
+          "titleSize": 24,
+          "overflow": 0
+        }
+      ]
+    },
+    {
+      "path": "/admin/content/trips/new",
+      "heading": "New tour package",
+      "layouts": [
+        {
+          "width": 1440,
+          "titleSize": 30.24,
+          "overflow": 0
+        },
+        {
+          "width": 390,
+          "titleSize": 24,
+          "overflow": 0
+        }
+      ]
+    },
+    {
+      "path": "/admin/content/hotels/new",
+      "heading": "New hotel",
+      "layouts": [
+        {
+          "width": 1440,
+          "titleSize": 30.24,
+          "overflow": 0
+        },
+        {
+          "width": 390,
+          "titleSize": 24,
+          "overflow": 0
+        }
+      ]
+    },
+    {
+      "path": "/admin/content/travelStyles/new",
+      "heading": "New holiday style",
+      "layouts": [
+        {
+          "width": 1440,
+          "titleSize": 30.24,
+          "overflow": 0
+        },
+        {
+          "width": 390,
+          "titleSize": 24,
+          "overflow": 0
+        }
+      ]
+    },
+    {
+      "path": "/admin/content/tripCategories/new",
+      "heading": "New category",
+      "layouts": [
+        {
+          "width": 1440,
+          "titleSize": 30.24,
+          "overflow": 0
+        },
+        {
+          "width": 390,
+          "titleSize": 24,
+          "overflow": 0
+        }
+      ]
+    },
+    {
+      "path": "/admin/content/destinations",
+      "heading": "Destinations",
+      "layouts": [
+        {
+          "width": 1440,
+          "titleSize": 30.24,
+          "overflow": 0
+        },
+        {
+          "width": 390,
+          "titleSize": 24,
+          "overflow": 0
+        }
+      ]
+    },
+    {
+      "path": "/admin/content/trips",
+      "heading": "Tours & packages",
+      "layouts": [
+        {
+          "width": 1440,
+          "titleSize": 30.24,
+          "overflow": 0
+        },
+        {
+          "width": 390,
+          "titleSize": 24,
+          "overflow": 0
+        }
+      ]
+    },
+    {
+      "path": "/admin/content/hotels",
+      "heading": "Hotels & resorts",
+      "layouts": [
+        {
+          "width": 1440,
+          "titleSize": 30.24,
+          "overflow": 0
+        },
+        {
+          "width": 390,
+          "titleSize": 24,
+          "overflow": 0
+        }
+      ]
+    },
+    {
+      "path": "/admin/content/travelStyles",
+      "heading": "Holiday styles",
+      "layouts": [
+        {
+          "width": 1440,
+          "titleSize": 30.24,
+          "overflow": 0
+        },
+        {
+          "width": 390,
+          "titleSize": 24,
+          "overflow": 0
+        }
+      ]
+    },
+    {
+      "path": "/admin/content/tripCategories",
+      "heading": "Categories",
+      "layouts": [
+        {
+          "width": 1440,
+          "titleSize": 30.24,
+          "overflow": 0
+        },
+        {
+          "width": 390,
+          "titleSize": 24,
+          "overflow": 0
+        }
+      ]
+    },
+    {
+      "path": "/admin/content",
+      "heading": "Travel catalogue",
+      "layouts": [
+        {
+          "width": 1440,
+          "titleSize": 30.24,
+          "overflow": 0
+        },
+        {
+          "width": 390,
+          "titleSize": 24,
+          "overflow": 0
+        }
+      ]
+    },
+    {
+      "path": "/admin/content/suppliers",
+      "heading": "TBO catalogue",
+      "layouts": [
+        {
+          "width": 1440,
+          "titleSize": 30.24,
+          "overflow": 0
+        },
+        {
+          "width": 390,
+          "titleSize": 24,
+          "overflow": 0
+        }
+      ]
+    },
+    {
+      "path": "/admin/conversations/qa-feature-review",
+      "heading": "Read-only audit thread",
+      "layouts": [
+        {
+          "width": 1440,
+          "titleSize": 30.24,
+          "overflow": 0
+        },
+        {
+          "width": 390,
+          "titleSize": 24,
+          "overflow": 0
+        }
+      ]
+    },
+    {
+      "path": "/admin/conversations",
+      "heading": "Conversation inbox",
+      "layouts": [
+        {
+          "width": 1440,
+          "titleSize": 30.24,
+          "overflow": 0
+        },
+        {
+          "width": 390,
+          "titleSize": 24,
+          "overflow": 0
+        }
+      ]
+    },
+    {
+      "path": "/admin/crm/inbound-phone-1796580678850",
+      "heading": "Bangkok — Feature Review Traveller",
+      "layouts": [
+        {
+          "width": 1440,
+          "titleSize": 30.24,
+          "overflow": 0
+        },
+        {
+          "width": 390,
+          "titleSize": 24,
+          "overflow": 0
+        }
+      ]
+    },
+    {
+      "path": "/admin/crm/new",
+      "heading": "Create a lead",
+      "layouts": [
+        {
+          "width": 1440,
+          "titleSize": 30.24,
+          "overflow": 0
+        },
+        {
+          "width": 390,
+          "titleSize": 24,
+          "overflow": 0
+        }
+      ]
+    },
+    {
+      "path": "/admin/crm",
+      "heading": "Lead pipeline",
+      "layouts": [
+        {
+          "width": 1440,
+          "titleSize": 30.24,
+          "overflow": 0
+        },
+        {
+          "width": 390,
+          "titleSize": 24,
+          "overflow": 0
+        }
+      ]
+    },
+    {
+      "path": "/admin/customers/inbound-phone-1796580678850",
+      "heading": "Feature Review Traveller",
+      "layouts": [
+        {
+          "width": 1440,
+          "titleSize": 30.24,
+          "overflow": 0
+        },
+        {
+          "width": 390,
+          "titleSize": 24,
+          "overflow": 0
+        }
+      ]
+    },
+    {
+      "path": "/admin/customers/import",
+      "heading": "Import customers",
+      "layouts": [
+        {
+          "width": 1440,
+          "titleSize": 30.24,
+          "overflow": 0
+        },
+        {
+          "width": 390,
+          "titleSize": 24,
+          "overflow": 0
+        }
+      ]
+    },
+    {
+      "path": "/admin/customers",
+      "heading": "Customer directory",
+      "layouts": [
+        {
+          "width": 1440,
+          "titleSize": 30.24,
+          "overflow": 0
+        },
+        {
+          "width": 390,
+          "titleSize": 24,
+          "overflow": 0
+        }
+      ]
+    },
+    {
+      "path": "/admin/dispatch",
+      "heading": "Dispatch queue",
+      "layouts": [
+        {
+          "width": 1440,
+          "titleSize": 30.24,
+          "overflow": 0
+        },
+        {
+          "width": 390,
+          "titleSize": 24,
+          "overflow": 0
+        }
+      ]
+    },
+    {
+      "path": "/admin/employee",
+      "heading": "Make today a great travel day.",
+      "layouts": [
+        {
+          "width": 1440,
+          "titleSize": 30.24,
+          "overflow": 0
+        },
+        {
+          "width": 390,
+          "titleSize": 24,
+          "overflow": 0
+        }
+      ]
+    },
+    {
+      "path": "/admin/finance/documents/qa-feature-review",
+      "heading": "AUDIT-PRIVATE-INVOICE",
+      "layouts": [
+        {
+          "width": 1440,
+          "titleSize": 30.24,
+          "overflow": 0
+        },
+        {
+          "width": 390,
+          "titleSize": 24,
+          "overflow": 0
+        }
+      ]
+    },
+    {
+      "path": "/admin/finance",
+      "heading": "Finance control centre",
+      "layouts": [
+        {
+          "width": 1440,
+          "titleSize": 30.24,
+          "overflow": 0
+        },
+        {
+          "width": 390,
+          "titleSize": 24,
+          "overflow": 0
+        }
+      ]
+    },
+    {
+      "path": "/admin/inquiries",
+      "heading": "Inquiry inbox",
+      "layouts": [
+        {
+          "width": 1440,
+          "titleSize": 30.24,
+          "overflow": 0
+        },
+        {
+          "width": 390,
+          "titleSize": 24,
+          "overflow": 0
+        }
+      ]
+    },
+    {
+      "path": "/admin/inventory",
+      "heading": "Live inventory",
+      "layouts": [
+        {
+          "width": 1440,
+          "titleSize": 30.24,
+          "overflow": 0
+        },
+        {
+          "width": 390,
+          "titleSize": 24,
+          "overflow": 0
+        }
+      ]
+    },
+    {
+      "path": "/admin/management",
+      "heading": "Business performance",
+      "layouts": [
+        {
+          "width": 1440,
+          "titleSize": 30.24,
+          "overflow": 0
+        },
+        {
+          "width": 390,
+          "titleSize": 24,
+          "overflow": 0
+        }
+      ]
+    },
+    {
+      "path": "/admin/marketing/campaigns",
+      "heading": "Campaign operations",
+      "layouts": [
+        {
+          "width": 1440,
+          "titleSize": 30.24,
+          "overflow": 0
+        },
+        {
+          "width": 390,
+          "titleSize": 24,
+          "overflow": 0
+        }
+      ]
+    },
+    {
+      "path": "/admin/marketing/models",
+      "heading": "Model health & registry",
+      "layouts": [
+        {
+          "width": 1440,
+          "titleSize": 30.24,
+          "overflow": 0
+        },
+        {
+          "width": 390,
+          "titleSize": 24,
+          "overflow": 0
+        }
+      ]
+    },
+    {
+      "path": "/admin/marketing/offers",
+      "heading": "Offer control room",
+      "layouts": [
+        {
+          "width": 1440,
+          "titleSize": 30.24,
+          "overflow": 0
+        },
+        {
+          "width": 390,
+          "titleSize": 24,
+          "overflow": 0
+        }
+      ]
+    },
+    {
+      "path": "/admin/marketing",
+      "heading": "Marketing intelligence",
+      "layouts": [
+        {
+          "width": 1440,
+          "titleSize": 30.24,
+          "overflow": 0
+        },
+        {
+          "width": 390,
+          "titleSize": 24,
+          "overflow": 0
+        }
+      ]
+    },
+    {
+      "path": "/admin/marketing/propensity",
+      "heading": "Propensity explorer",
+      "layouts": [
+        {
+          "width": 1440,
+          "titleSize": 30.24,
+          "overflow": 0
+        },
+        {
+          "width": 390,
+          "titleSize": 24,
+          "overflow": 0
+        }
+      ]
+    },
+    {
+      "path": "/admin/owner",
+      "heading": "The whole journey, in view.",
+      "layouts": [
+        {
+          "width": 1440,
+          "titleSize": 30.24,
+          "overflow": 0
+        },
+        {
+          "width": 390,
+          "titleSize": 24,
+          "overflow": 0
+        }
+      ]
+    },
+    {
+      "path": "/admin",
+      "heading": "The whole journey, in view.",
+      "layouts": [
+        {
+          "width": 1440,
+          "titleSize": 30.24,
+          "overflow": 0
+        },
+        {
+          "width": 390,
+          "titleSize": 24,
+          "overflow": 0
+        }
+      ]
+    },
+    {
+      "path": "/admin/payments",
+      "heading": "Payments",
+      "layouts": [
+        {
+          "width": 1440,
+          "titleSize": 30.24,
+          "overflow": 0
+        },
+        {
+          "width": 390,
+          "titleSize": 24,
+          "overflow": 0
+        }
+      ]
+    },
+    {
+      "path": "/admin/quotes/E0m9DjrbpO0DVuwWUnWg",
+      "heading": "Bangkok — Feature Review Traveller",
+      "layouts": [
+        {
+          "width": 1440,
+          "titleSize": 30.24,
+          "overflow": 0
+        },
+        {
+          "width": 390,
+          "titleSize": 24,
+          "overflow": 0
+        }
+      ]
+    },
+    {
+      "path": "/admin/quotes/new",
+      "heading": "Build a travel quote",
+      "layouts": [
+        {
+          "width": 1440,
+          "titleSize": 30.24,
+          "overflow": 0
+        },
+        {
+          "width": 390,
+          "titleSize": 24,
+          "overflow": 0
+        }
+      ]
+    },
+    {
+      "path": "/admin/quotes",
+      "heading": "Quotes",
+      "layouts": [
+        {
+          "width": 1440,
+          "titleSize": 30.24,
+          "overflow": 0
+        },
+        {
+          "width": 390,
+          "titleSize": 24,
+          "overflow": 0
+        }
+      ]
+    },
+    {
+      "path": "/admin/settings/leads",
+      "heading": "Lead assignment",
+      "layouts": [
+        {
+          "width": 1440,
+          "titleSize": 30.24,
+          "overflow": 0
+        },
+        {
+          "width": 390,
+          "titleSize": 24,
+          "overflow": 0
+        }
+      ]
+    },
+    {
+      "path": "/admin/settings/persona",
+      "heading": "Persona studio",
+      "layouts": [
+        {
+          "width": 1440,
+          "titleSize": 30.24,
+          "overflow": 0
+        },
+        {
+          "width": 390,
+          "titleSize": 24,
+          "overflow": 0
+        }
+      ]
+    },
+    {
+      "path": "/admin/settings/personalization",
+      "heading": "Personal travel pricing",
+      "layouts": [
+        {
+          "width": 1440,
+          "titleSize": 30.24,
+          "overflow": 0
+        },
+        {
+          "width": 390,
+          "titleSize": 24,
+          "overflow": 0
+        }
+      ]
+    },
+    {
+      "path": "/admin/support/qa-feature-review",
+      "heading": "Airport pickup",
+      "layouts": [
+        {
+          "width": 1440,
+          "titleSize": 30.24,
+          "overflow": 0
+        },
+        {
+          "width": 390,
+          "titleSize": 24,
+          "overflow": 0
+        }
+      ]
+    },
+    {
+      "path": "/admin/support",
+      "heading": "Client support",
+      "layouts": [
+        {
+          "width": 1440,
+          "titleSize": 30.24,
+          "overflow": 0
+        },
+        {
+          "width": 390,
+          "titleSize": 24,
+          "overflow": 0
+        }
+      ]
+    },
+    {
+      "path": "/admin/team",
+      "heading": "Your TLC team",
+      "layouts": [
+        {
+          "width": 1440,
+          "titleSize": 30.24,
+          "overflow": 0
+        },
+        {
+          "width": 390,
+          "titleSize": 24,
+          "overflow": 0
+        }
+      ]
+    }
+  ],
+  "checks": [
+    "Browser sign-in, staff lead capture, customer creation and quote draft persisted through Functions",
+    "Public catalogue publish, destination, trip, hotel and style pages, and Storage media download",
+    "Concurrent persona edits saved as distinct audited versions",
+    "Finance CSV, persona version, lead assignment settings, catalogue archive and public removal"
+  ],
+  "errors": []
+}

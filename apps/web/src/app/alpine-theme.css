@@ -1,0 +1,383 @@
+/* Shared screen palette. Documents retain their own print typography and colours. */
+@media screen {
+  html:root {
+    --alpine-paper: #eaf1ee;
+    --alpine-panel: #d6e1de;
+    --alpine-night: #192d26;
+    --alpine-rim: inset 0 1px 1px #fff, 0 10px 30px -18px #264b3c65;
+    --font-display: var(--font-body);
+    --display: var(--font-body), system-ui, sans-serif;
+    --ink: #192824;
+    --muted: #4c6258;
+    --border: #c6d5cd;
+    --tlc-wine: #244639;
+    --tlc-wine-deep: #152d25;
+    --tlc-red: #28634f;
+    --tlc-red-dark: #164937;
+    --tlc-ivory: var(--alpine-paper);
+    --tlc-blush: #dce9e2;
+    --surface-gradient: linear-gradient(125deg, #e4eeea, #d5e3dd);
+    --brand-gradient: linear-gradient(120deg, #284b3e, #152921);
+    --travel-ink: var(--ink);
+    --travel-muted: var(--muted);
+    --travel-accent: var(--tlc-red);
+    --travel-border: #c4d6cb;
+    --travel-glass: #f1f6f2e8;
+    --travel-shadow: var(--alpine-rim);
+  }
+  body {
+    background: var(--alpine-paper);
+    color: var(--ink);
+  }
+  ::selection {
+    background: #b6e5cc;
+    color: #132b20;
+  }
+  :is(a, button, input, textarea, select, summary):focus-visible {
+    outline-color: #368673;
+  }
+  .market-announcement {
+    background: #20372d;
+  }
+  .market-announcement svg {
+    color: #b5e3c9;
+  }
+  .site-header.market-header {
+    background: #e7efebf5;
+    border-color: #c4d5cd;
+  }
+  .market-header .market-nav {
+    gap: clamp(3px, 0.5vw, 9px);
+  }
+  .market-header .market-nav a,
+  .market-search-link {
+    color: #1b3026;
+    padding: 9px clamp(7px, 0.85vw, 16px);
+    border-radius: 999px;
+    background: #d6e1da;
+  }
+  .market-header .market-nav a:is(:hover, .active) {
+    background: #bed1c5;
+    color: #152f21;
+  }
+  .market-header .market-nav a::after {
+    display: none;
+  }
+  .market-header .market-plan-button,
+  .market-header .menu-button {
+    border-radius: 999px;
+  }
+  .market-header .menu-button {
+    background: #d4e1d9;
+    color: #173427;
+  }
+  .market-header .market-mobile-menu {
+    background: #edf4ef;
+  }
+  .market-listing-page,
+  .market-destinations-page,
+  .page-shell,
+  .editorial-page,
+  .vacation-designer,
+  .client-workspace,
+  .market-featured {
+    background: var(--alpine-paper);
+  }
+  .market-search-band,
+  .workspace-hero,
+  .market-footer-confidence {
+    background: var(--alpine-panel);
+    color: var(--ink);
+  }
+  .market-destinations-hero {
+    margin: 10px clamp(8px, 1.6vw, 28px);
+    border-radius: clamp(18px, 3vw, 40px);
+  }
+  .market-destinations-hero::after {
+    background: linear-gradient(0deg, #102a22b8, #183b305c);
+  }
+  :is(
+      .page-shell,
+      .editorial-page,
+      .market-destinations-hero,
+      .market-search-band,
+      .contact-page,
+      .workspace-hero,
+      .journey-plan-header,
+      .admin-page-head
+    )
+    h1,
+  .market-section-head h2 {
+    font-family: var(--display);
+    font-weight: 800;
+    letter-spacing: -0.05em;
+  }
+  .page-shell h1 em,
+  .editorial-page h1 em {
+    font-style: normal;
+    color: #346b55;
+  }
+  .market-trip-card,
+  .market-result-card,
+  .service-grid article,
+  .contact-card,
+  .workspace-panel,
+  .workspace-stat-grid article {
+    border-radius: 22px;
+    border-color: var(--border);
+    box-shadow: var(--alpine-rim);
+  }
+  .market-assurance,
+  .market-footer {
+    background: #1b3028;
+  }
+  .market-assurance .market-section-head.light > div > span {
+    color: #b7edce;
+  }
+  .concierge-widget .concierge-launcher,
+  .concierge-panel .concierge-panel-head,
+  .concierge-message.user > div > p,
+  .concierge-message.user > span,
+  .workspace-hero-aside a {
+    background: var(--brand-gradient);
+    color: white;
+  }
+  .concierge-panel .concierge-thread {
+    background: #eff4f0;
+  }
+  .concierge-panel .concierge-disclosure {
+    background: #e3eee7;
+    color: #3c5649;
+  }
+  .concierge-panel .concierge-composer button[type="submit"] {
+    background: var(--alpine-night);
+    color: white;
+  }
+  .journey-workspace,
+  .journey-workspace:has(.journal-cover),
+  .client-workspace > main,
+  .admin-shell .admin-main {
+    background: var(--alpine-paper);
+  }
+  .journey-topbar,
+  .client-topbar,
+  .admin-shell .admin-topbar {
+    background: #e6efe8f2;
+    border-color: var(--border);
+  }
+  .journey-workspace .journey-tabs {
+    background: #d9e5dd;
+  }
+  .journey-workspace .journey-tabs button[aria-selected="true"] {
+    background: #233e31;
+    color: white;
+    border-radius: 99px;
+  }
+  .journey-workspace .journey-tab-panel,
+  .journey-day-overview,
+  .journey-extra-grid > article {
+    background: #f4f8f4;
+    color: var(--ink);
+  }
+  .journal-stack {
+    --journal-ink: #1e3629;
+    --journal-blue: #285943;
+    --journal-muted: #435d4e;
+    --journal-line: #c7d8cd;
+  }
+  .journal-stack .journey-activity-icon {
+    background: #deebe2;
+    color: #264f3c;
+  }
+  .journal-stack .journey-activity-kind {
+    color: #496252;
+  }
+  .journal-stack .journal-title {
+    font-family: var(--body);
+    font-weight: 800;
+  }
+  .admin-shell {
+    --admin-ink: var(--ink);
+    --admin-soft: #e8efea;
+    --admin-line: var(--border);
+    --admin-accent: #2d654e;
+    --admin-accent-deep: #1f4836;
+  }
+  .admin-shell .admin-sidebar {
+    background: #193127;
+  }
+  .admin-shell .admin-sidebar nav a.active {
+    background: #d4e8da;
+    color: #153326;
+  }
+  .client-topbar nav a,
+  .workspace-hero-aside a {
+    border-radius: 100px;
+  }
+  .mobile-bottom-nav .travel-site-dock {
+    background: #20382ff2;
+    border-color: #a7c0b3;
+    box-shadow:
+      0 6px 24px #10271c38,
+      inset 0 1px 1px #ffffff70;
+  }
+  .travel-site-dock > a[aria-current="page"],
+  .travel-site-dock > a.active:not(.primary) {
+    background: #ccdfd1;
+    color: #163627;
+  }
+}
+@media screen {
+  .market-tour-detail,
+  .hotel-detail,
+  .journey-empty {
+    background: var(--alpine-paper);
+  }
+  .market-place-hero,
+  .hotel-detail-hero {
+    margin-inline: clamp(8px, 1.6vw, 28px);
+    overflow: hidden;
+    border-radius: clamp(18px, 3vw, 40px);
+  }
+  .market-tour-title button,
+  .hotel-amenities span {
+    border-radius: 99px;
+  }
+  .concierge-widget .concierge-launcher > span,
+  .journey-tara,
+  .notebook-symbol {
+    background: #d2e9db;
+    color: #20513b;
+  }
+  .journey-workspace {
+    --journey-ink: var(--ink);
+    --journey-muted: var(--muted);
+    --journey-line: var(--border);
+    --journey-red: #275c47;
+  }
+  .journey-workspace .journey-chat,
+  .journey-workspace .journey-chat-compose textarea {
+    background: #f5f8f5;
+  }
+  .journey-chat > header,
+  .journey-workspace .journey-chat-message.user,
+  .journey-workspace .journey-summary-facts > span {
+    background: #dfeae3;
+    border-color: var(--border);
+    color: #253b30;
+  }
+  .journey-chat-suggestions button,
+  .notebook-card,
+  .travel-note-sheet {
+    background: #f7faf7;
+    border-color: #cad9d0;
+  }
+  .journey-empty h1 {
+    color: var(--ink);
+    font-weight: 800;
+  }
+  .journey-empty h1 em,
+  .journey-eyebrow {
+    color: #37674f;
+  }
+  .journey-workspace .journal-cover > div {
+    background: linear-gradient(95deg, #15372b 5%, #1e4233ee 46%, #223b3522);
+  }
+  .journey-workspace .journal-cover .journey-eyebrow {
+    color: #c5ecd6;
+  }
+  .journey-workspace:has(.journal-cover) .journey-tabs {
+    background: #e0ebe4;
+    border-color: var(--border);
+  }
+  .journey-workspace:has(.journal-cover)
+    .journey-tabs
+    button[aria-selected="true"] {
+    background: #234735;
+    color: white;
+    border-radius: 16px;
+    border-color: transparent;
+  }
+  .journey-workspace:has(.journal-cover) .journey-mobile-switch button.active,
+  .journey-workspace:has(.journal-cover) .journey-mobile-actions {
+    background: #223d30;
+  }
+  .journal-stack .journey-day-content[open] .journal-sheet {
+    background: linear-gradient(140deg, #e4fff52c, transparent 55%), #153b2fc9;
+  }
+  .workspace-kicker {
+    color: #365e49 !important;
+  }
+  .workspace-hero h1,
+  .workspace-hero p {
+    color: var(--ink);
+  }
+}
+@media screen and (prefers-reduced-transparency: reduce) {
+  .journal-stack .journey-day-content[open] .journal-sheet,
+  .home-place-pin {
+    background: #193a2b;
+  }
+}
+@media screen {
+  .market-footer-confidence small {
+    color: #4a6054;
+  }
+  .market-footer-confidence svg {
+    color: #32624a;
+  }
+  .market-footer-confidence > a {
+    color: #fff;
+    border-radius: 99px;
+  }
+}
+@media screen {
+  .client-hero .client-hero-compass {
+    color: #68937c;
+  }
+  .client-topbar .client-wordmark {
+    color: #23503c;
+  }
+  .client-topbar nav,
+  .client-topbar > div,
+  .client-topbar button {
+    color: #405d4d;
+  }
+}
+
+@media screen {
+  .journey-chat-message small, .journey-chat-more, .journey-chat-more a {
+    color: var(--travel-accent);
+  }
+  .journey-chat-message.assistant p { color: var(--ink); }
+}
+
+/* Keep public display typography out of operational screens. */
+.admin-shell .admin-main h1 {
+  margin: 0;
+  font: 760 clamp(1.5rem, 2.1vw, 2.15rem)/1.18 var(--body);
+  letter-spacing: -.04em;
+  overflow-wrap: anywhere;
+}
+.admin-main .admin-page-head { align-items: center; gap: 12px 20px; }
+.admin-main .admin-page-head .eyebrow { margin: 0 0 5px; font-size: .73rem; color: #446351; }
+.admin-main .admin-page-head h1 + p { margin: 6px 0 0; font-size: .94rem; color: var(--muted); }
+.admin-workspace { position: relative; }
+.admin-navigation-status {
+  position: absolute; top: 5px; left: 50%; transform: translateX(-50%); z-index: 60;
+  padding: 5px 13px; border-radius: 99px; background: #193b2a; color: #fff;
+  font: 650 .8rem/1.4 var(--body); pointer-events: none;
+}
+.staff-communications { max-width: 76rem; margin-inline: auto; }
+.admin-main .staff-threads { padding: clamp(16px, 2vw, 28px); background: white; }
+.staff-threads h2 { margin: 0; }
+.staff-threads > p { margin: 8px 0 0; color: var(--muted); }
+.staff-threads ul { margin: 12px 0 0; padding: 0; list-style: none; }
+.staff-threads li + li { border-top: 1px solid var(--border); }
+.staff-threads li a { display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 8px; border-radius: 8px; }
+.staff-threads li a:hover, .staff-threads li a:focus-visible { background: #edf4ef; }
+.staff-threads li span { flex: 1; min-width: 0; display: grid; gap: 3px; overflow-wrap: anywhere; }
+.staff-threads small { color: var(--muted); text-transform: capitalize; }
+.staff-threads svg { width: 18px; flex: none; color: #39634b; }
+.admin-sidebar nav section > p { color: #bad0c3; }
+.admin-command-trigger, .admin-profile button > span { background: #eef4ef; color: #345242; }

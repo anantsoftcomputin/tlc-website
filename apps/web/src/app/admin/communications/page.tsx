@@ -1,3 +1,5 @@
+import { ArrowRight, Inbox, MessagesSquare } from "lucide-react";
+import { FirestoreConversationRepository } from "@/repositories/firebase/firestore-conversation-repository";
 import Link from "next/link";
 import { requireAdminUser } from "@/lib/auth/session";
 import { getAdminFirestore } from "@/lib/firebase/admin";
@@ -7,14 +9,31 @@ export default async function CommunicationsPage() {
   const manager = ["super_admin", "owner", "manager", "admin"].includes(
     user.role,
   );
-  if (!manager)
+  if (!manager) {
+    const threads = await new FirestoreConversationRepository(user.orgId, {
+      uid: user.uid, canViewAll: false,
+    }).list(5);
     return (
-      <section className="admin-panel">
-        <h1>Communications</h1>
-        <p>Open your assigned conversations to help travellers.</p>
-        <Link href="/admin/conversations">Open inbox</Link>
-      </section>
+      <div className="staff-communications">
+        <header className="admin-page-head">
+          <div><p className="eyebrow">Client relationships</p><h1>Communications</h1>
+            <p>Read and reply to conversations assigned to you.</p>
+          </div>
+          <Link className="button button-gold" href="/admin/conversations"><Inbox /> Open inbox</Link>
+        </header>
+        <section className="admin-panel staff-threads">
+          <h2>Recent conversations</h2>
+          {threads.length ? <ul>{threads.map(thread => (
+            <li key={thread.id}><Link href={`/admin/conversations/${thread.id}`}>
+              <MessagesSquare aria-hidden="true" />
+              <span><b>{thread.summary}</b><small>{thread.channel} · {thread.status}</small></span>
+              <ArrowRight aria-hidden="true" />
+            </Link></li>
+          ))}</ul> : <p>When a traveller conversation is assigned to you, it will appear here.</p>}
+        </section>
+      </div>
     );
+  }
   const db = getAdminFirestore();
   const [health, jobs, campaigns] = await Promise.all([
     db.doc(`integrationHealth/${user.orgId}`).get(),
@@ -114,11 +133,11 @@ export default async function CommunicationsPage() {
         ) : (
           jobs.docs.map((doc) => (
             <div className="client-record" key={doc.id}>
-              <Link
-                href={`/admin/conversations/${encodeURIComponent(doc.data().conversationId)}`}
+              {doc.get("conversationId") ? <Link
+                href={`/admin/conversations/${encodeURIComponent(doc.get("conversationId"))}`}
               >
                 Open conversation
-              </Link>
+              </Link> : <b>{doc.get("channel") || "Outgoing"} message</b>}
               <span>{String(doc.data().status).replaceAll("_", " ")}</span>
             </div>
           ))

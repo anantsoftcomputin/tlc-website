@@ -29,6 +29,20 @@ const count = async (query: Query) => (await query.count().get()).data().count;
 const sum = async (query: Query, field: string) =>
   Number((await query.aggregate({ total: AggregateField.sum(field) }).get()).data().total || 0);
 
+export async function getSupportRequests(user: AdminUser): Promise<DashboardRow[]> {
+  let query = getAdminFirestore().collection("supportRequests")
+    .where("orgId", "==", user.orgId)
+    .where("status", "in", ["open", "answered"]);
+  if (!isManagerRole(user.role)) query = query.where("assignedUid", "==", user.uid);
+  return (await rows(query)).map(row => ({
+    id: row.id,
+    title: String(row.subject),
+    detail: String(row.body),
+    status: String(row.status),
+    href: `/admin/support/${row.id}`,
+  }));
+}
+
 /**
  * Reads only the working set each dashboard needs (open pipeline, pending approvals,
  * upcoming departures) and uses server-side aggregates for history-wide totals, so
@@ -132,11 +146,7 @@ export async function getWorkspaceDashboard(user: AdminUser) {
       ? Promise.all([count(org("trips").where("status", "==", "published")), count(org("trips").where("status", "==", "draft"))])
       : [0, 0],
     manager ? rows(org("users")) : [],
-    !canSales
-      ? []
-      : manager
-        ? rows(org("supportRequests").where("status", "in", ["open", "answered"]))
-        : rows(org("supportRequests").where("assignedUid", "==", user.uid).where("status", "in", ["open", "answered"])),
+    canSales ? getSupportRequests(user) : [],
     canFinance ? count(org("accountingSyncs").where("status", "==", "failed")) : 0,
     canFinance ? count(org("financePeriods").where("status", "==", "closed")) : 0,
     canFinance ? rows(org("ledger").where("type", "==", "receivable").where("status", "in", ["open", "partial"])) : [],
@@ -304,18 +314,7 @@ export async function getWorkspaceDashboard(user: AdminUser) {
         status: `${leads.filter((lead) => lead.assignedUid === row.id && !["won", "lost"].includes(String(lead.status))).length} open leads`,
         href: "/admin/management",
       })),
-    support: requests
-      .filter(
-        (row) =>
-          row.status !== "closed" && (manager || row.assignedUid === user.uid),
-      )
-      .map((row) => ({
-        id: row.id,
-        title: String(row.subject),
-        detail: String(row.body),
-        status: String(row.status),
-        href: `/admin/support/${row.id}`,
-      })),
+    support: requests,
     periods: closedPeriods,
   };
 }
