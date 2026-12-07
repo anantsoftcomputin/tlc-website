@@ -9,8 +9,11 @@ import {
 } from "@/lib/notes/server";
 import { travelNoteSchema } from "@/lib/notes/schema";
 const privateHeaders = { "Cache-Control": "private, no-store" };
-export async function GET() {
+export async function GET(request: Request) {
   const user = await notebookUser();
+  // The public notebook can operate entirely on-device for guests.
+  if (!user && new URL(request.url).searchParams.get("mode") === "device")
+    return new Response(null, { status: 204, headers: privateHeaders });
   if (!user)
     return NextResponse.json(
       { error: "Sign in to sync your travel notebook." },

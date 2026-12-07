@@ -248,3 +248,132 @@
     padding: 12px 14px;
   }
 }
+
+/* On phones, put the route and duration beside the photograph so neighbouring
+   trips can be compared while scrolling down the page. */
+@media screen and (max-width: 700px) {
+  .glass-home .market-featured .market-section-head {
+    display: grid;
+    gap: 4px;
+    margin-bottom: 12px;
+  }
+  .glass-home .market-featured .market-section-head h2 {
+    max-width: 19ch;
+    font-size: clamp(1.65rem, 6.6vw, 2.15rem);
+    line-height: 1.08;
+    text-wrap: balance;
+  }
+  .glass-home .market-featured .market-section-head > a {
+    justify-self: start;
+    min-height: 44px;
+    font-size: .875rem;
+    color: #20583f;
+  }
+  .market-featured .market-card-rail {
+    grid-auto-flow: row;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+    padding: 0;
+    overflow: visible;
+    scroll-snap-type: none;
+  }
+  .glass-home .market-featured .market-trip-card {
+    display: grid;
+    grid-template-columns: 32% minmax(0, 1fr) 44px 44px;
+    grid-template-areas:
+      "photo title title title"
+      "photo route route route"
+      "photo meta meta meta"
+      "view view save note";
+    align-content: start;
+    gap: 6px;
+    padding: 10px;
+    border-radius: 20px;
+    background: linear-gradient(145deg, #fff, #f1f7f3);
+    box-shadow: inset 0 1px white, 0 3px 12px #193b2c0b;
+  }
+  .market-featured .trip-card-image {
+    grid-area: photo;
+    height: 100%;
+    min-height: 118px;
+    border-radius: 12px;
+    overflow: hidden;
+  }
+  .market-featured .trip-card-image > span {
+    inset: auto 4px 4px;
+    width: fit-content;
+    max-width: calc(100% - 8px);
+    padding: 4px 6px;
+    border-radius: 7px;
+    background: #17362ce6;
+    color: white;
+    font-size: .63rem;
+    letter-spacing: .02em;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  .market-featured .trip-card-copy,
+  .market-featured .market-card-footer,
+  .market-featured .market-card-footer > div { display: contents; }
+  .market-featured .market-rating,
+  .market-featured .market-card-footer > span,
+  .market-featured .market-card-footer small { display: none; }
+  .market-featured .trip-card-copy > a {
+    grid-area: title;
+    margin: 3px 4px 0;
+    align-self: start;
+    text-transform: none;
+  }
+  .market-featured .trip-card-copy h3 {
+    min-height: 0;
+    margin: 0;
+    color: #19382a;
+    font: 750 1.1rem/1.17 var(--body);
+    letter-spacing: -.035em;
+    overflow-wrap: anywhere;
+  }
+  .market-featured .trip-card-copy .market-route {
+    grid-area: route;
+    margin: 0 4px;
+    min-height: 0;
+    color: #42594c;
+    font: 500 .8125rem/1.4 var(--body);
+    text-transform: none;
+    letter-spacing: normal;
+  }
+  .market-featured .market-trip-meta {
+    grid-area: meta;
+    align-self: end;
+    margin: 0 4px 4px;
+    color: #334b3c;
+    font-size: .75rem;
+  }
+  .market-featured .market-card-footer a {
+    grid-area: view;
+    justify-content: center;
+    min-height: 44px;
+    margin: 0;
+    border-radius: 12px;
+    background: #254f3d;
+    color: white;
+    font: 700 .875rem/1 var(--body);
+    letter-spacing: normal;
+    text-transform: none;
+  }
+  .market-featured .market-trip-card .market-save,
+  .market-featured .market-trip-card .trip-card-notes {
+    position: static;
+    width: 44px;
+    height: 44px;
+  }
+  .market-featured .market-save { grid-area: save; }
+  .market-featured .trip-card-notes { grid-area: note; }
+  .market-featured .market-trip-card .market-save,
+  .market-featured .trip-card-notes .travel-note-button {
+    border: 1px solid #c5d6cb;
+    border-radius: 12px;
+    color: #28573f;
+    background: #fbfefc;
+    box-shadow: inset 0 1px white;
+  }
+}

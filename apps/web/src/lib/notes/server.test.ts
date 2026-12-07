@@ -78,6 +78,7 @@ function request(body: unknown, origin = "https://tlc.test") {
     body: JSON.stringify(body),
   });
 }
+const getNotes = () => GET(new Request("https://tlc.test/api/client/notes"));
 const path = (uid = "alice") => `users/${uid}/travelNotes/${id}`;
 beforeEach(() => {
   mock.rows.clear();
@@ -94,7 +95,11 @@ describe("private travel notebook", () => {
   it("requires verified customer identity and trusted origin for writes", async () => {
     expect((await PUT(request(payload, "https://evil.test"))).status).toBe(403);
     mock.user = null;
-    expect((await GET()).status).toBe(401);
+    expect((await getNotes()).status).toBe(401);
+    const guest = await GET(new Request("https://tlc.test/api/client/notes?mode=device"));
+    expect(guest.status).toBe(204);
+    expect(await guest.text()).toBe("");
+    expect(guest.headers.get("cache-control")).toContain("no-store");
     expect((await PUT(request(payload))).status).toBe(401);
     expect(mock.rows.size).toBe(0);
   });
@@ -114,7 +119,7 @@ describe("private travel notebook", () => {
     await PUT(request(payload));
     expect(mock.rows.has(path())).toBe(true);
     mock.user!.uid = "bob";
-    expect((await (await GET()).json()).notes).toEqual([]);
+    expect((await (await getNotes()).json()).notes).toEqual([]);
     await PUT(request({ ...payload, body: "Bob’s own ideas" }));
     expect(mock.rows.get(path())?.body).toBe(payload.body);
     expect(mock.rows.get(path("bob"))?.body).toBe("Bob’s own ideas");
@@ -146,7 +151,7 @@ describe("private travel notebook", () => {
     const body = "A quieter room, \nwith a balcony. ";
     const saved = await PUT(request({ ...payload, body, shareWithTara: true }));
     expect((await saved.json()).note.body).toBe(body);
-    expect((await (await GET()).json()).notes[0].body).toBe(body);
+    expect((await (await getNotes()).json()).notes[0].body).toBe(body);
     expect((await taraNotebookContext())[0].body).toBe(body.trim());
   });
   it("clears shared text immediately so an empty note is never sent to Tara", async () => {
@@ -168,7 +173,7 @@ describe("private travel notebook", () => {
       updatedAt: new Date().toISOString(),
       orgId: "other",
     });
-    expect((await (await GET()).json()).notes).toEqual([]);
+    expect((await (await getNotes()).json()).notes).toEqual([]);
     expect((await PUT(request(payload))).status).toBe(403);
   });
   it("enforces note limits and rate limits", async () => {
@@ -178,7 +183,7 @@ describe("private travel notebook", () => {
     expect((await PUT(request(payload))).status).toBe(429);
   });
   it("marks reads private and uncached", async () => {
-    const response = await GET();
+    const response = await getNotes();
     expect(response.headers.get("cache-control")).toBe("private, no-store");
   });
 });
