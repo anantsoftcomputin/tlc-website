@@ -32,7 +32,7 @@ export type TrainingExample = {
 };
 
 export type StoredTravelModel = {
-  modelTopology: object;
+  modelTopology: object | string;
   weightSpecs: tf.io.WeightsManifestEntry[];
   weightDataBase64: string;
   format: "layers-model";
@@ -234,13 +234,13 @@ export async function serializeTravelModel(
   const tensors = model.getWeights();
   const encoded = await tf.io.encodeWeights(
     model.weights.map((weight, index) => ({
-      name: weight.name,
+      name: weight.originalName,
       tensor: tensors[index],
     })),
   );
-  tensors.forEach((tensor) => tensor.dispose());
+  // getWeights returns the live layer variables. Their lifetime belongs to the model.
   return {
-    modelTopology: model.toJSON() as object,
+    modelTopology: model.toJSON(undefined, false) as object,
     weightSpecs: encoded.specs,
     weightDataBase64: Buffer.from(encoded.data).toString("base64"),
     format: "layers-model",
@@ -255,8 +255,18 @@ export async function loadTravelModel(artifact: StoredTravelModel) {
   );
   return tf.loadLayersModel(
     tf.io.fromMemory({
-      modelTopology: artifact.modelTopology,
-      weightSpecs: artifact.weightSpecs,
+      modelTopology:
+        typeof artifact.modelTopology === "string"
+          ? JSON.parse(artifact.modelTopology)
+          : artifact.modelTopology,
+      // Older writers used process-unique variable names when several models were built.
+      weightSpecs:
+        typeof artifact.modelTopology === "string"
+          ? artifact.weightSpecs.map((spec) => ({
+              ...spec,
+              name: spec.name.replace(/\/(kernel|bias|gamma|beta)_\d+$/, "/$1"),
+            }))
+          : artifact.weightSpecs,
       weightData,
     }),
   );

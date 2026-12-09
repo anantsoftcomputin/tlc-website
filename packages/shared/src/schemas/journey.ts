@@ -258,6 +258,8 @@ export type JourneyProvenance = {
   recommendation?: { method: "neural" | "rules"; model?: string };
 };
 export type JourneyRecord = {
+  companionSchedule?: Pick<import("./trip-companion.js").CompanionState,"selected"|"windows">;
+  holidayDiscovery?: import("./holiday-discovery.js").HolidayDiscovery;
   id: string;
   revision: number;
   updatedAt: string;

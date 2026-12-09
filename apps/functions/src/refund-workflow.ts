@@ -1,3 +1,4 @@
+import { releaseActivityCapacity } from "./experience-commerce.js";
 import { runFinanceTransaction } from "./finance-transaction.js";
 import { CommerceProviderRegistry } from "@tlc/integrations";
 import {
@@ -119,6 +120,14 @@ export const executeCancellationRefund = onCall(
         );
       const cancelledIds = new Set(
         cancellation.items.map((item) => item.itemId),
+      );
+      await releaseActivityCapacity(
+        database,
+        transaction,
+        identity.orgId,
+        (freshBooking.data() as Booking).items.filter(
+          (i) => cancelledIds.has(i.id) && i.itemStatus !== "cancelled",
+        ),
       );
       const items = (freshBooking.data() as Booking).items.map((item) =>
         cancelledIds.has(item.id)

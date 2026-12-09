@@ -1,4 +1,7 @@
 "use client";
+import { TripCompanion } from "./trip-companion";
+import { HolidaySummary } from "../concierge/holiday-summary";
+import { holidayDiscoverySchema, type HolidayDiscovery } from "@tlc/shared";
 import { flushTravelNotes } from "@/components/notes/travel-notebook";
 import Image from "next/image";
 import { TravelImage } from "@/components/ui/travel-image";
@@ -88,6 +91,8 @@ export function JourneyWorkspace({
   initialPlanId = "",
   initialView = "itinerary",
   signedIn = false,
+  companionEnabled = false,
+  openCompanion = false,
   guestName,
 }: {
   destinations: PlanningDestination[];
@@ -95,6 +100,8 @@ export function JourneyWorkspace({
   initialPlanId?: string;
   initialView?: "itinerary" | "quote";
   signedIn?: boolean;
+  companionEnabled?: boolean;
+  openCompanion?: boolean;
   guestName?: string;
 }) {
   const [sessionId, setSessionId] = useState("");
@@ -119,6 +126,7 @@ export function JourneyWorkspace({
   const handoffTripContext = useRef<Partial<JourneyBrief> | undefined>(
     undefined,
   );
+  const handoffDiscovery = useRef<HolidayDiscovery | undefined>(undefined);
   const [error, setError] = useState("");
   const [tab, setTab] = useState<string>(initialView);
   const [mobilePane, setMobilePane] = useState(
@@ -243,6 +251,9 @@ export function JourneyWorkspace({
                 ).slice(-12),
               }
             : {}),
+          ...(!current && handoffDiscovery.current
+            ? { holidayDiscovery: handoffDiscovery.current }
+            : {}),
           ...(!current && handoffTripContext.current
             ? { tripContext: handoffTripContext.current }
             : {}),
@@ -271,8 +282,11 @@ export function JourneyWorkspace({
       setJourneys(result.journeys || []);
       try {
         sessionStorage.removeItem("tlc-planner-prompt");
-        sessionStorage.removeItem("tlc-planner-handoff");
-        handoffTripContext.current = undefined;
+        if (result.record) {
+          sessionStorage.removeItem("tlc-planner-handoff");
+          handoffTripContext.current = undefined;
+          handoffDiscovery.current = undefined;
+        }
       } catch {}
       if (!result.record && window.location.hash.startsWith("#idea="))
         window.history.replaceState(
@@ -315,6 +329,17 @@ export function JourneyWorkspace({
       handoff = readPlanningHandoff(
         sessionStorage.getItem("tlc-planner-handoff"),
       );
+      try {
+        const payload = JSON.parse(
+          sessionStorage.getItem("tlc-planner-handoff") || "{}",
+        );
+        const parsed = holidayDiscoverySchema.safeParse(
+          payload.holidayDiscovery,
+        );
+        handoffDiscovery.current = parsed.success ? parsed.data : undefined;
+      } catch {
+        handoffDiscovery.current = undefined;
+      }
       handoffTripContext.current = readHandoffTripContext(
         sessionStorage.getItem("tlc-planner-handoff"),
       );
@@ -722,6 +747,34 @@ export function JourneyWorkspace({
                 ))}
               </p>
             )}
+            {record && (record.holidayDiscovery || companionEnabled) && (
+              <HolidaySummary
+                key={record.id + record.revision}
+                value={record.holidayDiscovery ?? {}}
+                busy={busy || dirty}
+                save={async (value) => {
+                  setBusy(true);
+                  try {
+                    const result = await action({
+                      action: "discovery",
+                      planId: record.id,
+                      revision: record.revision,
+                      holidayDiscovery: value,
+                    });
+                    accept(result.record);
+                    setQuestion(result.question);
+                  } catch (e) {
+                    setError(
+                      e instanceof Error
+                        ? e.message
+                        : "Could not save trip choices.",
+                    );
+                  } finally {
+                    setBusy(false);
+                  }
+                }}
+              />
+            )}
             {question && !busy && (
               <p className="journey-next-question">{question}</p>
             )}
@@ -795,6 +848,38 @@ export function JourneyWorkspace({
           </div>
         </aside>
         <main className="journey-canvas" ref={canvas}>
+          {companionEnabled && record && (
+            <TripCompanion
+              initiallyOpen={openCompanion}
+              key={record.id + ":" + record.revision}
+              disabled={busy || dirty || !sessionId}
+              signedIn={signedIn}
+              discovery={record.holidayDiscovery}
+              run={async (command, companionRevision, offset) => {
+                const result = await action({
+                  action: "companion",
+                  planId: record.id,
+                  revision: record.revision,
+                  command,
+                  companionRevision,
+                  offset,
+                });
+                setRecord((current) =>
+                  current?.id === record.id &&
+                  current.revision === record.revision
+                    ? {
+                        ...current,
+                        companionSchedule: {
+                          selected: result.state.selected,
+                          windows: result.state.windows,
+                        },
+                      }
+                    : current,
+                );
+                return result;
+              }}
+            />
+          )}
           {!booting && (
             <button
               className="journey-ask-tara"
@@ -1064,6 +1149,7 @@ export function JourneyWorkspace({
                       destinations.map((d) => [d.slug, d.image]),
                     )}
                     dayImages={record?.dayImages}
+                    companionSchedule={record?.companionSchedule}
                     noteKey={record?.id || "draft"}
                     onDates={() => setDetails(true)}
                     stops={stops}
@@ -1301,7 +1387,10 @@ export function JourneyWorkspace({
                             <b>{index + 1}</b>
                             <TravelImage
                               fallbackSrc="/images/destination-panorama.png"
-                              src={destination.image || "/images/destination-panorama.png"}
+                              src={
+                                destination.image ||
+                                "/images/destination-panorama.png"
+                              }
                               alt={destination.name}
                               width={100}
                               height={80}
@@ -1309,7 +1398,9 @@ export function JourneyWorkspace({
                             <div>
                               <h3>{destination.name}</h3>
                               <p>
-                                {nights} {nights === 1 ? "night" : "nights"}{destination.country && ` · ${destination.country}`}
+                                {nights} {nights === 1 ? "night" : "nights"}
+                                {destination.country &&
+                                  ` · ${destination.country}`}
                               </p>
                               {checkIn && (
                                 <p>

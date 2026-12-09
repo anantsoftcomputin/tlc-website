@@ -134,6 +134,7 @@ export async function buildMarketingDataset(
   // quote is an enquiry conversion; clicks/likes are never booking labels.
   for (const doc of planningExposures.docs) {
     const exposure = doc.data();
+    if(exposure.exposureKind === "trip-experience")continue; // Activity feedback has no attributed commercial outcome yet.
     const row = historicalTrainingExample({
       snapshot: exposure.trainingSnapshot,
       sentAt: exposure.createdAt,

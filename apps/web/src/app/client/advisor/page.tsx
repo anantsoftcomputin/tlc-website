@@ -1,3 +1,4 @@
+import {ExternalHotelOffer} from "@/components/dashboard/external-hotel-offer";
 import { currentPersonalTrip } from "@/lib/personalization/advisor";
 import { requireClientUser } from "@/lib/auth/session";
 import { clientCustomers } from "@/repositories/firebase/client-portal-repository";
@@ -37,6 +38,7 @@ export default async function AdvisorPage() {
   const initialResult = personal ? await currentPersonalTrip(personal) : null;
   return (
     <div className="workspace-dashboard">
+      {process.env.TLC_EXPERIENCE_CATALOGUE==="true" && <ExternalHotelOffer/>}
       <PersonalAdvisor
         initialResult={initialResult}
         clients={clients}

@@ -72,7 +72,8 @@ export async function createConversationSession(request: Request) {
             tx.update(ref, { clientUid });
         });
       }
-      return { id: String(data.id), cookie: current };
+      const discovery=process.env.TLC_EXPERIENCE_CATALOGUE==="true" && isFirebaseAdminConfigured ? (await getAdminFirestore().collection("conversations").doc(String(data.id)).collection("privateDiscovery").doc("current").get()).data() : undefined;
+      return { id: String(data.id), cookie: current, discovery };
     } catch {
       /* Start a new, private conversation. */
     }

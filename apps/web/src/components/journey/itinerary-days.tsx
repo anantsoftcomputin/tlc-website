@@ -36,6 +36,7 @@ export function ItineraryDays({
   names = {},
   destinationImages = {},
   dayImages = {},
+  companionSchedule,
   noteKey,
   noteHref,
   onDates,
@@ -51,6 +52,7 @@ export function ItineraryDays({
   names?: Record<string, string>;
   destinationImages?: Record<string, string>;
   dayImages?: Record<string, DayArtwork>;
+  companionSchedule?: import("@tlc/shared").JourneyRecord["companionSchedule"];
   noteKey?: string;
   noteHref?: string;
   onDates?: () => void;
@@ -246,7 +248,8 @@ export function ItineraryDays({
                     <ChevronRight size={16} />
                   )}
                   <span>
-                    {names[stop.destinationSlug] || onRequestName(stop.destinationSlug)}{" "}
+                    {names[stop.destinationSlug] ||
+                      onRequestName(stop.destinationSlug)}{" "}
                     <small>
                       {stop.nights} {stop.nights === 1 ? "night" : "nights"}
                     </small>
@@ -378,6 +381,35 @@ export function ItineraryDays({
                   artwork={artwork}
                   onSelect={() => setActiveDay(day.id)}
                 />
+                {startDate && companionSchedule && (
+                  <>
+                    {companionSchedule.windows
+                      .filter((w) => w.date === journeyDate(startDate, index))
+                      .map((w) => (
+                        <p key={w.id}>
+                          <strong>
+                            {w.start}–{w.end} · {w.title}
+                          </strong>{" "}
+                          · Protected time
+                        </p>
+                      ))}
+                    {companionSchedule.selected
+                      .filter(
+                        (s) =>
+                          s.destination === day.destinationSlug &&
+                          s.date === journeyDate(startDate, index),
+                      )
+                      .sort((a, b) => a.time.localeCompare(b.time))
+                      .map((s) => (
+                        <p key={s.id}>
+                          <strong>
+                            {s.time} {s.zone} · {s.title}
+                          </strong>{" "}
+                          · {s.duration} min · Planned session
+                        </p>
+                      ))}
+                  </>
+                )}
                 {day.overview && (
                   <p className="journey-day-overview">{day.overview}</p>
                 )}

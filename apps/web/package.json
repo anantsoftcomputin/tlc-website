@@ -9,7 +9,7 @@
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "test": "vitest run src",
-    "test:rules": "vitest run tests/firestore-rules.test.ts"
+    "test:rules": "vitest run tests/firestore-rules.test.ts tests/experience-catalogue.test.ts tests/trip-companion.test.ts"
   },
   "dependencies": {
     "@hookform/resolvers": "^5.2.2",

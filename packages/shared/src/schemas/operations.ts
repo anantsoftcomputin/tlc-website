@@ -6,7 +6,7 @@ export const alertSchema = z.object({
   orgId: orgIdSchema,
   severity: z.enum(["LOW", "MEDIUM", "HIGH", "CRITICAL"]),
   ruleKey: z.string().trim().min(1),
-  entity: z.object({ type: z.enum(["customer", "lead", "quote", "booking", "payment", "conversation", "staff"]), id: documentIdSchema }),
+  entity: z.object({ type: z.enum(["customer", "lead", "quote", "booking", "payment", "conversation", "staff", "experience"]), id: documentIdSchema }),
   assignedUid: documentIdSchema.optional(),
   reasoning: z.string().trim().min(1).max(3000),
   evidence: z.array(z.object({ label: z.string().trim().min(1), value: z.json(), observedAt: isoDateTimeSchema })).min(1),

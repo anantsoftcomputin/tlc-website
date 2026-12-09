@@ -3,6 +3,8 @@ service firebase.storage {
   match /b/{bucket}/o {
     function contentStaff(orgId) { return request.auth != null && request.auth.token.orgId == orgId && request.auth.token.role in ['super_admin', 'owner', 'manager', 'admin', 'marketing', 'content_editor']; }
     // Media uploads and audit records are owned by the authenticated server command.
+    // Experience attachments reference authorized CMS media. Source agreements stay server-only.
+    match /experienceEvidence/{orgId}/{allPaths=**} { allow read, write: if false; }
     match /media/public/{allPaths=**} { allow read: if true; allow write: if false; }
     match /media/private/{orgId}/{allPaths=**} { allow read: if contentStaff(orgId); allow write: if false; }
     match /users/{userId}/{allPaths=**} {

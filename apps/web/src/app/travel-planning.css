@@ -941,3 +941,27 @@ body:has(.market-mobile-enquire) .concierge-widget:not(.is-open) {
   color: #805674;
   font-size: 0.8125rem;
 }
+
+.tara-trip-summary { margin: .75rem 0; padding: 1rem; border: 1px solid #c8bbb3; border-radius: .85rem; }
+.tara-trip-summary dl > div { display:flex; justify-content:space-between; gap:1rem; }
+.tara-trip-summary dd { margin:0; font-variant-numeric:tabular-nums; }
+.tara-trip-summary fieldset { display:grid; gap:.55rem; min-width:0; }
+.tara-trip-summary input:not([type=checkbox]), .tara-trip-summary select { width:100%; padding:.4rem; border:1px solid #aa9e97; border-radius:.35rem; }
+.tara-trip-summary summary { cursor:pointer; margin:.6rem 0; }
+.tara-budget-bar { display:flex; height:.65rem; border-radius:1rem; overflow:hidden; margin:.8rem 0; }
+.tara-budget-bar span { flex-basis:0; background:#64748b; }
+.tara-budget-bar span:nth-child(2) {background:#b96009;}
+.tara-budget-bar span:nth-child(3) {background:#9aabb9;}
+.tara-budget-bar span:nth-child(4) {background:#097f76;}
+
+.journey-companion { padding: 1rem; margin-bottom: 1rem; border: 1px solid var(--line,#cfc9bf); border-radius: .75rem; background: var(--paper,#fff); color: var(--ink,#192624); }
+.journey-companion button { padding: .5rem .75rem; border: 1px solid currentColor; border-radius: .45rem; background: transparent; color: inherit; cursor: pointer; }
+.journey-companion button:disabled { opacity:.55; }
+.journey-companion fieldset { border: 0; padding: .75rem 0; min-width: 0; }
+.journey-companion article, .journey-companion details { padding: .75rem 0; border-top:1px solid #d8d4cc; }
+.journey-companion dl div { display:flex; justify-content:space-between; gap:.5rem; }
+.journey-companion dd { margin:0; font-variant-numeric:tabular-nums; }
+.journey-companion form { display:grid; gap:.6rem; max-width:32rem; margin:.7rem 0; }
+.journey-companion label { display:grid; gap:.2rem; }
+.journey-companion input, .journey-companion select { min-width:0; max-width:100%; padding:.5rem; }
+.journey-companion summary { cursor:pointer; }

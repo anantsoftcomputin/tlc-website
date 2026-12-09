@@ -65,3 +65,46 @@ describe("TLC neural marketing model", () => {
     expect(activationDecision(500, evidence).activate).toBe(true);
   });
 });
+
+it("loads both stored topologies and preserves activity predictions and the live model", async () => {
+  const {
+    buildTravelModel,
+    serializeTravelModel,
+    loadTravelModel,
+    predictTravelModel,
+    offerFeatures,
+  } = await import("./model.js");
+  const original = buildTravelModel(),
+    customer = Array(120).fill(0.25),
+    offer = offerFeatures({
+      destinations: ["thailand"],
+      type: "experience",
+      priceBand: "mid",
+    });
+  try {
+    const artifact = await serializeTravelModel(original);
+    const expected = await predictTravelModel(original, customer, offer);
+    for (const stored of [
+      artifact,
+      {
+        ...artifact,
+        modelTopology: JSON.stringify(artifact.modelTopology),
+        weightSpecs: artifact.weightSpecs.map((s) => ({
+          ...s,
+          name: s.name + "_2",
+        })),
+      },
+    ]) {
+      const restored = await loadTravelModel(stored);
+      try {
+        expect(
+          (await predictTravelModel(restored, customer, offer)).propensity,
+        ).toBeCloseTo(expected.propensity, 6);
+      } finally {
+        restored.dispose();
+      }
+    }
+  } finally {
+    original.dispose();
+  }
+});

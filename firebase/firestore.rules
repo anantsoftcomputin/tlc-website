@@ -32,6 +32,9 @@ service cloud.firestore {
       allow delete: if false;
     }
 
+    // Experience evidence and supplier references are projected through the server.
+    match /orgs/{orgId}/travelExperiences/{doc=**} { allow read, write: if false; }
+
     match /destinations/{id} { allow read: if isPublished() || (isContentStaff() && sameOrg(resource.data)); allow write: if false; }
     match /hotels/{id} { allow read: if isPublished() || (isContentStaff() && sameOrg(resource.data)); allow write: if false; }
     match /trips/{id} { allow read: if isPublished() || (isContentStaff() && sameOrg(resource.data)); allow write: if false; }

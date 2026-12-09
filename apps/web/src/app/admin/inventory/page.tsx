@@ -1,3 +1,4 @@
+import Link from "next/link";
 import type { Metadata } from "next";
 import { InventorySearch } from "@/components/admin/inventory-search";
 import { requireAdminUser } from "@/lib/auth/session";
@@ -28,6 +29,7 @@ export default async function InventoryPage({
     ) || detail?.lead.requirement.vacationShortlist;
   return (
     <>
+    {process.env.TLC_EXPERIENCE_CATALOGUE === "true" && <Link href="/admin/inventory/experiences">Travel experiences</Link>}
       {shortlist && (
         <VacationShortlistPanel
           canQuote={true}

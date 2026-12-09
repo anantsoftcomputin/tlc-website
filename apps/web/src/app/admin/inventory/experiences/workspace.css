@@ -1,0 +1,64 @@
+.experience-form {
+  max-width: 52rem;
+  margin-block: 1rem 2rem;
+}
+.experience-form fieldset {
+  display: grid;
+  gap: 0.85rem;
+  min-width: 0;
+  padding: 1rem;
+  border: 1px solid #d9cfc8;
+  border-radius: 0.75rem;
+}
+.experience-form legend {
+  font-weight: 650;
+  padding-inline: 0.35rem;
+}
+.experience-form label,
+.experience-filter label {
+  display: grid;
+  gap: 0.25rem;
+  font-size: 0.92rem;
+}
+.experience-form input:not([type="checkbox"]),
+.experience-form textarea,
+.experience-form select,
+.experience-filter input,
+.experience-filter select {
+  width: 100%;
+  padding: 0.65rem;
+  border: 1px solid #b7aaa2;
+  border-radius: 0.4rem;
+  background: white;
+  color: #302523;
+}
+.experience-form textarea {
+  min-height: 5rem;
+}
+.experience-form label:has(input[type="checkbox"]) {
+  display: flex;
+  gap: 0.6rem;
+  align-items: center;
+}
+.experience-form summary {
+  cursor: pointer;
+  padding-block: 0.7rem;
+}
+.experience-form details label {
+  margin-block: 0.65rem;
+}
+.experience-filter {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.7rem;
+  align-items: flex-end;
+  margin-block: 1rem;
+}
+.experience-form button,
+.experience-filter button {
+  width: fit-content;
+  padding: 0.65rem 1rem;
+  color: white;
+  background: #4a1619;
+  border-radius: 0.5rem;
+}

@@ -6,6 +6,19 @@ import { getAdminFirestore } from "@/lib/firebase/admin";
 import { personalClientContext } from "@/lib/personalization/client-context";
 import type { DestinationSuggestion } from "@/lib/travel/journey-planner";
 
+export function eligiblePlanningModel(
+  model: FirebaseFirestore.DocumentData | undefined,
+  orgId: string,
+) {
+  return (
+    model?.activationEligible === true &&
+    model.datasetVersion === "event-time-v2" &&
+    model.kind === "two-tower-multitask" &&
+    typeof model.storagePath === "string" &&
+    model.storagePath.startsWith("models/" + orgId + "/")
+  );
+}
+
 /** Reuse scores from the real 120/48 two-tower model, independently of the chat model.
  * Current query constraints choose the destinations first. Neural scores only reorder them.
  * Exposures are captured for consented clients even during rules-based cold start.
@@ -52,14 +65,9 @@ export async function neuralPlanningSuggestions(
     )
       return fallback;
     const model = models.docs[0]?.data();
-    const eligible =
-      model?.activationEligible === true &&
-      model.datasetVersion === "event-time-v2" &&
-      model.kind === "two-tower-multitask" &&
-      typeof model.storagePath === "string" &&
-      model.storagePath.startsWith(`models/${orgId}/`);
+    const eligible = eligiblePlanningModel(model, orgId);
     const version = eligible
-      ? String(model.version || models.docs[0].id)
+      ? String(model?.version || models.docs[0].id)
       : "rules-v1";
     const freshness = Math.max(
       Date.now() - 86400000,
@@ -214,6 +222,7 @@ export async function planningExposureIds(
   return rows.docs
     .filter(
       (doc) =>
+        doc.data().exposureKind !== "trip-experience" &&
         destinationSlugs.includes(doc.data().destinationSlug) &&
         !doc.data().quoteRequestedAt,
     )

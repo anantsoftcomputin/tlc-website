@@ -1,3 +1,8 @@
+import {
+  checkQuotedActivities,
+  validateActivityTravellers,
+  releaseActivityCapacity,
+} from "./experience-commerce.js";
 import { runFinanceTransaction } from "./finance-transaction.js";
 import {
   bookingCommandInputSchema,
@@ -77,6 +82,14 @@ export const createBooking = onCall(
           "already-exists",
           "A booking already exists for this quote.",
         );
+      validateActivityTravellers(data.items, parsed.data.travellers);
+      await checkQuotedActivities(
+        database,
+        transaction,
+        identity.orgId,
+        data.items,
+        false,
+      );
       bookingNumber = `TLC-BKG-${now.slice(0, 4)}-${bookingRef.id.slice(0, 7).toUpperCase()}`;
       const documents = parsed.data.travellers.map((traveller) => ({
         kind: "passport" as const,
@@ -176,6 +189,13 @@ export const approveBooking = onCall(
         identity.uid,
         now,
       );
+      await checkQuotedActivities(
+        database,
+        transaction,
+        identity.orgId,
+        booking.items,
+        true,
+      );
       transaction.update(ref, {
         status: "processing",
         approvedBy: identity.uid,
@@ -246,6 +266,23 @@ export const updateBookingItem = onCall(
       if (index < 0)
         throw new HttpsError("not-found", "Booking item was not found.");
       const before = booking.items[index];
+      if (
+        before.source === "tlc-experience" &&
+        before.itemStatus === "cancelled" &&
+        parsed.data.status !== "cancelled"
+      )
+        throw new HttpsError(
+          "failed-precondition",
+          "Rebook a cancelled activity to allocate capacity.",
+        );
+      if (
+        before.source === "tlc-experience" &&
+        before.itemStatus !== "cancelled" &&
+        parsed.data.status === "cancelled"
+      )
+        await releaseActivityCapacity(database, transaction, identity.orgId, [
+          before,
+        ]);
       const items = booking.items.map((item, itemIndex) =>
         itemIndex === index
           ? (defined({

@@ -1,0 +1,9 @@
+# Architecture
+
+Tara continues using the existing journey engine. The first increment is an isolated staff inventory workspace on the current Next.js and Firebase stack. Enable it locally with `TLC_EXPERIENCE_CATALOGUE=true` before starting the demo web server. Inventory and Content link to the workspace. The route and mutation endpoint both check the flag.
+
+An authenticated server component loads one page of tenant records or one experience and its paginated products. The mutation handler applies origin and App Check policy, session and write permission, and per-editor rate limiting. The repository derives paths from the authenticated organization. Each mutation reads the current revision and writes the new revision and audit event in one transaction. A competing editor receives a conflict and can reload. Direct SDK access stays denied.
+
+The experience describes the activity. A child product describes one operator variant. An editorial publication is independent of supplier availability. The TLC Travel Research Bot submits evidence and conflict proposals to a private review queue. A private Storage feed and a manual export implement the same provider contract. Session rates and availability retain separate freshness windows. The existing quote and booking services validate activity inventory again at each commitment. The private Tara discovery summary follows a trip from chat into the journey workspace.
+
+The projection function checks publication and evidence again at read time. Trip Companion uses this projection together with current product and session evidence. It verifies each party and schedule before ranking. The owner-only plan API saves the optional activity schedule and expense ledger in a private journey subcollection. Share snapshots continue to use the explicit public journey projection. The current Tara, notebook, share links and trained model remain compatible with historical records.

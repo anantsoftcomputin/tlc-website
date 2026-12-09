@@ -1,3 +1,4 @@
+import { holidayDiscoverySchema } from "@tlc/shared";
 import { z } from "zod";
 import { tripContextSchema } from "./trip-context";
 
@@ -8,6 +9,8 @@ const chatMessageSchema = z.object({
 
 export const conciergeChatRequestSchema = z.object({
   customerId: z.string().min(1).max(160).optional(),
+  discoveryEdit: holidayDiscoverySchema.optional(),
+  discoveryRevision: z.number().int().nonnegative().optional(),
   refreshInventory: z.boolean().default(false),
   sessionId: z.string().uuid(),
   message: z.string().trim().min(1).max(2000),

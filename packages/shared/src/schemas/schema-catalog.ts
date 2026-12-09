@@ -1,3 +1,4 @@
+import { experienceRecordSchema, experienceProductSchema } from "./experience.js";
 import type { ZodType } from "zod";
 import { voiceSessionSchema } from "./assistant-experience.js";
 import { bookingSchema, quoteSchema } from "./commerce.js";
@@ -50,6 +51,8 @@ export type SchemaCatalogEntry = {
 };
 
 export const schemaCatalog: readonly SchemaCatalogEntry[] = [
+  { collection: "orgs/{orgId}/travelExperiences/{id}", description: "Staff-curated experience, restrictions, source evidence and licensed media reference.", orgScoped: true, serverWritesOnly: true, schema: experienceRecordSchema },
+  { collection: "orgs/{orgId}/travelExperiences/{id}/experienceProducts/{productId}", description: "Manual supplier variant with private references and booking conditions.", orgScoped: true, serverWritesOnly: true, schema: experienceProductSchema },
   {
     collection: "orgs/{orgId}",
     description:

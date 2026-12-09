@@ -662,3 +662,25 @@ describe("dashboard domain permission boundaries", () => {
     await assertSucceeds(getDoc(doc(reader, "quotes", "domain-owned")));
   });
 });
+
+it("keeps the experience catalogue and private products behind the server for all tenants", async () => {
+  const paths = ["orgs/tlc-vacations/travelExperiences/test", "orgs/tlc-vacations/travelExperiences/test/experienceProducts/manual"];
+  await environment.withSecurityRulesDisabled(async ctx => {
+    for (const path of paths) await setDoc(doc(ctx.firestore(),path), {orgId:"tlc-vacations",status:"published"});
+  });
+  for (const ctx of [environment.unauthenticatedContext(), environment.authenticatedContext("editor",{role:"content_editor",orgId:"tlc-vacations"}), environment.authenticatedContext("other",{role:"owner",orgId:"other-org"})]) {
+    for (const path of paths) {
+      const ref=doc(ctx.firestore(),path);
+      await assertFails(getDoc(ref));
+      await assertFails(setDoc(ref,{status:"published"}));
+    }
+  }
+});
+
+it("keeps research jobs, rate evidence, external hotel offers and private intake server-only",async()=>{
+  const paths=["experienceResearchJobs/job","experienceResearchJobs/job/input/export","experienceSourcePolicies/policy","orgs/tlc-vacations/experienceReviewQueue/review","orgs/tlc-vacations/experienceSessions/rate","orgs/tlc-vacations/customerHotelOffers/offer","conversations/session/privateDiscovery/current","journeyPlans/trip/privateTripCompanions/current","planningExposures/experience/events/add"];
+  await environment.withSecurityRulesDisabled(async ctx=>{for(const path of paths)await setDoc(doc(ctx.firestore(),path),{orgId:"tlc-vacations",state:"private"});});
+  for(const ctx of [environment.unauthenticatedContext(),environment.authenticatedContext("owner",{role:"owner",orgId:"tlc-vacations"}),environment.authenticatedContext("other",{role:"owner",orgId:"another-org"})]){
+    for(const path of paths){const ref=doc(ctx.firestore(),path);await assertFails(getDoc(ref));await assertFails(setDoc(ref,{state:"changed"}));}
+  }
+});

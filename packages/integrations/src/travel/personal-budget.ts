@@ -1,5 +1,8 @@
 import {
   tripServiceKinds,
+  holidayBalance,
+  type HolidayDiscovery,
+  type TripExpense,
   type PersonalTripInput,
   type PersonalBudget,
   type PlanningRate,
@@ -10,14 +13,53 @@ import type { HotelOffer, FlightOffer } from "../index.js";
 const round = (amount: number) =>
   Math.round((amount + Number.EPSILON) * 100) / 100;
 /** Costs never leave this function. Public lines contain retail prices and explicitly priced scope. */
-export function buildPersonalBudgets(input: {
+type SupplierBudgetInput = {
   trip: PersonalTripInput;
   evidence: VacationEvidence[];
   policy?: PricingPolicy;
   rates: PlanningRate[];
   live: boolean;
   now?: number;
-}) {
+};
+type ExperienceBudgetInput = {
+  scope: "experiences";
+  discovery: HolidayDiscovery;
+  expenses: TripExpense[];
+  selected: { amount: number }[];
+};
+function experienceBudget(input: ExperienceBudgetInput) {
+  const available = holidayBalance(input.discovery).available;
+  const active = input.expenses.filter(
+    (e) =>
+      !["cancelled", "refunded", "optional"].includes(e.status) &&
+      (input.discovery.scope !== "experiences-only" ||
+        e.category === "activity"),
+  );
+  const cents = (n: number) => Math.round(n * 100);
+  const additional = active.reduce((sum, e) => sum + cents(e.amount), 0);
+  const selected = input.selected.reduce((sum, e) => sum + cents(e.amount), 0);
+  return {
+    available,
+    additional: additional / 100,
+    selectedTotal: selected / 100,
+    remaining:
+      available === null
+        ? null
+        : (cents(available) - additional - selected) / 100,
+  };
+}
+export function buildPersonalBudgets(
+  input: ExperienceBudgetInput,
+): ReturnType<typeof experienceBudget>;
+export function buildPersonalBudgets(
+  input: SupplierBudgetInput,
+): ReturnType<typeof supplierBudgets>;
+export function buildPersonalBudgets(
+  input: ExperienceBudgetInput | SupplierBudgetInput,
+) {
+  return "scope" in input ? experienceBudget(input) : supplierBudgets(input);
+}
+function supplierBudgets(input: SupplierBudgetInput) {
   const now = input.now ?? Date.now();
   const { brief, includedServices } = input.trip;
   const nights =

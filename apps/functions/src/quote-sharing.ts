@@ -1,3 +1,4 @@
+import { checkQuotedActivities } from "./experience-commerce.js";
 import {
   canRespondToSharedQuote,
   canViewSharedQuote,
@@ -262,6 +263,14 @@ export const respondToQuote = onCall({ region }, async (request) => {
         status === "expired"
           ? "This quote has expired."
           : "This quote has already received a response.",
+      );
+    if (input.data.decision === "accepted")
+      await checkQuotedActivities(
+        database,
+        transaction,
+        quote.orgId,
+        quote.items,
+        false,
       );
     const auditRef = database.collection("auditLogs").doc();
     const activityRef = database

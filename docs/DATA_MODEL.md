@@ -16,6 +16,8 @@
 
 | Collection | Org scoped | Server writes only | Purpose |
 |---|---|---|---|
+| `orgs/{orgId}/travelExperiences/{id}` | Yes | Yes | Staff-curated experience, restrictions, source evidence and licensed media reference. |
+| `orgs/{orgId}/travelExperiences/{id}/experienceProducts/{productId}` | Yes | Yes | Manual supplier variant with private references and booking conditions. |
 | `orgs/{orgId}` | No | No | Organization identity, branding, thresholds and automation guardrails. |
 | `users/{uid}` | Yes | No | Staff identity, role, organization and commercial targets. |
 | `customers/{customerId}` | Yes | No | Customer 360 profile, consent, segments, vector and CLV. |
@@ -51,6 +53,65 @@
 | `imports/{importId}` | Yes | Yes | Customer import mapping, validation, deduplication and results. |
 | `models/{version}` | Yes | Yes | TLC-owned model version, metrics and weight location. |
 | `usage/{month_provider}` | Yes | Yes | Provider calls, reliability, latency and cost tracking. |
+
+## `orgs/{orgId}/travelExperiences/{id}`
+
+Staff-curated experience, restrictions, source evidence and licensed media reference.
+
+- Organization scoped: Yes
+- Server writes only: Yes
+
+| Field | Type | Required |
+|---|---|---|
+| `name` | string | Yes |
+| `destinationSlug` | string | Yes |
+| `country` | string | Yes |
+| `locality` | string | Yes |
+| `category` | string | Yes |
+| `description` | string | Yes |
+| `status` | draft \| published \| archived | Yes |
+| `interests` | string[] | Yes |
+| `attractionRefs` | string[] | Yes |
+| `googlePlaceId` | string | No |
+| `durationMinutes` | integer | No |
+| `environment` | indoor \| outdoor \| mixed | No |
+| `visitorGuidance` | string | No |
+| `restrictions` | object | Yes |
+| `evidence` | object[] | Yes |
+| `media` | object | No |
+| `createdAt` | string | Yes |
+| `updatedAt` | string | Yes |
+| `createdBy` | string | Yes |
+| `updatedBy` | string | Yes |
+| `orgId` | string | Yes |
+| `id` | string | Yes |
+| `everPublished` | boolean | Yes |
+| `revision` | integer | Yes |
+
+## `orgs/{orgId}/travelExperiences/{id}/experienceProducts/{productId}`
+
+Manual supplier variant with private references and booking conditions.
+
+- Organization scoped: Yes
+- Server writes only: Yes
+
+| Field | Type | Required |
+|---|---|---|
+| `name` | string | Yes |
+| `supplierId` | string | Yes |
+| `supplierReference` | string | Yes |
+| `bookingConditions` | string | Yes |
+| `restrictions` | object | Yes |
+| `evidence` | object[] | Yes |
+| `status` | draft \| published \| archived | Yes |
+| `createdAt` | string | Yes |
+| `updatedAt` | string | Yes |
+| `createdBy` | string | Yes |
+| `updatedBy` | string | Yes |
+| `orgId` | string | Yes |
+| `id` | string | Yes |
+| `everPublished` | boolean | Yes |
+| `revision` | integer | Yes |
 
 ## `orgs/{orgId}`
 
@@ -88,7 +149,7 @@ Staff identity, role, organization and commercial targets.
 | `email` | string | Yes |
 | `phone` | string | No |
 | `whatsappNumber` | string | No |
-| `role` | owner \| manager \| sales \| accounts \| marketing \| readonly \| super_admin \| admin \| content_editor \| travel_consultant | Yes |
+| `role` | owner \| manager \| sales \| accounts \| marketing \| readonly \| customer \| super_admin \| admin \| content_editor \| travel_consultant | Yes |
 | `active` | boolean | Yes |
 | `targets` | object | Yes |
 | `createdAt` | string | Yes |
@@ -111,6 +172,9 @@ Customer 360 profile, consent, segments, vector and CLV.
 | `phones` | string[] | Yes |
 | `emails` | string[] | Yes |
 | `whatsappId` | string | No |
+| `whatsappRegistrationStatus` | registered \| pending | No |
+| `whatsappRegisteredAt` | string | No |
+| `whatsappVerifiedAt` | string | No |
 | `city` | string | No |
 | `dob` | string | No |
 | `passportRef` | string | No |
@@ -120,6 +184,16 @@ Customer 360 profile, consent, segments, vector and CLV.
 | `ownerUid` | string | Yes |
 | `householdId` | string | No |
 | `declaredPreferences` | object | No |
+| `communicationPreferences` | object | No |
+| `verifiedClientUid` | string | No |
+| `verifiedEmail` | string | No |
+| `verifiedPhone` | string | No |
+| `identityVerifiedAt` | string | No |
+| `communicationPreferencesConfirmedAt` | string | No |
+| `lastFeedbackAt` | string | No |
+| `feedbackAffinities` | object | No |
+| `feedbackInterestCounts` | object | No |
+| `confirmedTravelPreferences` | object | No |
 | `preferenceCompleteness` | number | No |
 | `profile` | object | No |
 | `segments` | object[] | Yes |
@@ -158,9 +232,12 @@ Normalized historical and booked travel records.
 | `hotelCategory` | 3 \| 4 \| 5 \| luxury | No |
 | `roomType` | string | No |
 | `spend` | number | Yes |
+| `bookedAmount` | number | No |
+| `refundedAmount` | number | No |
 | `currency` | INR \| USD \| EUR \| GBP \| AED \| SGD \| THB | Yes |
 | `bookingWindowDays` | integer | Yes |
 | `source` | imported \| booking | Yes |
+| `bookingId` | string | No |
 | `createdAt` | string | Yes |
 | `updatedAt` | string | Yes |
 | `createdBy` | string | Yes |
@@ -177,7 +254,7 @@ Append-only customer behaviour and model training events.
 |---|---|---|
 | `id` | string | Yes |
 | `orgId` | string | Yes |
-| `type` | enquiry \| quoteViewed \| replied \| booked \| cancelled \| offerSent \| offerClicked \| chatMessage \| preferenceDeclared \| preferenceUpdated \| voiceSession \| campaignSent \| campaignOpen \| campaignDelivered \| campaignRead \| campaignReplied \| campaignConverted \| optOut \| payment | Yes |
+| `type` | tripCompleted \| tripFeedback \| enquiry \| quoteViewed \| replied \| booked \| cancelled \| offerSent \| offerClicked \| chatMessage \| preferenceDeclared \| preferenceUpdated \| voiceSession \| campaignSent \| campaignOpen \| campaignDelivered \| campaignRead \| campaignReplied \| campaignConverted \| optOut \| payment | Yes |
 | `payload` | object | Yes |
 | `channel` | website \| whatsapp \| phone \| email \| social \| system | Yes |
 | `ts` | string | Yes |
@@ -357,7 +434,7 @@ Messages, delivery, sentiment and grounded tool calls.
 | `transcript` | object | No |
 | `media` | object[] | Yes |
 | `templateName` | string | No |
-| `deliveryStatus` | queued \| sent \| delivered \| read \| failed | Yes |
+| `deliveryStatus` | queued \| pending_configuration \| sending \| unknown \| cancelled \| sent \| delivered \| read \| failed | Yes |
 | `aiGenerated` | boolean | Yes |
 | `reasoning` | string | No |
 | `sentiment` | object | No |
@@ -446,6 +523,8 @@ Approved booking, travellers, supplier references and profitability.
 | `timeline` | object[] | Yes |
 | `approvedBy` | string | No |
 | `approvedAt` | string | No |
+| `completedAt` | string | No |
+| `completedBy` | string | No |
 | `totals` | object | Yes |
 | `paymentStatus` | unpaid \| partial \| paid \| partiallyRefunded \| refunded | Yes |
 | `cancellation` | object | No |
@@ -770,6 +849,7 @@ Approved audience, channel, schedule and outcome metrics.
 | `audience` | object | Yes |
 | `channel` | whatsapp \| email \| sms \| multi | Yes |
 | `schedule` | object | Yes |
+| `patternRecommendation` | object | No |
 | `trigger` | manual \| scheduled \| event | Yes |
 | `approvalStatus` | draft \| pending \| approved \| rejected | Yes |
 | `approvedBy` | string | No |

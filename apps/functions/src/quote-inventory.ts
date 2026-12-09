@@ -1,3 +1,4 @@
+import { verifyActivity } from "./experience-commerce.js";
 import { createHash } from "node:crypto";
 import type { CartItem, QuoteTotals } from "@tlc/shared";
 import type { Firestore, Transaction } from "firebase-admin/firestore";
@@ -32,7 +33,10 @@ export function trustedInventoryItem(
     );
   const offer = cached.offer;
   if (Number(offer?.details?.minimumSellingRate) > item.sellPrice)
-    throw new HttpsError("failed-precondition", `The hotel requires a minimum selling price of ${offer.price.currency} ${offer.details.minimumSellingRate}. Update the quote price.`);
+    throw new HttpsError(
+      "failed-precondition",
+      `The hotel requires a minimum selling price of ${offer.price.currency} ${offer.details.minimumSellingRate}. Update the quote price.`,
+    );
   if (
     !offer?.price ||
     offer.price.currency !== item.currency ||
@@ -74,24 +78,54 @@ export function trustedInventoryItem(
   };
 }
 
-type SupplierJson = string | number | boolean | null | SupplierJson[] | { [key: string]: SupplierJson };
+type SupplierJson =
+  | string
+  | number
+  | boolean
+  | null
+  | SupplierJson[]
+  | { [key: string]: SupplierJson };
 
-export function supplierIdentity(kind: string, cached: FirebaseFirestore.DocumentData): SupplierJson {
+export function supplierIdentity(
+  kind: string,
+  cached: FirebaseFirestore.DocumentData,
+): SupplierJson {
   const offer = cached.offer || {};
-  const base = { provider: String(cached.source), request: cached.request ?? null };
+  const base = {
+    provider: String(cached.source),
+    request: cached.request ?? null,
+  };
   const identity =
     kind === "flight"
       ? {
           ...base,
           cabinClass: offer.cabinClass ?? null,
-          flights: (offer.itineraries || []).map((leg: { segments: { carrierCode: string; flightNumber: string; departureAt: string }[] }) =>
-            leg.segments.map((segment) => flightKey(segment))),
+          flights: (offer.itineraries || []).map(
+            (leg: {
+              segments: {
+                carrierCode: string;
+                flightNumber: string;
+                departureAt: string;
+              }[];
+            }) => leg.segments.map((segment) => flightKey(segment)),
+          ),
         }
-      : { ...base, hotelCode: String(offer.hotelId ?? ""), hotelName: String(offer.hotelName ?? ""), roomName: String(offer.roomName ?? ""), mealPlan: String(offer.mealPlan ?? ""), refundable: Boolean(offer.refundable) };
+      : {
+          ...base,
+          hotelCode: String(offer.hotelId ?? ""),
+          hotelName: String(offer.hotelName ?? ""),
+          roomName: String(offer.roomName ?? ""),
+          mealPlan: String(offer.mealPlan ?? ""),
+          refundable: Boolean(offer.refundable),
+        };
   return JSON.parse(JSON.stringify(identity)) as SupplierJson;
 }
 
-export function flightKey(segment: { carrierCode: string; flightNumber: string; departureAt: string }) {
+export function flightKey(segment: {
+  carrierCode: string;
+  flightNumber: string;
+  departureAt: string;
+}) {
   return `${segment.carrierCode}${segment.flightNumber}@${segment.departureAt.slice(0, 16)}`;
 }
 export async function verifyQuoteInventory(
@@ -102,6 +136,8 @@ export async function verifyQuoteInventory(
 ) {
   return Promise.all(
     items.map(async (item) => {
+      if (item.source === "tlc-experience")
+        return (await verifyActivity(database, transaction, orgId, item)).item;
       if (item.source === "manual")
         return trustedInventoryItem(item, undefined, orgId);
       if (!["flight", "hotel"].includes(item.kind))
@@ -125,11 +161,23 @@ export const inventoryVerificationVersion = "server-v1";
 export const defaultEvidenceMaxAgeHours = 72;
 
 /** Compares stored and recomputed totals numerically, independent of field order. */
-export function sameQuoteTotals(a: QuoteTotals, b: Partial<QuoteTotals> | undefined) {
+export function sameQuoteTotals(
+  a: QuoteTotals,
+  b: Partial<QuoteTotals> | undefined,
+) {
   if (!b || a.currency !== b.currency) return false;
-  return (["cost", "sell", "tax", "fees", "discount", "commission", "gp", "marginPct"] as const).every(
-    (key) => Math.abs(Number(a[key]) - Number(b[key])) < 0.005,
-  );
+  return (
+    [
+      "cost",
+      "sell",
+      "tax",
+      "fees",
+      "discount",
+      "commission",
+      "gp",
+      "marginPct",
+    ] as const
+  ).every((key) => Math.abs(Number(a[key]) - Number(b[key])) < 0.005);
 }
 
 /**
@@ -147,24 +195,45 @@ export async function verifySendableQuoteItems(
   const now = options.now ?? Date.now();
   return Promise.all(
     items.map(async (item) => {
-      if (item.source === "manual") return trustedInventoryItem(item, undefined, orgId);
+      if (item.source === "tlc-experience")
+        return (await verifyActivity(database, transaction, orgId, item)).item;
+      if (item.source === "manual")
+        return trustedInventoryItem(item, undefined, orgId);
       const id = createHash("sha256")
         .update(`${orgId}:${item.kind}:${item.supplierRef}`)
         .digest("hex");
-      const cached = (await transaction.get(database.collection("inventoryOffers").doc(id))).data();
-      const live = cached && Number.isFinite(Date.parse(cached.expiresAt)) && Date.parse(cached.expiresAt) > now;
+      const cached = (
+        await transaction.get(database.collection("inventoryOffers").doc(id))
+      ).data();
+      const live =
+        cached &&
+        Number.isFinite(Date.parse(cached.expiresAt)) &&
+        Date.parse(cached.expiresAt) > now;
       if (live) {
         const trusted = trustedInventoryItem(item, cached, orgId, now);
         return trusted;
       }
-      return storedEvidenceItem(item, options.verifiedAtCreation, options.maxAgeHours, now);
+      return storedEvidenceItem(
+        item,
+        options.verifiedAtCreation,
+        options.maxAgeHours,
+        now,
+      );
     }),
   );
 }
 
-export function storedEvidenceItem(item: CartItem, verifiedAtCreation: boolean, maxAgeHours: number, now = Date.now()) {
+export function storedEvidenceItem(
+  item: CartItem,
+  verifiedAtCreation: boolean,
+  maxAgeHours: number,
+  now = Date.now(),
+) {
   if (!verifiedAtCreation)
-    throw new HttpsError("failed-precondition", "This quote predates supplier verification. Revise it from a fresh inventory search.");
+    throw new HttpsError(
+      "failed-precondition",
+      "This quote predates supplier verification. Revise it from a fresh inventory search.",
+    );
   const fetched = Date.parse(item.fetchedAt);
   if (!Number.isFinite(fetched) || now - fetched > maxAgeHours * 3_600_000)
     throw new HttpsError(

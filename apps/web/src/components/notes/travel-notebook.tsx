@@ -120,7 +120,7 @@ export function TravelNotebookProvider({ children }: { children: ReactNode }) {
     }
     setGuestCount(read(null).filter((n) => !n.deleted).length);
   }
-  function useDeviceNotebook() {
+  function switchToDeviceNotebook() {
     const hadAccount = Boolean(state.current.uid);
     if (hadAccount || !state.current.ready) commit(read(null), null);
     if (hadAccount) {
@@ -138,7 +138,7 @@ export function TravelNotebookProvider({ children }: { children: ReactNode }) {
       const response = await fetch("/api/client/notes?mode=device", { cache: "no-store" });
       if (sequence !== refreshSequence.current) return;
       if (response.status === 204 || response.status === 401) {
-        useDeviceNotebook();
+        switchToDeviceNotebook();
         return;
       }
       if (!response.ok) throw new Error("Account sync unavailable");
@@ -233,7 +233,7 @@ export function TravelNotebookProvider({ children }: { children: ReactNode }) {
           if (state.current.uid !== identity) return;
           if (response.status === 401) {
             ++refreshSequence.current;
-            useDeviceNotebook();
+            switchToDeviceNotebook();
             return;
           }
           const data = await response.json();

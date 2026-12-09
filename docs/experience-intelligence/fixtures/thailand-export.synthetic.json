@@ -1,0 +1,24 @@
+{
+  "provider": "synthetic-test-only",
+  "destination": "thailand",
+  "authorization": "fixture-only",
+  "records": [{
+    "sourceId": "walk-01",
+    "experienceId": "synthetic-garden-walk",
+    "experience": {
+      "name": "Synthetic garden walk",
+      "destinationSlug": "thailand",
+      "country": "Thailand",
+      "locality": "Bangkok",
+      "description": "Synthetic data for a local test.",
+      "category": "Nature",
+      "restrictions": {"minimumAge": 8, "operatorGuidance": "Synthetic admission guidance."},
+      "evidence": [{
+        "provider": "Synthetic operator", "sourceUrl": "https://example.invalid/test",
+        "rights": "tlc-original", "permissionReference": "fixture-only", "method": "Synthetic test",
+        "retrievedAt": "2026-12-01T00:00:00Z", "verifiedAt": "2026-12-02T00:00:00Z",
+        "reviewAt": "2027-01-02T00:00:00Z", "fields": ["description", "restrictions"]
+      }]
+    }
+  }]
+}

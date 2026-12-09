@@ -149,3 +149,4 @@ export * from "./travel/personal-budget.js";
 export * from "./tbo/hotel-validation.js";
 
 export * from "./places/google.js";
+export * from "./travel/experience-discovery.js";

@@ -1,8 +1,12 @@
+import { runCompanion } from "@/repositories/firebase/trip-companion";
+import { discoveryUpdate, discoveryReply } from "@/lib/ai/holiday-discovery";
 import { taraNotebookContext } from "@/lib/notes/server";
 import { randomUUID } from "node:crypto";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import {
+  companionCommand,
+  holidayDiscoverySchema,
   journeyBriefSchema,
   journeyPlanSchema,
   vacationSelectionSchema,
@@ -70,6 +74,8 @@ const schema = z.object({
     "choose",
     "shortlist",
     "feedback",
+    "discovery",
+    "companion",
     "undo",
     "replace",
   ]),
@@ -92,6 +98,10 @@ const schema = z.object({
     .max(12)
     .optional(),
   tripContext: tripContextSchema.optional(),
+  holidayDiscovery: holidayDiscoverySchema.optional(),
+  command: companionCommand.optional(),
+  companionRevision: z.number().int().nonnegative().default(0),
+  offset: z.number().int().min(0).max(200).default(0),
 });
 export async function GET(request: Request) {
   try {
@@ -148,6 +158,23 @@ export async function POST(request: Request) {
         { error: "Please wait a moment before making more changes." },
         { status: 429 },
       );
+    if (input.action === "companion") {
+      if (
+        process.env.TLC_EXPERIENCE_CATALOGUE !== "true" ||
+        !input.planId ||
+        !input.command
+      )
+        throw new JourneyInputError("Trip Companion unavailable.");
+      return NextResponse.json(
+        await runCompanion({
+          ...input,
+          command: input.command,
+          planId: input.planId,
+          org: session.orgId,
+        }),
+        { headers: { "Cache-Control": "no-store" } },
+      );
+    }
     if (input.action === "share" || input.action === "unshare") {
       if (!input.planId) throw new Error("Save the trip first.");
       return NextResponse.json({
@@ -201,7 +228,15 @@ export async function POST(request: Request) {
       }
     }
     const content = await getPublicContent();
-    let plan = input.plan;
+    if (
+      input.action === "discovery" &&
+      (!current ||
+        session.status !== "bot" ||
+        process.env.TLC_EXPERIENCE_CATALOGUE !== "true")
+    )
+      throw new JourneyInputError("Holiday summary unavailable.");
+    let privateDiscovery = current?.holidayDiscovery;
+    let plan = input.action === "discovery" ? current?.plan : input.plan;
     let message = "Your changes are saved.";
     let question = "";
     let usedModel = false;
@@ -543,7 +578,27 @@ export async function POST(request: Request) {
         ? [{ role: "assistant" as const, content: message }]
         : []),
     ];
+    if (
+      process.env.TLC_EXPERIENCE_CATALOGUE === "true" &&
+      (input.action === "generate" || input.action === "discovery")
+    ) {
+      const context = {
+        destinationSlugs: plan.brief.destinationSlugs,
+        ...(plan.brief.startDate ? { startDate: plan.brief.startDate } : {}),
+      };
+      const updated = discoveryUpdate(
+        privateDiscovery,
+        input.message ?? "holiday budget",
+        context,
+        input.holidayDiscovery,
+      );
+      if (updated) {
+        privateDiscovery = updated;
+        question = discoveryReply(updated);
+      }
+    }
     const record = await saveJourney({
+      holidayDiscovery: privateDiscovery,
       id: input.planId || input.requestId || randomUUID(),
       sessionId: input.sessionId,
       revision: input.revision,

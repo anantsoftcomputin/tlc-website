@@ -153,8 +153,10 @@ function kilometres(a: PlanningPlace, b: PlanningPlace) {
 }
 export function experienceCatalogue(
   destinations: PlanningDestination[],
+  verified: {id:string;destinationSlug:string;name:string;description:string}[] = [],
 ): CatalogueItem[] {
-  return destinations.flatMap((destination) => [
+  const sourced=verified.map(e=>({id:e.destinationSlug+":tlc:"+e.id,destinationSlug:e.destinationSlug,title:e.name,description:e.description}));
+  return [...sourced,...destinations.flatMap((destination) => [
     ...destination.experiences.map((experience, index) => ({
       id: `${destination.slug}:${index}`,
       destinationSlug: destination.slug,
@@ -178,7 +180,7 @@ export function experienceCatalogue(
       description: place.note,
       place,
     })),
-  ]);
+  ])];
 }
 
 type Interest = JourneyBrief["interests"][number];

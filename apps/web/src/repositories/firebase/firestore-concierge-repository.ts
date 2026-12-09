@@ -1,7 +1,7 @@
 import type { PersonalClientContext } from "@/lib/personalization/client-context";
 import "server-only";
 import { FieldValue } from "firebase-admin/firestore";
-import type { AssistantResponseEnvelope } from "@tlc/shared";
+import type { AssistantResponseEnvelope, HolidayDiscovery } from "@tlc/shared";
 import {
   getAdminFirestore,
   isFirebaseAdminConfigured,
@@ -165,6 +165,7 @@ export class FirestoreConciergeRepository {
         groundingIssues: string[];
       };
     };
+    discovery?: { state: HolidayDiscovery; revision: number };
     latencyMs: number;
   }) {
     if (!isFirebaseAdminConfigured) return Boolean(input.response);
@@ -185,6 +186,18 @@ export class FirestoreConciergeRepository {
         createdBy: "public-concierge",
         updatedBy: "public-concierge",
       };
+      if (accepted && input.discovery) {
+        const privateRef = ref.collection("privateDiscovery").doc("current");
+        const old = (await transaction.get(privateRef)).data();
+        if ((old?.revision ?? 0) !== input.discovery.revision)
+          throw new Error("discovery-conflict");
+        transaction.set(privateRef, {
+          ...audit,
+          createdAt: old?.createdAt ?? now,
+          state: input.discovery.state,
+          revision: input.discovery.revision + 1,
+        });
+      }
       const inbound = ref.collection("messages").doc();
       transaction.create(inbound, {
         id: inbound.id,

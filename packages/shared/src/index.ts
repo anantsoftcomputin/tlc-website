@@ -30,3 +30,8 @@ export * from "./personalization/contracts.js";
 export * from "./personalization/patterns.js";
 
 export * from "./travel/offer-features.js";
+export * from "./schemas/experience.js";
+export * from "./schemas/experience-commerce.js";
+export * from "./schemas/experience-research.js";
+export * from "./schemas/holiday-discovery.js";
+export * from "./schemas/trip-companion.js";

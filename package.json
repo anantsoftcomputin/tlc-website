@@ -23,7 +23,7 @@
     "tbo:export-logs": "node --env-file-if-exists=.env scripts/export-tbo-logs.mjs",
     "admin:enable-mfa": "node --env-file=.env scripts/enable-totp-mfa.mjs",
     "dev:local": "node scripts/local-web.mjs",
-    "test:integration": "firebase emulators:exec --only firestore --project demo-tlc-rules --non-interactive \"pnpm --filter @tlc/functions test:integration\"",
+    "test:integration": "firebase emulators:exec --only firestore,storage --project demo-tlc-rules --non-interactive \"pnpm --filter @tlc/functions test:integration\"",
     "predev": "pnpm prepare:ci",
     "pretypecheck": "pnpm prepare:ci",
     "pretest": "pnpm prepare:ci",

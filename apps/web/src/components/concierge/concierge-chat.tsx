@@ -20,7 +20,8 @@ import { ConciergeCards } from "./concierge-cards";
 import { ConciergeHandover } from "./concierge-handover";
 import type { ConciergeResponse, DisplayMessage } from "./concierge-types";
 import { TravelComposer } from "../journey/travel-composer";
-import type { JourneyBrief } from "@tlc/shared";
+import { HolidaySummary } from "./holiday-summary";
+import type { HolidayDiscovery, JourneyBrief } from "@tlc/shared";
 
 const greeting: DisplayMessage = {
   id: "welcome",
@@ -44,6 +45,8 @@ export function ConciergeChat({
   const [sessionId, setSessionId] = useState("");
   const [sessionAttempt, setSessionAttempt] = useState(0);
   const [tripContext, setTripContext] = useState<Partial<JourneyBrief>>();
+  const [discovery, setDiscovery] = useState<HolidayDiscovery>();
+  const [discoveryRevision, setDiscoveryRevision] = useState(0);
   const [mobile, setMobile] = useState(false);
   const [messages, setMessages] = useState<DisplayMessage[]>([greeting]);
   const [suggestions, setSuggestions] = useState(starterPrompts);
@@ -86,6 +89,8 @@ export function ConciergeChat({
       setFeedback(null);
       setConfirmedMessages([]);
       setTripContext(undefined);
+      setDiscovery(undefined);
+      setDiscoveryRevision(0);
       setHandover(false);
       setOpen(embedded);
     };
@@ -104,7 +109,11 @@ export function ConciergeChat({
         return response.json();
       })
       .then((data) => {
-        if (active) setSessionId(data.sessionId);
+        if (active) {
+          setSessionId(data.sessionId);
+          setDiscovery(data.holidayDiscovery);
+          setDiscoveryRevision(data.discoveryRevision ?? 0);
+        }
       })
       .catch(() => {
         if (active) setError("Unable to start chat. Please try again.");
@@ -127,6 +136,8 @@ export function ConciergeChat({
             setSessionId("");
             setFeedback(null);
             setTripContext(undefined);
+            setDiscovery(undefined);
+            setDiscoveryRevision(0);
           }
           return;
         }
@@ -179,7 +190,11 @@ export function ConciergeChat({
   )
     return null;
 
-  async function send(value: string, refreshInventory = false) {
+  async function send(
+    value: string,
+    refreshInventory = false,
+    discoveryEdit?: HolidayDiscovery,
+  ) {
     let message = value.trim();
     const ordinal =
       /\b(first|second|third|1st|2nd|3rd)\s+(?:option|one|trip)\b/i
@@ -230,6 +245,8 @@ export function ConciergeChat({
           sessionId,
           customerId,
           refreshInventory,
+          discoveryEdit,
+          discoveryRevision,
           message,
           page: pathname,
           tripContext,
@@ -241,6 +258,8 @@ export function ConciergeChat({
       });
       const payload = (await response.json()) as ConciergeResponse & {
         error?: string;
+        holidayDiscovery?: HolidayDiscovery;
+        discoveryRevision?: number;
       };
       if (!response.ok)
         throw new Error(payload.error || "Tara could not reply.");
@@ -257,6 +276,10 @@ export function ConciergeChat({
       ]);
       setSuggestions(payload.followUpQuestions);
       setTripContext(payload.tripContext);
+      if (payload.holidayDiscovery) {
+        setDiscovery(payload.holidayDiscovery);
+        setDiscoveryRevision(payload.discoveryRevision ?? 0);
+      }
       setHandover(payload.handover.required);
     } catch (reason) {
       setDraft(message);
@@ -311,7 +334,7 @@ export function ConciergeChat({
     }).catch(() => undefined);
   }
 
-  function buildItinerary(prompt?: string) {
+  function buildItinerary(prompt?: string, experiences = false) {
     const transcript = messages
       .filter((message) => message.id !== "welcome")
       .map(({ role, content }) => ({ role, content }));
@@ -329,12 +352,15 @@ export function ConciergeChat({
         "tlc-planner-handoff",
         JSON.stringify({
           version: 1,
+          holidayDiscovery: discovery,
           messages: transcript.slice(-12),
           tripContext,
         }),
       );
       sessionStorage.removeItem("tlc-planner-prompt");
-      router.push("/plan-my-trip");
+      router.push(
+        experiences ? "/plan-my-trip?view=experiences" : "/plan-my-trip",
+      );
       setOpen(false);
     } catch {
       setError(
@@ -468,6 +494,36 @@ export function ConciergeChat({
                 </div>
               </article>
             ))}
+            {discovery &&
+              !handover &&
+              (!discovery.flight || !discovery.hotel) && (
+                <div className="concierge-preferences">
+                  {[
+                    "Both booked",
+                    "Neither booked",
+                    "Flights booked",
+                    "Hotels booked",
+                  ].map((choice) => (
+                    <button
+                      key={choice}
+                      disabled={busy}
+                      onClick={() => void send(choice)}
+                    >
+                      {choice}
+                    </button>
+                  ))}
+                </div>
+              )}
+            {discovery && !handover && (
+              <HolidaySummary
+                key={discoveryRevision}
+                value={discovery}
+                busy={busy}
+                save={(value) =>
+                  void send("Update my holiday planning choices", false, value)
+                }
+              />
+            )}
             {!sessionId && !error && (
               <div className="concierge-thinking" role="status">
                 <LoaderCircle className="spin" /> Connecting with Tara…
@@ -519,6 +575,23 @@ export function ConciergeChat({
                 destinationIds={destinationIds}
               />
             )}
+            {discovery?.scope &&
+              discovery.adults &&
+              discovery.childCount !== undefined &&
+              !busy &&
+              !handover && (
+                <button
+                  className="concierge-plan-handoff"
+                  onClick={() =>
+                    buildItinerary(
+                      "Find verified sessions for this itinerary.",
+                      true,
+                    )
+                  }
+                >
+                  Explore experiences for my trip <ArrowUp size={16} />
+                </button>
+              )}
             {messages.some((message) => message.role === "user") && !busy && (
               <button
                 className="concierge-plan-handoff"

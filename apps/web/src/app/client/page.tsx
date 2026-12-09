@@ -33,7 +33,10 @@ export default async function ClientDashboard() {
           </h1>
           <p>Your plans, your people, your next adventure. All in one place.</p>
           <Link className="button button-gold" href="/plan-my-trip">
-            Plan something special <ArrowUpRight size={18} />
+            {process.env.TLC_EXPERIENCE_CATALOGUE === "true"
+              ? "My planner and Trip Companion"
+              : "Plan something special"}{" "}
+            <ArrowUpRight size={18} />
           </Link>
         </div>
         <Compass className="client-hero-compass" strokeWidth={0.7} />

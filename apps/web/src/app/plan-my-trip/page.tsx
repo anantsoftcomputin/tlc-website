@@ -36,7 +36,9 @@ export default async function PlanPage({
       }
       initialPlanId={params.plan || ""}
       initialView={params.view === "quote" ? "quote" : "itinerary"}
+      openCompanion={params.view === "experiences"}
       signedIn={Boolean(user)}
+      companionEnabled={process.env.TLC_EXPERIENCE_CATALOGUE === "true"}
       guestName={user?.name?.trim().split(/\s+/)[0]}
     />
   );

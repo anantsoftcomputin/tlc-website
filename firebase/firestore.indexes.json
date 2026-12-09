@@ -1,6 +1,14 @@
 {
   "indexes": [
     {
+      "collectionGroup": "travelExperiences",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "destinationSlug", "order": "ASCENDING" },
+        { "fieldPath": "status", "order": "ASCENDING" }
+      ]
+    },
+    {
       "collectionGroup": "inquiries",
       "queryScope": "COLLECTION",
       "fields": [
@@ -1890,6 +1898,11 @@
     }
   ],
   "fieldOverrides": [
+    {"collectionGroup":"privateTripCompanions","fieldPath":"deleteAfter","ttl":true,"indexes":[]},
+    {"collectionGroup":"privateTripCompanions","fieldPath":"state","indexes":[]},
+    { "collectionGroup": "input", "fieldPath": "records", "indexes": [] },
+    { "collectionGroup": "experienceReviewQueue", "fieldPath": "candidate", "indexes": [] },
+    { "collectionGroup": "experienceReviewQueue", "fieldPath": "manualValues", "indexes": [] },
     {
       "collectionGroup": "publicRateLimits",
       "fieldPath": "expiresAt",

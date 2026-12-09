@@ -58,6 +58,9 @@ function project(data: FirebaseFirestore.DocumentData): JourneyRecord {
     shortlists: data.shortlists || [],
     alternatives: data.alternatives || [],
     ...(data.provenance ? { provenance: data.provenance } : {}),
+    ...(data.holidayDiscovery
+      ? { holidayDiscovery: data.holidayDiscovery }
+      : {}),
     ...(data.feedback ? { feedback: data.feedback } : {}),
     ...(data.shareToken ? { shareToken: data.shareToken } : {}),
   };
@@ -70,10 +73,28 @@ async function hydrateRecord(record: JourneyRecord) {
   const hydrated = await hydrateJourneyPlaces({
     days: plans.flatMap((plan) => plan.days),
   });
+  const privateState =
+    process.env.TLC_EXPERIENCE_CATALOGUE === "true"
+      ? ((
+          await collection()
+            .doc(record.id)
+            .collection("privateTripCompanions")
+            .doc("current")
+            .get()
+        ).get("state") as JourneyRecord["companionSchedule"])
+      : undefined;
   let offset = record.plan.days.length;
   return {
     ...record,
-    ...(hydrated.dayImages ? {dayImages:hydrated.dayImages} : {}),
+    ...(privateState
+      ? {
+          companionSchedule: {
+            selected: privateState.selected,
+            windows: privateState.windows,
+          },
+        }
+      : {}),
+    ...(hydrated.dayImages ? { dayImages: hydrated.dayImages } : {}),
     shortlists: await Promise.all(
       (record.shortlists || []).map(async (shortlist) => ({
         ...shortlist,
@@ -182,6 +203,7 @@ export async function saveJourney(input: {
   provenance?: JourneyProvenance;
   shortlists?: VacationShortlist[];
   feedback?: "helpful" | "needs_work";
+  holidayDiscovery?: JourneyRecord["holidayDiscovery"];
   event?: string;
   personalCustomer?: { id: string; uid: string };
 }) {
@@ -206,11 +228,21 @@ export async function saveJourney(input: {
           "This trip changed in another tab. Reload it before editing.",
         );
       const expiresAt = new Date(Date.now() + 90 * 86400000).toISOString();
+      if (current && process.env.TLC_EXPERIENCE_CATALOGUE === "true") {
+        const companion = await transaction.get(
+          ref.collection("privateTripCompanions").doc("current"),
+        );
+        if (companion.exists)
+          transaction.update(companion.ref, {
+            deleteAfter: Timestamp.fromMillis(Date.parse(expiresAt)),
+          });
+      }
       const data = json({
         id: input.id,
         orgId,
         sessionId: input.sessionId,
         revision: input.revision + 1,
+        holidayDiscovery: input.holidayDiscovery ?? current?.holidayDiscovery,
         plan: persistableJourney(input.plan),
         shortlists: compatibleShortlists(
           input.plan,
