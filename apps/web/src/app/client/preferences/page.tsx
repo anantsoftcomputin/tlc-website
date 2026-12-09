@@ -1,4 +1,5 @@
 import { communicationPreferencesSchema } from "@tlc/shared";
+import { verifiedPhone } from "@/lib/auth/verified-identity";
 import { requireClientUser } from "@/lib/auth/session";
 import { clientCustomers } from "@/repositories/firebase/client-portal-repository";
 import { PreferencesForm } from "@/components/dashboard/preferences-form";
@@ -65,6 +66,21 @@ export default async function PreferencesPage({
             key={selected?.id || "new"}
             initial={initial}
             customerId={selected?.id}
+            bookingUpdates={
+              process.env.TLC_EXPERIENCE_CATALOGUE === "true"
+                ? {
+                    enabled: customer?.bookingWhatsApp?.enabled === true,
+                    canEnable:
+                      !!verifiedPhone(user) &&
+                      (!customer ||
+                        customer.phones?.some(
+                          (p: string) =>
+                            p.replace(/\D/g, "") ===
+                            verifiedPhone(user)!.slice(1),
+                        )),
+                  }
+                : undefined
+            }
             hasPhone={Boolean(selected?.data().phones?.length)}
           />
         )}

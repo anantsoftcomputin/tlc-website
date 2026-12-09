@@ -55,25 +55,21 @@ describe.skipIf(!enabled)("durable multichannel conversations", () => {
   it("queues lifecycle mail once from verified records and never from another organization", async () => {
     const db = getFirestore();
     const customerId = `${orgId}-lifecycle`;
-    await db
-      .doc(`customers/${customerId}`)
-      .set({
-        orgId,
-        name: "Lifecycle Traveller",
-        emails: ["lifecycle@example.test"],
-      });
+    await db.doc(`customers/${customerId}`).set({
+      orgId,
+      name: "Lifecycle Traveller",
+      emails: ["lifecycle@example.test"],
+    });
     const id = `${orgId}-payment`;
     await db.doc(`bookings/${id}`).set({ orgId, customerId });
-    await db
-      .doc(`payments/${id}`)
-      .set({
-        orgId,
-        bookingId: id,
-        status: "captured",
-        paidAt: new Date().toISOString(),
-        amount: 1234,
-        currency: "INR",
-      });
+    await db.doc(`payments/${id}`).set({
+      orgId,
+      bookingId: id,
+      status: "captured",
+      paidAt: new Date().toISOString(),
+      amount: 1234,
+      currency: "INR",
+    });
     await Promise.all([
       queueLifecycleEmail(db, "payments", id, "https://tlc.example"),
       queueLifecycleEmail(db, "payments", id, "https://tlc.example"),
@@ -115,16 +111,14 @@ describe.skipIf(!enabled)("durable multichannel conversations", () => {
     const body = JSON.parse(sender.mock.calls[0][1]!.body as string);
     expect(body.html).toContain("PAYMENT RECEIVED");
     expect(body.text).toContain("1,234");
-    await db
-      .doc(`payments/${id}-foreign`)
-      .set({
-        orgId: "foreign",
-        bookingId: id,
-        status: "captured",
-        paidAt: new Date().toISOString(),
-        amount: 1234,
-        currency: "INR",
-      });
+    await db.doc(`payments/${id}-foreign`).set({
+      orgId: "foreign",
+      bookingId: id,
+      status: "captured",
+      paidAt: new Date().toISOString(),
+      amount: 1234,
+      currency: "INR",
+    });
     expect(
       await queueLifecycleEmail(
         db,
@@ -405,5 +399,126 @@ describe.skipIf(!enabled)("durable multichannel conversations", () => {
       sender,
     );
     expect((await outbound.ref.get()).data()!.deliveryStatus).toBe("delivered");
+  });
+});
+
+describe.skipIf(!enabled)("confirmed booking utility messages", () => {
+  it("deduplicates replay, uses the approved template, retries an explicit rejection and rechecks withdrawal", async () => {
+    const { bookingUtilityKind, queueBookingUtility, utilityEvent } =
+      await import("./booking-utility.js");
+    const projectId = process.env.GCLOUD_PROJECT || "demo-tlc-holidays";
+    if (!projectId.startsWith("demo-"))
+      throw new Error("Demo emulator required");
+    if (!getApps().length) initializeApp({ projectId });
+    const db = getFirestore(),
+      orgId = randomUUID(),
+      id = randomUUID(),
+      customerId = randomUUID(),
+      address = "919876543210";
+    const customer = db.doc("customers/" + customerId),
+      book = db.doc("bookings/" + id);
+    vi.stubEnv("TLC_ORG_ID", orgId);
+    vi.stubEnv("TLC_BOOKING_WHATSAPP_ENABLED", "true");
+    vi.stubEnv("TLC_SITE_URL", "https://example.invalid");
+    vi.stubEnv(
+      "TLC_WHATSAPP_UTILITY_TEMPLATES",
+      JSON.stringify(
+        Object.fromEntries(
+          ["booking-confirmed", "booking-cancelled"].map((k) => [
+            k,
+            {
+              approved: true,
+              category: "UTILITY",
+              name: k.replace("-", "_"),
+              language: "en",
+            },
+          ]),
+        ),
+      ),
+    );
+    try {
+      const d = {
+        orgId,
+        customerId,
+        bookingNumber: "DEMO-123",
+        approvedAt: "2026-01-01",
+        status: "confirmed",
+        paymentStatus: "paid",
+        items: [
+          {
+            description: "Hotel",
+            itemStatus: "confirmed",
+            dates: { start: "2026-12-25", end: "2027-01-01" },
+          },
+        ],
+      };
+      expect(
+        bookingUtilityKind("bookings", {
+          ...d,
+          items: [{ itemStatus: "pending" }],
+        }),
+      ).toBeNull();
+      expect(utilityEvent("bookings", d, d)).toBeNull();
+      await customer.set({
+        orgId,
+        phones: [address],
+        bookingWhatsApp: { enabled: true, address, uid: "owner" },
+        communicationPreferences: { marketing: false },
+      });
+      await book.set(d);
+      await Promise.all(
+        [1, 2].map(() =>
+          queueBookingUtility(db, "bookings", id, "booking-confirmed", d),
+        ),
+      );
+      const thread = (
+        await db.collection("conversations").where("orgId", "==", orgId).get()
+      ).docs[0];
+      const messages = await thread.ref.collection("messages").get();
+      expect(messages.size).toBe(1);
+      const job = await queueCommunication(db, thread.id, messages.docs[0].id),
+        out = db.doc("communicationOutbox/" + job),
+        creds = { whatsappToken: "fixture", whatsappPhoneId: "fixture" };
+      const sender = vi
+        .fn<typeof fetch>()
+        .mockResolvedValueOnce(new Response("{}", { status: 429 }))
+        .mockResolvedValueOnce(
+          Response.json({ messages: [{ id: randomUUID() }] }),
+        );
+      await deliverCommunication(db, job, creds, sender);
+      expect((await out.get()).get("attempts")).toBe(1);
+      await deliverCommunication(db, job, creds, sender);
+      expect(sender).toHaveBeenCalledTimes(1);
+      await out.update({ nextAttemptAt: new Date(0).toISOString() });
+      await deliverCommunication(db, job, creds, sender);
+      expect((await out.get()).get("status")).toBe("sent");
+      const body = JSON.parse(String(sender.mock.calls[0][1]?.body));
+      expect(body.template.name).toBe("booking_confirmed");
+      expect(body.template.components[0].parameters.at(-1).text).toContain(
+        "/client/bookings/" + id,
+      );
+      const cancelled = { ...d, status: "cancelled" };
+      await book.set(cancelled);
+      await queueBookingUtility(
+        db,
+        "bookings",
+        id,
+        "booking-cancelled",
+        cancelled,
+      );
+      const msg = (
+        await thread.ref
+          .collection("messages")
+          .where("purpose", "==", "booking-cancelled")
+          .get()
+      ).docs[0];
+      const cancelJob = await queueCommunication(db, thread.id, msg.id);
+      await customer.update({ "bookingWhatsApp.enabled": false });
+      await deliverCommunication(db, cancelJob, creds, sender);
+      expect((await msg.ref.get()).get("deliveryStatus")).toBe("cancelled");
+      expect(sender).toHaveBeenCalledTimes(2);
+    } finally {
+      vi.unstubAllEnvs();
+    }
   });
 });

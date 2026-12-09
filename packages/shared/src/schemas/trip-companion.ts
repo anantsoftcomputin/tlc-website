@@ -53,8 +53,29 @@ export const companionSettings = z.object({
   stepFree: z.boolean().default(false),
 });
 export type CompanionSettings = z.infer<typeof companionSettings>;
+export const checklist = {
+  passport: "Check passport validity for each traveller",
+  visa: "Check entry and transit requirements",
+  flight: "Check flights and airport transfer times",
+  stay: "Confirm accommodation and arrival details",
+  insurance: "Review insurance, exclusions and emergency contacts",
+  activity: "Check activity times and admission requirements",
+  currency: "Prepare local currency and payment arrangements",
+  advisories: "Review destination advisories and emergency contacts",
+} as const;
+export const checklistKey = z.enum(
+  Object.keys(checklist) as [
+    keyof typeof checklist,
+    ...(keyof typeof checklist)[],
+  ],
+);
 export const companionCommand = z.discriminatedUnion("op", [
   z.object({ op: z.literal("view") }),
+  z.object({
+    op: z.literal("check"),
+    key: checklistKey,
+    complete: z.boolean(),
+  }),
   z.object({
     op: z.literal("add"),
     id: experienceKey,
@@ -98,6 +119,7 @@ export type ActivityChoice = {
   modelRanked?: boolean;
 };
 export type CompanionState = {
+  checks?: Partial<Record<keyof typeof checklist, boolean>>;
   revision: number;
   selected: ActivityChoice[];
   expenses: TripExpense[];

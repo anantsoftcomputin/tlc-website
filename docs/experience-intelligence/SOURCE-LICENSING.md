@@ -11,3 +11,9 @@
 Google's published policy permits persistent Place IDs and limits storage and redistribution of Places content. The local review did not establish account-specific exceptions. [Google Places policies](https://developers.google.com/maps/documentation/places/web-service/policies)
 
 An image attached via the existing public CMS uploader is publicly accessible independently of the experience. Only upload media authorized for public CMS hosting. On licence withdrawal, remove the attachment and revoke or remove the hosted asset through the media operator. An expired attachment blocks the experience projection. Restricted evidence stays private; the editor does not fetch remote source URLs.
+
+## Per-destination review
+
+Run `node scripts/experience-pilot-review.mjs PROJECT ORG DESTINATION` with read access to the selected project. Live reads require an explicitly matching `GCLOUD_PROJECT`. For media checks, provide the corresponding `NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET`. Retain the dated aggregate report with the operator's review. Investigate missing safety guidance, open review items, expired rights, missing media and exhausted research budgets. Research page use is a cost proxy. Reconcile actual supplier fees against the agreement.
+
+The family pricing metric counts distinct experiences with a current supplier product and a dated INR price for two adults and children aged ten and twelve. Admission suitability is evaluated separately by the planner. A source record or database count cannot establish legal permission. Staff must verify each destination's agreements and representative source and media evidence before expanding the pilot.

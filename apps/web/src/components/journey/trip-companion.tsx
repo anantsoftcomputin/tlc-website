@@ -10,6 +10,7 @@ import Link from "next/link";
 import {
   tripExpense,
   holidayBalance,
+  checklist,
   type CompanionCommand,
   type CompanionView,
   type ActivityChoice,
@@ -537,6 +538,32 @@ export function TripCompanion({
                   <button>Protect this time</button>
                 </form>
               </details>
+              {(discovery?.flight === "booked" ||
+                discovery?.hotel === "booked") && (
+                <details>
+                  <summary>
+                    Departure checklist for your recorded bookings
+                  </summary>
+                  {(Object.keys(checklist) as (keyof typeof checklist)[]).map(
+                    (key) => (
+                      <label key={key}>
+                        <input
+                          type="checkbox"
+                          checked={!!data.state.checks?.[key]}
+                          onChange={(e) =>
+                            void submit({
+                              op: "check",
+                              key,
+                              complete: e.target.checked,
+                            })
+                          }
+                        />
+                        {checklist[key]}
+                      </label>
+                    ),
+                  )}
+                </details>
+              )}
               {signedIn && (
                 <p>
                   <Link href="/client">

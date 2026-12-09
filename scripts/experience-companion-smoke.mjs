@@ -20,79 +20,17 @@ export async function verifyCompanion(page, saved, sessionId) {
   const ref = root.collection("travelExperiences").doc(id),
     product = ref.collection("experienceProducts").doc("walk"),
     session = root.collection("experienceSessions").doc(id);
-  const evidence = {
-    provider: "Synthetic",
-    sourceUrl: "https://example.invalid/test",
-    rights: "tlc-original",
-    permissionReference: "test",
-    method: "test",
-    retrievedAt: now,
-    verifiedAt: now,
-    reviewAt: expires,
-    fields: ["description", "restrictions", "product"],
-  };
-  const meta = {
-    orgId,
-    createdAt: now,
-    updatedAt: now,
-    createdBy: "demo-editor",
-    updatedBy: "demo-editor",
-    status: "published",
-    revision: 1,
-    everPublished: true,
-    evidence: [evidence],
-  };
   try {
-    await db.runTransaction(async (tx) => {
-      tx.set(ref, {
-        ...meta,
-        id,
-        name: "Synthetic family garden",
-        destinationSlug: "thailand",
-        country: "Thailand",
-        locality: "Bangkok",
-        description: "Synthetic demo only",
-        category: "Nature",
-        restrictions: {
-          minimumAge: 8,
-          operatorGuidance: "Operator admission guidance",
-        },
-        durationMinutes: 75,
-      });
-      tx.set(product, {
-        ...meta,
-        id: "walk",
-        name: "Morning visit",
-        supplierId: "private-supplier",
-        supplierReference: "private-reference",
-        bookingConditions: "Synthetic",
-        restrictions: {},
-      });
-      tx.set(session, {
-        orgId,
-        revision: 1,
-        reserved: 0,
-        rate: {
-          experienceId: id,
-          productId: "walk",
-          date: day,
-          localTime: "09:00",
-          timeZone: "Asia/Bangkok",
-          startsAt: day + "T02:00:00Z",
-          capacity: 4,
-          status: "supplier-confirmed",
-          currency: "INR",
-          scheduleSource: "fixture",
-          priceSource: "fixture",
-          verifiedAt: now,
-          priceExpiresAt: expires,
-          availabilityExpiresAt: expires,
-          adult: { net: 1200, retail: 2000 },
-          children: [{ min: 0, max: 17, net: 500, retail: 1000 }],
-          mandatoryPerPerson: { net: 0, retail: 0 },
-          mandatoryPerGroup: { net: 0, retail: 0 },
-        },
-      });
+    await seedGarden({
+      db,
+      orgId,
+      id,
+      now,
+      expires,
+      day,
+      ref,
+      product,
+      session,
     });
     const panel = page.locator(".journey-companion");
     await page
@@ -198,4 +136,91 @@ export async function verifyCompanion(page, saved, sessionId) {
     await Promise.all([session.delete(), product.delete(), ref.delete()]);
     await deleteApp(app);
   }
+}
+
+export async function seedGarden({
+  db,
+  orgId,
+  id,
+  now,
+  expires,
+  day,
+  ref,
+  product,
+  session,
+}) {
+  assert.equal(process.env.FIRESTORE_EMULATOR_HOST, "127.0.0.1:8080");
+  const evidence = {
+    provider: "Synthetic",
+    sourceUrl: "https://example.invalid/test",
+    rights: "tlc-original",
+    permissionReference: "test",
+    method: "test",
+    retrievedAt: now,
+    verifiedAt: now,
+    reviewAt: expires,
+    fields: ["description", "restrictions", "product"],
+  };
+  const meta = {
+    orgId,
+    createdAt: now,
+    updatedAt: now,
+    createdBy: "demo-editor",
+    updatedBy: "demo-editor",
+    status: "published",
+    revision: 1,
+    everPublished: true,
+    evidence: [evidence],
+  };
+  await db.runTransaction(async (tx) => {
+    tx.set(ref, {
+      ...meta,
+      id,
+      name: "Synthetic family garden",
+      destinationSlug: "thailand",
+      country: "Thailand",
+      locality: "Bangkok",
+      description: "Synthetic demo only",
+      category: "Nature",
+      restrictions: {
+        minimumAge: 8,
+        operatorGuidance: "Operator admission guidance",
+      },
+      durationMinutes: 75,
+    });
+    tx.set(product, {
+      ...meta,
+      id: "walk",
+      name: "Morning visit",
+      supplierId: "private-supplier",
+      supplierReference: "private-reference",
+      bookingConditions: "Synthetic",
+      restrictions: {},
+    });
+    tx.set(session, {
+      orgId,
+      revision: 1,
+      reserved: 0,
+      rate: {
+        experienceId: id,
+        productId: "walk",
+        date: day,
+        localTime: "09:00",
+        timeZone: "Asia/Bangkok",
+        startsAt: day + "T02:00:00Z",
+        capacity: 4,
+        status: "supplier-confirmed",
+        currency: "INR",
+        scheduleSource: "fixture",
+        priceSource: "fixture",
+        verifiedAt: now,
+        priceExpiresAt: expires,
+        availabilityExpiresAt: expires,
+        adult: { net: 1200, retail: 2000 },
+        children: [{ min: 0, max: 17, net: 500, retail: 1000 }],
+        mandatoryPerPerson: { net: 0, retail: 0 },
+        mandatoryPerGroup: { net: 0, retail: 0 },
+      },
+    });
+  });
 }

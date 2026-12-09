@@ -27,7 +27,7 @@ import {
 import { JourneyInputError } from "@/lib/travel/journey-dates";
 import { JourneyAccessError, JourneyConflict } from "./journey-repository";
 
-async function activeScores(db: Firestore, org: string, id: string) {
+export async function activeScores(db: Firestore, org: string, id: string) {
   const result = rulesOnly();
   try {
     const [models, rows, customer] = await Promise.all([
@@ -116,7 +116,8 @@ export function changeCompanion(
 ) {
   const s = view.state;
   if (c.op === "view") return;
-  if (c.op === "add") {
+  if (c.op === "check") s.checks = { ...s.checks, [c.key]: c.complete };
+  else if (c.op === "add") {
     const choice = c.replace
       ? view.replacements.find(
           (r) => r.remove === c.replace && r.choice.id === c.id,
@@ -162,7 +163,7 @@ export function changeCompanion(
   s.revision++;
 }
 
-async function sourceRows(
+export async function sourceRows(
   tx: Transaction,
   db: Firestore,
   org: string,
@@ -226,11 +227,32 @@ async function sourceRows(
   });
   const records = refs.size ? await tx.getAll(...refs.values()) : [];
   const data = new Map(records.map((s) => [s.ref.path, s.data()]));
-  const rows: SourceSession[] = raw.map((v) => ({
-    ...v,
-    experience: data.get(v.parent),
-    product: data.get(v.product),
-  }));
+  const ids = [...new Set<string>(raw.map((v) => v.rate.experienceId))],
+    blocked = new Set<string>();
+  // A newer restriction under review takes precedence over previously published guidance.
+  for (let offset = 0; offset < ids.length; offset += 30) {
+    const group = ids.slice(offset, offset + 30);
+    const reviews = await tx.get(
+      root
+        .collection("experienceReviewQueue")
+        .where("experienceId", "in", group)
+        .where("status", "==", "pending")
+        .where("conflicts", "array-contains", "restrictions")
+        .limit(101),
+    );
+    const uncertain =
+      reviews.size === 101
+        ? group
+        : reviews.docs.map((r) => String(r.get("experienceId")));
+    for (const id of uncertain) blocked.add(id);
+  }
+  const rows: SourceSession[] = raw
+    .filter((v) => !blocked.has(v.rate.experienceId))
+    .map((v) => ({
+      ...v,
+      experience: data.get(v.parent),
+      product: data.get(v.product),
+    }));
   return { rows, limited: page.size > 200 };
 }
 export async function runCompanion(input: {

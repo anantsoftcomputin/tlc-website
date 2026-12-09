@@ -22,7 +22,10 @@ export async function PUT(request: Request) {
       { status: 401 },
     );
   const parsed = communicationPreferencesSchema
-    .extend({ customerId: z.string().min(1).max(160).optional() })
+    .extend({
+      bookingUpdates: z.boolean().optional(),
+      customerId: z.string().min(1).max(160).optional(),
+    })
     .safeParse(await request.json().catch(() => null));
   if (!parsed.success)
     return NextResponse.json(
@@ -46,10 +49,19 @@ export async function PUT(request: Request) {
   const customers = parsed.data.customerId
     ? owned.filter((customer) => customer.id === parsed.data.customerId)
     : owned;
-  const { customerId: _selected, ...preferences } = parsed.data;
+  const { customerId: _selected, bookingUpdates, ...preferences } = parsed.data;
   void _selected;
   const emailAddress = verifiedEmail(user),
     phoneNumber = verifiedPhone(user);
+  if (
+    bookingUpdates !== undefined &&
+    (process.env.TLC_EXPERIENCE_CATALOGUE !== "true" ||
+      (bookingUpdates && !phoneNumber))
+  )
+    return NextResponse.json(
+      { error: "Sign in with your verified phone to enable booking updates." },
+      { status: 400 },
+    );
   const db = getAdminFirestore();
   const refs = customers.length
     ? customers.map((doc) => doc.ref)
@@ -71,6 +83,16 @@ export async function PUT(request: Request) {
           !customerContactMatches(user, row.data()!))
       )
         throw new Error("Client record changed. Please reload.");
+      if (
+        bookingUpdates &&
+        row.exists &&
+        !row
+          .data()
+          ?.phones?.some(
+            (p: string) => p.replace(/\D/g, "") === phoneNumber?.slice(1),
+          )
+      )
+        throw new Error("Verified phone does not match this traveller.");
       const data = preferences;
       const whatsapp =
         data.whatsappOffers &&
@@ -102,6 +124,16 @@ export async function PUT(request: Request) {
           verifiedClientUid: user.uid,
           ...(emailAddress ? { verifiedEmail: emailAddress } : {}),
           ...(phoneNumber ? { verifiedPhone: phoneNumber } : {}),
+          ...(bookingUpdates !== undefined
+            ? {
+                bookingWhatsApp: {
+                  enabled: bookingUpdates,
+                  address: bookingUpdates ? phoneNumber!.slice(1) : null,
+                  uid: user.uid,
+                  updatedAt: now,
+                },
+              }
+            : {}),
           identityVerifiedAt: now,
           communicationPreferencesConfirmedAt: now,
           communicationPreferences: {

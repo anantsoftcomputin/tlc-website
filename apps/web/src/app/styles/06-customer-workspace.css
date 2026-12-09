@@ -1003,3 +1003,13 @@
     align-items: flex-start;
   }
 }
+
+.booking-preparation { display: grid; gap: .9rem; }
+.booking-preparation section { display: grid; gap: .75rem; border-top: 1px solid var(--line, #dedbd2); padding-block: 1.25rem; }
+.booking-preparation fieldset { display: flex; flex-wrap: wrap; align-items: end; gap: .8rem 1.2rem; min-width: 0; }
+.booking-preparation legend { padding-block: .5rem; font-weight: 600; }
+.booking-preparation label { display: inline-flex; flex-wrap: wrap; align-items: center; gap: .45rem; }
+.booking-preparation input:not([type=checkbox]), .booking-preparation select { max-width: 100%; border: 1px solid #b7b8af; border-radius: .4rem; padding: .45rem .65rem; }
+.booking-preparation button { min-height: 44px; border-radius: .5rem; padding: .55rem 1rem; background: #194c42; color: white; }
+.booking-preparation button:disabled { opacity: .65; }
+.booking-preparation article { padding-block: .65rem; }

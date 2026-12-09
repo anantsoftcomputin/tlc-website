@@ -74,4 +74,28 @@ Single sessions and multi-session suggestions are checked against the entire par
 
 The local verification totals for Phases 5 and 6 are 409 passing workspace tests, 54 passing Functions integration tests, and 26 passing Firestore rules and repository tests. Live-provider tests require separately configured accounts.
 
-Phase 7 covers post-booking communications and assistance. Production rollout and supplier activation are separate from these local changes.
+## Phase 7 · Booking confirmation and traveller preparation
+
+A booking qualifies for confirmation when the booking workflow has recorded approval and every service is supplier-confirmed. Pending, changed, cancelled and processed-refund events use distinct utility templates. The inbox and outbox persist each message with a deterministic ID. The delivery worker checks the source record, template and verified phone grant again before sending. An explicit rate-limit response can retry with backoff. Uncertain provider outcomes require reconciliation. The existing marketing consent and campaign delivery paths govern promotional messages.
+
+Customers can subscribe before booking from Preferences or later from a booking. The authenticated detail page shows booked services, payment and cancellation status, and document status. A verified hotel voucher in the booking-scoped Storage path can be downloaded after a fresh ownership check. A signed-in customer can reuse a linked, unexpired private planner's allowance and preferences, confirm the amount currently available, and request a quote for a family-priced session. The server rechecks the session revision and party price before creating a support request. An operator takes it through the existing quote and activity booking workflow. When a booking lacks reliable time windows, the planner reserves the full booked flight, transfer or activity day.
+
+The private departure checklist supports recorded external bookings in Trip Companion as well as TLC bookings in the portal. Customers can record existing insurance, compare its reported dates, destination, traveller count and age limits, and request a staff review of exclusions or coverage topics. Policy assessment and issuance remain with the provider.
+
+**Implementation files**
+
+- Functions use `src/booking-utility.ts`, `src/communication-delivery.ts` and `src/index.ts` under `apps/functions`. Sender settings are in `.env.example`.
+- Under `apps/web/src`, the portal uses `app/client/page.tsx`, `app/client/bookings/[id]/page.tsx`, `components/dashboard/booking-preparation.tsx`, `lib/portal/booking-preparation.ts`, `repositories/firebase/booking-preparation.ts`, `app/api/client/booking-preparation/route.ts` and `app/api/client/bookings/[id]/voucher/[index]/route.ts`. Portal layout uses `app/styles/06-customer-workspace.css`.
+- Preferences use `app/client/preferences/page.tsx`, `app/api/client/preferences/route.ts` and `components/dashboard/preferences-form.tsx`. Trip Companion uses `repositories/firebase/trip-companion.ts`, `components/journey/trip-companion.tsx` and `packages/shared/src/schemas/trip-companion.ts`.
+
+## Phase 8 · Pilot validation and expansion
+
+Chromium exercised Tara's mobile Thailand family journey, the staff catalogue and the authenticated post-booking flow against local Firebase emulators. The booking scenario checked supplier confirmation, the ₹6,000 party price, staff enquiry, voucher scope, checklist persistence, insurance follow-up and loss of ownership. The keyboard and layout review covered labelled controls, a keyboard-operated checkbox, status feedback, and overflow at 390 and 1280 CSS pixels. These measurements cover Chromium and synthetic inventory. Screen-reader testing with travellers and production load measurements remain rollout work.
+
+The destination report pages through catalogue records and checks evidence, media, restriction coverage, active source permissions, research queues, page consumption and a current INR price for the pilot family. Run it for each proposed destination. It writes no records and excludes emulator data from verified coverage. Source contracts and human review capacity determine when the operator can expand. No production destination count was established in this increment.
+
+**Validation files** comprise `scripts/experience-booking-smoke.mjs`, `scripts/experience-companion-smoke.mjs`, `scripts/experience-pilot-review.mjs`, `apps/functions/src/booking-utility.test.ts`, `apps/functions/src/communication-integration.test.ts`, `apps/web/tests/firestore-rules.test.ts`, `apps/web/tests/trip-companion.test.ts` and `firebase/firestore.indexes.json`. The new index supports withholding experience sessions with pending restriction conflicts. The plan, contracts, acceptance scenarios, licensing notes and this ledger are maintained under `docs/experience-intelligence/`.
+
+**Activation dependencies** include operator-verified destination and supplier rights, licensed media where used, an approved Meta sender and per-event UTILITY templates. An authorized insurer is required for live policy offers. The local pilot uses staff-assisted enquiries. Production rollout also requires the index to be ready before enabling catalogue reads.
+
+**Local results, 9 December 2026.** 411 workspace tests passed, 55 Functions integration tests passed and 28 Firestore rules and repository tests passed. The dependency preparation, workspace type and lint checks, Functions build and flag-enabled Next.js production build passed. Ten warm authenticated recommendation requests with one synthetic family session measured 49 ms median and 50 ms p95 on the local emulator. This sample covers one fixture and excludes production network latency. The booking smoke withheld the session immediately after a new restriction conflict entered review.

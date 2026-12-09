@@ -14,6 +14,6 @@ Each phase ends with updated contracts and implementation status, focused regres
 | 7 · After booking | Verified booking event, template-approved WhatsApp utility delivery, separate consent-based offers, checklist and insurance assistance. | Replayed events produce one utility message. Opt-outs block promotional delivery. |
 | 8 · Pilot validation | Exercise the full synthetic journey, rules, privacy, browser accessibility, provider outages and research costs before expansion. | Acceptance scenarios pass and staff verify source rights and record quality per destination. |
 
-Phases 0 through 6 are implemented locally. The implementation ledger records the tested entry points and activation dependencies. Phase 7 is the next engineering increment.
+Phases 0 through 8 are implemented locally. The implementation ledger records test evidence and production dependencies. The next operational milestone is a source-reviewed Thailand pilot with approved sender configuration.
 
 Coverage goals are indicative: 200–500 verified records in Thailand, 2,000–5,000 in India and Asia, then 10,000+ globally, with 50,000+ experiences and variants a long-term ambition. No count authorizes bulk ingestion. Begin with Bangkok, Pattaya, Phuket, Krabi, Chiang Mai, Koh Samui, Ayutthaya, Kanchanaburi and Hua Hin as research priorities.

@@ -684,3 +684,11 @@ it("keeps research jobs, rate evidence, external hotel offers and private intake
     for(const path of paths){const ref=doc(ctx.firestore(),path);await assertFails(getDoc(ref));await assertFails(setDoc(ref,{state:"changed"}));}
   }
 });
+
+it("protects private booking preparation against direct customer and staff access", async () => {
+ const path="bookings/demo/privatePreparation/current";
+ await environment.withSecurityRulesDisabled(async ctx=>setDoc(doc(ctx.firestore(),path),{policy:{insurer:"Fixture"}}));
+ for(const context of [environment.unauthenticatedContext(),...["customer","owner"].map(role=>environment.authenticatedContext(role,{orgId:"tlc-vacations",role}))]){
+ const ref=doc(context.firestore(),path);await assertFails(getDoc(ref));await assertFails(setDoc(ref,{revision:10}));
+ }
+});

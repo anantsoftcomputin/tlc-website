@@ -166,7 +166,19 @@ export default async function ClientDashboard() {
             {data.bookings.map((booking) => (
               <article key={booking.id}>
                 <div>
-                  <h3>{booking.number}</h3>
+                  <h3>
+                    {process.env.TLC_EXPERIENCE_CATALOGUE === "true" ? (
+                      <Link
+                        href={
+                          "/client/bookings/" + encodeURIComponent(booking.id)
+                        }
+                      >
+                        {booking.number} · Trip preparation
+                      </Link>
+                    ) : (
+                      booking.number
+                    )}
+                  </h3>
                   <span className="workspace-status">{booking.status}</span>
                 </div>
                 <p>

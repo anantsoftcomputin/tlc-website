@@ -84,21 +84,19 @@ it("ranks eligible inventory with a current linked score and records just consen
       storagePath: "models/" + org + "/model",
       version: "v1",
     }),
-    db
-      .doc("offers/" + offerId)
-      .set({
-        orgId: org,
-        status: "active",
-        type: "experience",
-        validity: { start: day(-1), end: day(9) },
-        inventory: {
-          mode: "allocation",
-          available: 3,
-          fetchedAt: iso(0),
-          source: "supplier",
-        },
-        destinations: ["thailand"],
-      }),
+    db.doc("offers/" + offerId).set({
+      orgId: org,
+      status: "active",
+      type: "experience",
+      validity: { start: day(-1), end: day(9) },
+      inventory: {
+        mode: "allocation",
+        available: 3,
+        fetchedAt: iso(0),
+        source: "supplier",
+      },
+      destinations: ["thailand"],
+    }),
     db
       .collection("propensity")
       .doc()
@@ -156,4 +154,59 @@ it("ranks eligible inventory with a current linked score and records just consen
   await expect(
     runCompanion({ ...base, sessionId: randomUUID(), command: { op: "view" } }),
   ).rejects.toThrow("unavailable");
+});
+
+it("isolates a saved booking policy after a traveller record is reassigned", async () => {
+  const { bookingPreparation } =
+    await import("@/repositories/firebase/booking-preparation");
+  vi.stubEnv("TLC_EXPERIENCE_CATALOGUE", "true");
+  const first = randomUUID(),
+    next = randomUUID(),
+    id = randomUUID(),
+    email = "booking@example.test";
+  try {
+    for (const uid of [first, next])
+      await db
+        .doc("customers/" + uid)
+        .set({ orgId: org, verifiedClientUid: uid, emails: [email] });
+    const booking = db.doc("bookings/" + id);
+    await booking.set({
+      orgId: org,
+      customerId: first,
+      items: [],
+      status: "pendingApproval",
+    });
+    const user = {
+      uid: first,
+      email,
+      emailVerified: true,
+      role: "customer" as const,
+      orgId: org,
+    };
+    const policy = {
+      insurer: "Private insurer",
+      from: "2026-12-25",
+      until: "2027-01-01",
+      travellers: 4,
+    };
+    const result = await bookingPreparation(
+      user,
+      id,
+      { op: "insurance", policy },
+      0,
+      randomUUID(),
+    );
+    expect(result.policy).toEqual(policy);
+    await booking.update({ customerId: next });
+    await expect(
+      bookingPreparation(user, id, { op: "view" }),
+    ).rejects.toMatchObject({ status: 404 });
+    const transferred = await bookingPreparation({ ...user, uid: next }, id, {
+      op: "view",
+    });
+    expect(transferred.policy).toBeNull();
+    expect(transferred.revision).toBe(0);
+  } finally {
+    vi.unstubAllEnvs();
+  }
 });

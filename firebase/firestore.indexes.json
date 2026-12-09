@@ -1,6 +1,15 @@
 {
   "indexes": [
     {
+      "collectionGroup": "experienceReviewQueue",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "status", "order": "ASCENDING" },
+        { "fieldPath": "experienceId", "order": "ASCENDING" },
+        { "fieldPath": "conflicts", "arrayConfig": "CONTAINS" }
+      ]
+    },
+    {
       "collectionGroup": "travelExperiences",
       "queryScope": "COLLECTION",
       "fields": [

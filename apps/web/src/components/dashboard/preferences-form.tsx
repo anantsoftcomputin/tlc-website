@@ -5,10 +5,12 @@ import type { CommunicationPreferences } from "@tlc/shared";
 export function PreferencesForm({
   initial,
   hasPhone,
+  bookingUpdates,
   customerId,
 }: {
   initial: CommunicationPreferences;
   hasPhone: boolean;
+  bookingUpdates?: { enabled: boolean; canEnable: boolean };
   customerId?: string;
 }) {
   const [status, setStatus] = useState("");
@@ -28,6 +30,10 @@ export function PreferencesForm({
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
               customerId,
+              ...(bookingUpdates &&
+              data.has("bookingUpdates") !== bookingUpdates.enabled
+                ? { bookingUpdates: data.has("bookingUpdates") }
+                : {}),
               destinations: String(data.get("destinations") || "")
                 .split(",")
                 .map((item) => item.trim())
@@ -130,6 +136,26 @@ export function PreferencesForm({
           take priority. This does not opt you into marketing or model training.
         </p>
       </fieldset>
+      {bookingUpdates && (
+        <fieldset>
+          <legend>Booking notifications</legend>
+          <label>
+            <input
+              type="checkbox"
+              name="bookingUpdates"
+              defaultChecked={bookingUpdates.enabled}
+              disabled={!bookingUpdates.canEnable && !bookingUpdates.enabled}
+            />{" "}
+            Send booking updates to my verified WhatsApp number
+          </label>
+          {!bookingUpdates.canEnable && (
+            <p>
+              Sign in with the phone number on your traveller record to
+              subscribe.
+            </p>
+          )}
+        </fieldset>
+      )}
       <fieldset>
         <legend>Holiday inspiration & offers</legend>
         <p>

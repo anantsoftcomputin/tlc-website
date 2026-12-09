@@ -1,3 +1,8 @@
+import {
+  approvedUtility,
+  permittedRecipient,
+  utilityStillCurrent,
+} from "./booking-utility.js";
 import { trustedWhatsAppThread, whatsappActor } from "./whatsapp-identity.js";
 import { verifiedChannelContext } from "./channel-personalization.js";
 import { renderEmail, type EmailTemplateData } from "@tlc/integrations";
@@ -75,7 +80,11 @@ export async function deliverCommunication(
       : null;
   const claim = await db.runTransaction(async (tx) => {
     const job = (await tx.get(ref)).data();
-    if (!job || !["queued", "pending_configuration"].includes(job.status))
+    if (
+      !job ||
+      (job.attempts > 0 && Date.parse(job.nextAttemptAt) > Date.now()) ||
+      !["queued", "pending_configuration"].includes(job.status)
+    )
       return null;
     const thread = db.collection("conversations").doc(job.conversationId);
     const messageRef = thread.collection("messages").doc(job.messageId);
@@ -131,6 +140,39 @@ export async function deliverCommunication(
         return null;
       }
     }
+    let template;
+    if (row.utility) {
+      const u = row.utility;
+      const [customer, source] = await tx.getAll(
+        db.collection("customers").doc(u.customerId),
+        db.collection(u.source).doc(u.sourceId),
+      );
+      const booking =
+        u.source === "payments" && source.get("bookingId") === u.bookingId
+          ? (await tx.get(db.collection("bookings").doc(u.bookingId))).data()
+          : source.data();
+      template = approvedUtility(job.orgId, u.kind);
+      if (
+        !booking ||
+        booking.customerId !== u.customerId ||
+        booking.orgId !== job.orgId ||
+        !template ||
+        data.channel !== "whatsapp" ||
+        data.customerId !== u.customerId ||
+        data.whatsappIdentityAmbiguous ||
+        !permittedRecipient(customer.data(), job.orgId, data.whatsappAddress) ||
+        !utilityStillCurrent(u.source, source.data(), u, job.orgId)
+      ) {
+        tx.update(ref, { status: "cancelled" });
+        tx.update(messageRef, {
+          deliveryStatus: "cancelled",
+          deliveryError: "Booking, template or recipient permission changed.",
+        });
+        return null;
+      }
+      if (u.source !== "inquiries")
+        row.utility.values[5] = String(booking.paymentStatus || "See portal");
+    }
     const ready =
       data.channel === "whatsapp"
         ? credentials.whatsappToken && credentials.whatsappPhoneId
@@ -147,6 +189,7 @@ export async function deliverCommunication(
     }
     if (
       data.channel === "whatsapp" &&
+      !template &&
       !(Date.parse(data.whatsappWindowExpiresAt) > Date.now())
     ) {
       tx.update(ref, { status: "failed" });
@@ -172,10 +215,16 @@ export async function deliverCommunication(
       nextAttemptAt: new Date(Date.now() + 300000).toISOString(),
     });
     tx.update(messageRef, { deliveryStatus: "sending" });
-    return { data, row, messageRef };
+    return {
+      data,
+      row,
+      messageRef,
+      template,
+      attempts: Number(job.attempts ?? 0),
+    };
   });
   if (!claim) return;
-  const { data, row, messageRef } = claim;
+  const { data, row, messageRef, template } = claim;
   const whatsapp = data.channel === "whatsapp";
   let email;
   if (!whatsapp) {
@@ -227,8 +276,23 @@ export async function deliverCommunication(
             ? {
                 messaging_product: "whatsapp",
                 to: data.whatsappAddress,
-                type: "text",
-                text: { body: row.body.slice(0, 4096) },
+                ...(template
+                  ? {
+                      type: "template",
+                      template: {
+                        name: template.name,
+                        language: { code: template.language },
+                        components: [
+                          {
+                            type: "body",
+                            parameters: row.utility.values.map(
+                              (text: string) => ({ type: "text", text }),
+                            ),
+                          },
+                        ],
+                      },
+                    }
+                  : { type: "text", text: { body: row.body.slice(0, 4096) } }),
               }
             : {
                 from: credentials.emailFrom,
@@ -243,6 +307,19 @@ export async function deliverCommunication(
         ),
       },
     );
+    if (template && response.status === 429 && claim.attempts < 3) {
+      const batch = db.batch();
+      batch.update(ref, {
+        status: "queued",
+        attempts: claim.attempts + 1,
+        nextAttemptAt: new Date(
+          Date.now() + 60000 * 2 ** claim.attempts,
+        ).toISOString(),
+      });
+      batch.update(messageRef, { deliveryStatus: "queued" });
+      await batch.commit();
+      return;
+    }
     const payload = (await response.json()) as {
       messages?: { id: string }[];
       id?: string;
