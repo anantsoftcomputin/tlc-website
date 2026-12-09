@@ -1,4 +1,5 @@
 import { getSessionUser } from "@/lib/auth/session";
+import Link from "next/link";
 import type { Metadata } from "next";
 import { VacationDesigner } from "@/components/vacation-designer";
 import { JourneyWorkspace } from "@/components/journey/journey-workspace";
@@ -24,7 +25,14 @@ export default async function PlanPage({
   const user = await getSessionUser();
   const { destinations, trips } = await getPublicContent();
   if (params.mode === "search")
-    return <VacationDesigner destinations={destinations} />;
+    return (
+      <main className="tara-design planner-search-page">
+        <Link className="planner-back" href="/plan-my-trip">
+          ← Trip planner
+        </Link>
+        <VacationDesigner destinations={destinations} />
+      </main>
+    );
   const destination = destinations.find(
     (item) => item.slug === params.destination,
   );

@@ -420,13 +420,13 @@ try {
   });
   const query =
     "A relaxed anniversary trip to Japan with gardens and vegetarian food";
+  await guest.clock.install();
   await guest.goto(`${origin}/plan-my-trip#idea=${encodeURIComponent(query)}`);
   await guest
-    .getByRole("heading", { name: "A great journey starts with you." })
+    .getByRole("heading", { name: "Tara is planning your trip" })
     .waitFor();
   await bounds(guest, "Mobile planning loader");
   await guest.screenshot({ path: `${out}/planning-loader-mobile.png` });
-  await guest.clock.install();
   await guest.clock.fastForward(46000);
   await guest.getByText(/This request is taking a little longer/).waitFor();
   await guest
@@ -440,7 +440,7 @@ try {
     query,
   );
   checks.push(
-    "Loader rotates content, explains long waits and preserves the query across sign-in",
+    "Loader shows the request, explains long waits and preserves the query across sign-in",
   );
   const member = await client.context.newPage();
   await member.route("**/api/concierge/session", (route) =>
@@ -461,7 +461,7 @@ try {
   });
   await member.goto(`${origin}/plan-my-trip#idea=${encodeURIComponent(query)}`);
   await member
-    .getByRole("heading", { name: "Lovely to see you, Aanya." })
+    .getByText("Planning for Aanya", {exact:true})
     .waitFor();
   await member.screenshot({ path: `${out}/planning-loader-desktop.png` });
   release();

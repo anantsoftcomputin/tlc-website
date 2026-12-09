@@ -6,6 +6,7 @@ import Image from "next/image";
 import { useRouter, usePathname } from "next/navigation";
 import {
   ArrowUp,
+  ArrowUpRight,
   CheckCircle2,
   LoaderCircle,
   MessageCircle,
@@ -27,7 +28,7 @@ const greeting: DisplayMessage = {
   id: "welcome",
   role: "assistant",
   content:
-    "Namaste — I’m Tara, TLC Holidays’ AI travel assistant. Tell me what you want this holiday to feel like, and I’ll shape a few grounded ideas from TLC’s collection.",
+    "Tell me your dates, budget or the kind of holiday you have in mind.",
 };
 const starterPrompts = [
   "Plan a family holiday in India",
@@ -41,6 +42,8 @@ export function ConciergeChat({
 }: { embedded?: boolean; customerId?: string } = {}) {
   const pathname = usePathname();
   const router = useRouter();
+  const launcher = useRef<HTMLButtonElement>(null);
+  const restoreLauncherFocus = useRef(false);
   const [open, setOpen] = useState(embedded);
   const [sessionId, setSessionId] = useState("");
   const [sessionAttempt, setSessionAttempt] = useState(0);
@@ -71,16 +74,23 @@ export function ConciergeChat({
     return () => media.removeEventListener("change", update);
   }, []);
   useEffect(() => {
+    if (embedded) return;
+    if (open) {
+      restoreLauncherFocus.current = true;
+      panelRef.current?.querySelector<HTMLButtonElement>("button")?.focus();
+    } else if (restoreLauncherFocus.current) {
+      restoreLauncherFocus.current = false;
+      launcher.current?.focus();
+    }
+  }, [open, embedded]);
+  useEffect(() => {
     if (!open || embedded || !mobile) return;
-    const previous = document.activeElement as HTMLElement | null;
-    const overflow = document.body.style.overflow;
+    const previous = document.body.style.overflow;
     document.body.style.overflow = "hidden";
-    panelRef.current?.querySelector<HTMLButtonElement>("button")?.focus();
     return () => {
-      document.body.style.overflow = overflow;
-      previous?.focus();
+      document.body.style.overflow = previous;
     };
-  }, [open, mobile, embedded]);
+  }, [open, embedded, mobile]);
 
   useEffect(() => {
     const reset = () => {
@@ -170,16 +180,18 @@ export function ConciergeChat({
   useEffect(() => {
     scrollRef.current?.scrollTo({
       top: scrollRef.current.scrollHeight,
-      behavior: "smooth",
+      behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
+        ? "auto"
+        : "smooth",
     });
   }, [messages, busy, handover]);
   useEffect(() => {
-    if (!open) return;
+    if (!open || embedded) return;
     const close = (event: KeyboardEvent) =>
       event.key === "Escape" && setOpen(false);
     window.addEventListener("keydown", close);
     return () => window.removeEventListener("keydown", close);
-  }, [open]);
+  }, [open, embedded]);
 
   if (
     pathname === "/plan-my-trip" ||
@@ -381,10 +393,11 @@ export function ConciergeChat({
 
   return (
     <div
-      className={`concierge-widget ${embedded ? "is-embedded" : ""} ${open ? "is-open" : ""}`}
+      className={`concierge-widget tara-design ${embedded ? "is-embedded" : ""} ${open ? "is-open" : ""}`}
     >
       {!open && (
         <button
+          ref={launcher}
           className="concierge-launcher"
           onClick={() => setOpen(true)}
           aria-label="Open TLC AI travel assistant"
@@ -400,8 +413,8 @@ export function ConciergeChat({
         <section
           className="concierge-panel"
           ref={panelRef}
-          role="dialog"
-          aria-modal={mobile && !embedded}
+          role={embedded ? "region" : "dialog"}
+          aria-modal={embedded ? undefined : mobile}
           aria-label="TLC AI travel assistant"
           onKeyDown={(event) => {
             if (!mobile || embedded || event.key !== "Tab") return;
@@ -423,12 +436,7 @@ export function ConciergeChat({
         >
           <header className="concierge-panel-head">
             <span className="concierge-avatar">
-              <Image
-                src="/images/logo.png"
-                alt="TLC Holidays"
-                fill
-                sizes="44px"
-              />
+              <Sparkles size={23} aria-hidden="true" />
             </span>
             <div>
               <b>Tara</b>
@@ -436,64 +444,87 @@ export function ConciergeChat({
                 <i /> TLC AI travel assistant
               </span>
             </div>
-            <button
-              onClick={() => setOpen(false)}
-              disabled={embedded}
-              aria-label="Close travel assistant"
-            >
-              <X />
-            </button>
-          </header>
-          <div className="concierge-disclosure">
-            <Sparkles /> AI guidance grounded in TLC’s published travel
-            collection.
-          </div>
-          <div className="concierge-thread" ref={scrollRef} aria-live="polite">
-            {messages.map((message) => (
-              <article
-                className={`concierge-message ${message.role}`}
-                key={message.id}
+            {!embedded && (
+              <button
+                onClick={() => setOpen(false)}
+                disabled={embedded}
+                aria-label="Close travel assistant"
               >
-                <span>
-                  {message.role === "assistant" ? <Sparkles /> : <UserRound />}
-                </span>
-                <div>
-                  <p>{message.content}</p>
-                  {message.cards && (
-                    <ConciergeCards
-                      cards={message.cards}
-                      onPlan={buildItinerary}
-                    />
-                  )}
-                  {message.preferenceUpdates?.length ? (
-                    <div className="concierge-preferences">
-                      <b>
-                        <CheckCircle2 /> Did I understand this correctly?
-                      </b>
-                      <p>
-                        {message.preferenceUpdates
-                          .map(
-                            (item) =>
-                              `${item.path.split(".").at(-1)?.replaceAll("_", " ")}: ${Array.isArray(item.value) ? item.value.join(", ") : String(item.value)}`,
-                          )
-                          .join(" · ")}
-                      </p>
-                      {confirmedMessages.includes(message.id) ? (
-                        <span>Confirmed for this conversation</span>
-                      ) : (
-                        <button
-                          onClick={() => void confirmPreferences(message)}
-                        >
-                          {embedded
-                            ? "Confirm and save shared preferences"
-                            : "Confirm for this conversation"}
-                        </button>
-                      )}
-                    </div>
-                  ) : null}
-                </div>
-              </article>
-            ))}
+                <X />
+              </button>
+            )}
+          </header>
+          <div
+            className="concierge-thread"
+            ref={scrollRef}
+            role="log"
+            aria-label="Conversation with Tara"
+            aria-live="polite"
+          >
+            {messages.length === 1 && messages[0].id === greeting.id && (
+              <div className="tara-chat-welcome">
+                <Image
+                  src="/images/destinations/thailand.jpg"
+                  alt=""
+                  width={420}
+                  height={120}
+                  sizes="(max-width: 700px) 100vw, 420px"
+                />
+                <h2>Where to next?</h2>
+                <p>{greeting.content}</p>
+              </div>
+            )}
+            {messages
+              .filter((m) => messages.length > 1 || m.id !== greeting.id)
+              .map((message) => (
+                <article
+                  className={`concierge-message ${message.role}`}
+                  key={message.id}
+                >
+                  <span>
+                    {message.role === "assistant" ? (
+                      <Sparkles />
+                    ) : (
+                      <UserRound />
+                    )}
+                  </span>
+                  <div>
+                    <p>{message.content}</p>
+                    {message.cards && (
+                      <ConciergeCards
+                        cards={message.cards}
+                        onPlan={buildItinerary}
+                      />
+                    )}
+                    {message.preferenceUpdates?.length ? (
+                      <div className="concierge-preferences">
+                        <b>
+                          <CheckCircle2 /> Did I understand this correctly?
+                        </b>
+                        <p>
+                          {message.preferenceUpdates
+                            .map(
+                              (item) =>
+                                `${item.path.split(".").at(-1)?.replaceAll("_", " ")}: ${Array.isArray(item.value) ? item.value.join(", ") : String(item.value)}`,
+                            )
+                            .join(" · ")}
+                        </p>
+                        {confirmedMessages.includes(message.id) ? (
+                          <span>Confirmed for this conversation</span>
+                        ) : (
+                          <button
+                            onClick={() => void confirmPreferences(message)}
+                          >
+                            {embedded
+                              ? "Confirm and save shared preferences"
+                              : "Confirm for this conversation"}
+                          </button>
+                        )}
+                      </div>
+                    ) : null}
+                  </div>
+                </article>
+              ))}
             {discovery &&
               !handover &&
               (!discovery.flight || !discovery.hotel) && (
@@ -550,7 +581,9 @@ export function ConciergeChat({
               </div>
             )}
             {suggestions.length > 0 && !busy && (
-              <div className="concierge-suggestions">
+              <div
+                className={`concierge-suggestions ${messages.length === 1 ? "tara-starters" : ""}`}
+              >
                 {suggestions.map((suggestion) =>
                   suggestion.trim().endsWith("?") ? (
                     <p className="concierge-question" key={suggestion}>
@@ -562,7 +595,8 @@ export function ConciergeChat({
                       disabled={!sessionId || busy}
                       onClick={() => void send(suggestion)}
                     >
-                      {suggestion}
+                      {suggestion}{" "}
+                      {messages.length === 1 && <ArrowUpRight size={16} />}
                     </button>
                   ),
                 )}

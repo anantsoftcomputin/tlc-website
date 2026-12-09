@@ -126,64 +126,87 @@ export function HolidaySummary({
             ["Protected reserve", value.reserve],
             ["Available for experiences", b.available],
           ] as const
-        ).map(([label, v]) => (
-          <div key={label}>
-            <dt>{label}</dt>
-            <dd>{v == null ? "To confirm" : money(v)}</dd>
-          </div>
-        ))}
+        )
+          .filter(([, v]) => v != null)
+          .map(([label, v]) => (
+            <div
+              key={label}
+              className={
+                label === "Available for experiences"
+                  ? "tara-available"
+                  : undefined
+              }
+            >
+              <dt>{label}</dt>
+              <dd>{v == null ? "To confirm" : money(v)}</dd>
+            </div>
+          ))}
       </dl>
       <details>
         <summary>Edit trip details and interests</summary>
         <form onSubmit={submit}>
           <fieldset disabled={busy}>
-            {field("Destination", "destination", "text", value.destination)}
-            {field("Departure", "departure", "date", value.departure)}
-            {field("Return", "returnDate", "date", value.returnDate)}
-            {field("Adults", "adults", "number", value.adults)}
-            {field("Children", "childCount", "number", value.childCount)}
-            {field(
-              "Child ages, separated by commas",
-              "ages",
-              "text",
-              value.ages?.join(", "),
-            )}
-            {select(
-              "Budget covers",
-              "scope",
-              ["whole-trip", "experiences-only"],
-              value.scope,
-            )}
-            {select("Flights", "flight", ["booked", "unbooked"], value.flight)}
-            {select(
-              "Accommodation",
-              "hotel",
-              ["booked", "unbooked"],
-              value.hotel,
-            )}
-            {Object.entries(amounts).map(([k, label]) =>
-              field(
-                label + " (INR)",
-                k as keyof HolidayDiscovery,
-                "number",
-                value[k as keyof typeof amounts],
-              ),
-            )}
-            {(
-              [
-                ["strict", "Hard budget limit"],
-                ["preferQuiet", "Avoid busy locations"],
-                ["restBreaks", "Include rest breaks"],
-                ["insuranceHelp", "Insurance assistance"],
-              ] as const
-            ).map(([k, label]) =>
-              select(
-                label,
-                k,
-                ["yes", "no"],
-                value[k] === undefined ? undefined : value[k] ? "yes" : "no",
-              ),
-            )}
+            <fieldset>
+              <legend>Trip and travellers</legend>
+              {field("Destination", "destination", "text", value.destination)}
+              {field("Departure", "departure", "date", value.departure)}
+              {field("Return", "returnDate", "date", value.returnDate)}
+              {field("Adults", "adults", "number", value.adults)}
+              {field("Children", "childCount", "number", value.childCount)}
+              {field(
+                "Child ages, separated by commas",
+                "ages",
+                "text",
+                value.ages?.join(", "),
+              )}
+            </fieldset>
+            <fieldset>
+              <legend>Bookings and budget</legend>
+              {select(
+                "Budget covers",
+                "scope",
+                ["whole-trip", "experiences-only"],
+                value.scope,
+              )}
+              {select(
+                "Flights",
+                "flight",
+                ["booked", "unbooked"],
+                value.flight,
+              )}
+              {select(
+                "Accommodation",
+                "hotel",
+                ["booked", "unbooked"],
+                value.hotel,
+              )}
+              {Object.entries(amounts).map(([k, label]) =>
+                field(
+                  label + " (INR)",
+                  k as keyof HolidayDiscovery,
+                  "number",
+                  value[k as keyof typeof amounts],
+                ),
+              )}
+            </fieldset>
+            <fieldset>
+              <legend>Planning preferences</legend>
+              {(
+                [
+                  ["strict", "Hard budget limit"],
+                  ["preferQuiet", "Avoid busy locations"],
+                  ["restBreaks", "Include rest breaks"],
+                  ["insuranceHelp", "Insurance assistance"],
+                ] as const
+              ).map(([k, label]) =>
+                select(
+                  label,
+                  k,
+                  ["yes", "no"],
+                  value[k] === undefined ? undefined : value[k] ? "yes" : "no",
+                ),
+              )}
+            </fieldset>
             <fieldset>
               <legend>Interests</legend>
               {discoveryInterests.map((s) => (

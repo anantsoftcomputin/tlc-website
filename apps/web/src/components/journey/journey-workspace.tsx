@@ -60,6 +60,7 @@ import { TripBrief } from "./trip-brief";
 import { JourneyDetails } from "./journey-details";
 import { JourneyExportDialog } from "./journey-export-dialog";
 import { PlanningLoader } from "./planning-loader";
+import { PlannerStart } from "./planner-start";
 import { TravelComposer } from "./travel-composer";
 import {
   readPlanningHandoff,
@@ -438,7 +439,9 @@ export function JourneyWorkspace({
   useEffect(() => {
     thread.current?.scrollTo({
       top: thread.current.scrollHeight,
-      behavior: "smooth",
+      behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
+        ? "auto"
+        : "smooth",
     });
   }, [messages, busy]);
   async function save(next = plan, replanBrief?: JourneyBrief) {
@@ -579,9 +582,12 @@ export function JourneyWorkspace({
     ? inventoryStop
     : plan?.brief.destinationSlugs[0];
   const stops = plan ? journeyStops(plan.brief) : [];
+  const firstVisit = !plan && !planningQuery && messages.length === 1;
   const selectedStop = stops.find((item) => item.destinationSlug === stop);
   return (
-    <div className="journey-workspace">
+    <div
+      className={`journey-workspace tara-design ${firstVisit ? "planner-first-visit" : ""}`}
+    >
       <header className="journey-topbar">
         <Link href="/" aria-label="TLC Holidays home">
           <Image
@@ -592,16 +598,16 @@ export function JourneyWorkspace({
             priority
           />
         </Link>
-        <span className="journey-brand-note">
-          A little inspiration. A trip that’s yours.
-        </span>
-        <nav>
+        <span className="journey-brand-note">Trip planner</span>
+        <nav aria-label="Planner navigation">
           <button disabled={busy || dirty} onClick={() => setSavedOpen(true)}>
             <Bookmark size={16} /> My trips
           </button>
-          <button disabled={busy || dirty} onClick={newTrip}>
-            <Plus size={16} /> New trip
-          </button>
+          {!firstVisit && (
+            <button disabled={busy || dirty} onClick={newTrip}>
+              <Plus size={16} /> New trip
+            </button>
+          )}
           <Link href="/trips">
             Explore holidays <ArrowRight size={15} />
           </Link>
@@ -661,225 +667,181 @@ export function JourneyWorkspace({
             />
           </div>
         )}
-        <aside className="journey-chat">
-          <header>
-            <span className="journey-tara">
-              <Sparkles size={21} />
-            </span>
-            <div>
-              <h2>Plan with Tara</h2>
-              <small>Your TLC AI travel assistant</small>
-            </div>
-            <span className="journey-online" />
-          </header>
-          <div className="journey-chat-thread" ref={thread} aria-live="polite">
-            {messages.map((message, index) => (
-              <article
-                className={`journey-chat-message ${message.role}`}
-                key={index}
-              >
-                {message.role === "assistant" && (
-                  <small>
-                    <Sparkles size={12} /> TARA
-                  </small>
-                )}
-                <p>{message.content}</p>
-              </article>
-            ))}
-            {busy && (
-              <div className="journey-thinking" role="status">
-                <LoaderCircle className="spin" size={16} />{" "}
-                {planningQuery
-                  ? "Tara is working on your request…"
-                  : "Saving your changes…"}
+        {!firstVisit && (
+          <aside className="journey-chat">
+            <header>
+              <span className="journey-tara">
+                <Sparkles size={21} />
+              </span>
+              <div>
+                <h2>Tara</h2>
+                <small>Your TLC AI travel assistant</small>
               </div>
-            )}
-            {!plan && messages.length === 1 && !busy && (
-              <div className="journey-chat-options">
-                <p>Start with a place, or let’s find your fit.</p>
-                {[
-                  "Help me choose a destination",
-                  "A relaxed family trip to Dubai for 6 days",
-                  "A romantic week in Bali",
-                ].map((prompt) => (
-                  <button
-                    key={prompt}
-                    disabled={!sessionId}
-                    onClick={() => void send(prompt)}
-                  >
-                    {prompt}
-                  </button>
-                ))}
-              </div>
-            )}
-            {recommendation?.method === "neural" && !plan && (
-              <p className="journey-next-question">
-                These destination suggestions also reflect your saved travel
-                preferences.
-              </p>
-            )}
-            {suggestions.length > 0 && !busy && !plan && (
-              <div className="journey-chat-options">
-                {suggestions.map((item) => (
-                  <button
-                    key={item.slug}
-                    disabled={busy}
-                    onClick={() =>
-                      void send(`Plan a trip to ${item.query || item.name}`)
-                    }
-                  >
-                    <b>{item.name}</b>
-                    {item.reason && <small>{item.reason}</small>}
-                  </button>
-                ))}
-              </div>
-            )}
-            {journeys.length > 0 && !busy && plan && (
-              <p className="journey-next-question">
-                Ready-made TLC journeys to compare:{" "}
-                {journeys.map((item, index) => (
-                  <span key={item.slug}>
-                    {index > 0 && ", "}
-                    <Link href={`/trips/${item.slug}`} target="_blank">
-                      {item.title} ({item.days} days)
-                    </Link>
-                  </span>
-                ))}
-              </p>
-            )}
-            {record && (record.holidayDiscovery || companionEnabled) && (
-              <HolidaySummary
-                key={record.id + record.revision}
-                value={record.holidayDiscovery ?? {}}
-                busy={busy || dirty}
-                save={async (value) => {
-                  setBusy(true);
-                  try {
-                    const result = await action({
-                      action: "discovery",
-                      planId: record.id,
-                      revision: record.revision,
-                      holidayDiscovery: value,
-                    });
-                    accept(result.record);
-                    setQuestion(result.question);
-                  } catch (e) {
-                    setError(
-                      e instanceof Error
-                        ? e.message
-                        : "Could not save trip choices.",
-                    );
-                  } finally {
-                    setBusy(false);
-                  }
-                }}
-              />
-            )}
-            {question && !busy && (
-              <p className="journey-next-question">{question}</p>
-            )}
-            {plan && !busy && (
-              <button
-                className="journey-plan-ready"
-                onClick={() => setMobilePane("plan")}
-              >
-                <span>
-                  <small>Your itinerary</small>
-                  <b>{plan.title}</b>
-                </span>
-                <ArrowRight size={18} />
-              </button>
-            )}
-          </div>
-          <div className="journey-chat-compose">
-            {booting && !busy && (
-              <div className="journey-session-status" role="status">
-                <LoaderCircle className="spin" size={15} /> Connecting with
-                Tara…
-              </div>
-            )}
-            {plan && (
-              <div className="journey-chat-suggestions">
-                {[
-                  "Make the pace more relaxed",
-                  "Switch to a 4-star hotel",
-                  "Include flights in my quote",
-                ].map((prompt) => (
-                  <button
-                    key={prompt}
-                    disabled={busy || dirty}
-                    onClick={() => void send(prompt)}
-                  >
-                    {prompt}
-                  </button>
-                ))}
-              </div>
-            )}
-            <TravelComposer
-              value={text}
-              onChange={setText}
-              onSend={(value) => void send(value)}
-              busy={busy}
-              disabled={booting || dirty || !sessionId}
-              textareaRef={composer}
-              active={mobilePane === "chat"}
-              placeholder={
-                plan
-                  ? "Ask about your trip or make a change…"
-                  : "Tell me about your dream trip…"
-              }
-              sendLabel="Send message to Tara"
-            />
-            <small>
-              {dirty
-                ? "Save your itinerary edits before asking Tara for changes."
-                : "AI helps shape ideas. Your TLC expert confirms the details."}
-            </small>
-            <details className="journey-chat-more">
-              <summary>Preferences & other options</summary>
-              <Link href="/client/preferences">
-                Saved preferences & privacy
-              </Link>
-              <Link href="/plan-my-trip?mode=search">
-                Browse stays and flights
-              </Link>
-              <Link href="/contact">Talk to a TLC expert</Link>
-            </details>
-          </div>
-        </aside>
-        <main className="journey-canvas" ref={canvas}>
-          {companionEnabled && record && (
-            <TripCompanion
-              initiallyOpen={openCompanion}
-              key={record.id + ":" + record.revision}
-              disabled={busy || dirty || !sessionId}
-              signedIn={signedIn}
-              discovery={record.holidayDiscovery}
-              run={async (command, companionRevision, offset) => {
-                const result = await action({
-                  action: "companion",
-                  planId: record.id,
-                  revision: record.revision,
-                  command,
-                  companionRevision,
-                  offset,
-                });
-                setRecord((current) =>
-                  current?.id === record.id &&
-                  current.revision === record.revision
-                    ? {
-                        ...current,
-                        companionSchedule: {
-                          selected: result.state.selected,
-                          windows: result.state.windows,
-                        },
+              <span className="journey-online" />
+            </header>
+            <div
+              className="journey-chat-thread"
+              ref={thread}
+              aria-live="polite"
+            >
+              {messages.map((message, index) => (
+                <article
+                  className={`journey-chat-message ${message.role}`}
+                  key={index}
+                >
+                  {message.role === "assistant" && (
+                    <small>
+                      <Sparkles size={12} /> TARA
+                    </small>
+                  )}
+                  <p>{message.content}</p>
+                </article>
+              ))}
+              {busy && (
+                <div className="journey-thinking" role="status">
+                  <LoaderCircle className="spin" size={16} />{" "}
+                  {planningQuery
+                    ? "Tara is working on your request…"
+                    : "Saving your changes…"}
+                </div>
+              )}
+              {recommendation?.method === "neural" && !plan && (
+                <p className="journey-next-question">
+                  These destination suggestions also reflect your saved travel
+                  preferences.
+                </p>
+              )}
+              {suggestions.length > 0 && !busy && !plan && (
+                <div className="journey-chat-options">
+                  {suggestions.map((item) => (
+                    <button
+                      key={item.slug}
+                      disabled={busy}
+                      onClick={() =>
+                        void send(`Plan a trip to ${item.query || item.name}`)
                       }
-                    : current,
-                );
-                return result;
-              }}
-            />
-          )}
+                    >
+                      <b>{item.name}</b>
+                      {item.reason && <small>{item.reason}</small>}
+                    </button>
+                  ))}
+                </div>
+              )}
+              {journeys.length > 0 && !busy && plan && (
+                <p className="journey-next-question">
+                  Ready-made TLC journeys to compare:{" "}
+                  {journeys.map((item, index) => (
+                    <span key={item.slug}>
+                      {index > 0 && ", "}
+                      <Link href={`/trips/${item.slug}`} target="_blank">
+                        {item.title} ({item.days} days)
+                      </Link>
+                    </span>
+                  ))}
+                </p>
+              )}
+              {record && (record.holidayDiscovery || companionEnabled) && (
+                <HolidaySummary
+                  key={record.id + record.revision}
+                  value={record.holidayDiscovery ?? {}}
+                  busy={busy || dirty}
+                  save={async (value) => {
+                    setBusy(true);
+                    try {
+                      const result = await action({
+                        action: "discovery",
+                        planId: record.id,
+                        revision: record.revision,
+                        holidayDiscovery: value,
+                      });
+                      accept(result.record);
+                      setQuestion(result.question);
+                    } catch (e) {
+                      setError(
+                        e instanceof Error
+                          ? e.message
+                          : "Could not save trip choices.",
+                      );
+                    } finally {
+                      setBusy(false);
+                    }
+                  }}
+                />
+              )}
+              {question && !busy && (
+                <p className="journey-next-question">{question}</p>
+              )}
+              {plan && !busy && (
+                <button
+                  className="journey-plan-ready"
+                  onClick={() => setMobilePane("plan")}
+                >
+                  <span>
+                    <small>Your itinerary</small>
+                    <b>{plan.title}</b>
+                  </span>
+                  <ArrowRight size={18} />
+                </button>
+              )}
+            </div>
+            <div className="journey-chat-compose">
+              {booting && !busy && (
+                <div className="journey-session-status" role="status">
+                  <LoaderCircle className="spin" size={15} /> Connecting with
+                  Tara…
+                </div>
+              )}
+              {plan && (
+                <div className="journey-chat-suggestions">
+                  {[
+                    "Make the pace more relaxed",
+                    "Switch to a 4-star hotel",
+                    "Include flights in my quote",
+                  ].map((prompt) => (
+                    <button
+                      key={prompt}
+                      disabled={busy || dirty}
+                      onClick={() => void send(prompt)}
+                    >
+                      {prompt}
+                    </button>
+                  ))}
+                </div>
+              )}
+              <TravelComposer
+                value={text}
+                onChange={setText}
+                onSend={(value) => void send(value)}
+                busy={busy}
+                disabled={booting || dirty || !sessionId}
+                textareaRef={composer}
+                active={mobilePane === "chat"}
+                placeholder={
+                  plan
+                    ? "Ask about your trip or make a change…"
+                    : "Tell me about your dream trip…"
+                }
+                sendLabel="Send message to Tara"
+              />
+              <small>
+                {dirty
+                  ? "Save your itinerary edits before asking Tara for changes."
+                  : "AI helps shape ideas. Your TLC expert confirms the details."}
+              </small>
+              <details className="journey-chat-more">
+                <summary>Preferences & other options</summary>
+                <Link href="/client/preferences">
+                  Saved preferences & privacy
+                </Link>
+                <Link href="/plan-my-trip?mode=search">
+                  Browse stays and flights
+                </Link>
+                <Link href="/contact">Talk to a TLC expert</Link>
+              </details>
+            </div>
+          </aside>
+        )}
+        <main className="journey-canvas" ref={canvas}>
           {!booting && (
             <button
               className="journey-ask-tara"
@@ -898,57 +860,21 @@ export function JourneyWorkspace({
               </span>
             </div>
           )}
-          {booting && !plan ? (
+          {booting && !plan && (!firstVisit || initialPlanId) ? (
             <div className="journey-loading">
               <LoaderCircle className="spin" />
               <p>Getting your planning space ready…</p>
             </div>
           ) : !plan ? (
-            <section className="journey-empty">
-              <span className="journey-eyebrow">
-                <Sparkles size={14} /> YOUR NEXT CHAPTER
-              </span>
-              <h1>
-                Start with a feeling.
-                <br />
-                <em>We’ll find the journey.</em>
-              </h1>
-              <p>
-                A quiet beach. A family adventure. A few places you’ve always
-                wanted to see. Tell Tara what’s on your mind.
-              </p>
-              <div className="journey-inspiration">
-                {destinations.slice(0, 6).map((destination) => (
-                  <button
-                    disabled={busy || !sessionId}
-                    key={destination.slug}
-                    onClick={() =>
-                      void send(
-                        `Plan a relaxed 6-day trip to ${destination.name}`,
-                      )
-                    }
-                  >
-                    <TravelImage
-                      fallbackSrc="/images/destination-panorama.png"
-                      src={destination.image}
-                      alt={destination.name}
-                      fill
-                      sizes="(max-width: 700px) 75vw, (max-width: 1100px) 30vw, 22vw"
-                    />
-                    <span>
-                      <small>MAKE IT YOURS</small>
-                      <b>{destination.name}</b>
-                      <ArrowRight size={18} />
-                    </span>
-                  </button>
-                ))}
-              </div>
-              <p className="journey-fineprint">
-                Start with a destination, then edit dates, rooms and budget
-                together. Your saved plans stay private to this browser unless
-                you create a share link.
-              </p>
-            </section>
+            <PlannerStart
+              destinations={destinations}
+              text={text}
+              onChange={setText}
+              onSend={(value) => void send(value)}
+              disabled={busy || !sessionId}
+              firstVisit={firstVisit}
+              connecting={booting}
+            />
           ) : (
             <>
               <div className="journey-cover journal-cover">
@@ -1128,6 +1054,38 @@ export function JourneyWorkspace({
                 id="journey-panel-itinerary"
                 aria-labelledby="journey-tab-itinerary"
               >
+                {companionEnabled && record && (
+                  <TripCompanion
+                    initiallyOpen={openCompanion}
+                    key={record.id + ":" + record.revision}
+                    disabled={busy || dirty || !sessionId}
+                    signedIn={signedIn}
+                    discovery={record.holidayDiscovery}
+                    run={async (command, companionRevision, offset) => {
+                      const result = await action({
+                        action: "companion",
+                        planId: record.id,
+                        revision: record.revision,
+                        command,
+                        companionRevision,
+                        offset,
+                      });
+                      setRecord((current) =>
+                        current?.id === record.id &&
+                        current.revision === record.revision
+                          ? {
+                              ...current,
+                              companionSchedule: {
+                                selected: result.state.selected,
+                                windows: result.state.windows,
+                              },
+                            }
+                          : current,
+                      );
+                      return result;
+                    }}
+                  />
+                )}
                 <header className="journey-itinerary-heading">
                   <div>
                     <h2>Your itinerary</h2>
@@ -1524,10 +1482,8 @@ export function JourneyWorkspace({
                 className={`journey-tab-panel journey-quote${signedIn ? "" : " requires-login"}`}
               >
                 <div>
-                  <span className="journey-eyebrow">
-                    FROM IDEAS TO A REAL HOLIDAY
-                  </span>
-                  <h2>A person who gets your trip.</h2>
+                  <span className="journey-eyebrow">TLC QUOTE</span>
+                  <h2>Review your quote request</h2>
                   <p>
                     Your TLC consultant receives this exact itinerary, room
                     details, preferences and private notes. They’ll confirm
@@ -1617,7 +1573,7 @@ export function JourneyWorkspace({
                       <span className="journey-quote-login-icon">
                         <LockKeyhole size={24} />
                       </span>
-                      <h3>Your holiday starts with a hello.</h3>
+                      <h3>Sign in to request a quote</h3>
                       <p>
                         Log in or create an account to request your personal TLC
                         quote. We’ll bring you back to this trip to finish your
@@ -1842,7 +1798,7 @@ export function JourneyWorkspace({
         >
           <section className="journey-saved">
             <header>
-              <h2>Your next adventures</h2>
+              <h2>Your saved trips</h2>
               <button
                 onClick={() => setSavedOpen(false)}
                 aria-label="Close saved trips"

@@ -390,7 +390,7 @@
     a.market-filter-help, a.market-search-link, a.admin-alert-shortcut, a.trip-tools-shortcut,
     .market-header .market-nav a, .market-card-footer a, .market-footer-confidence > a,
     .workspace-hero-aside a, .admin-welcome-actions a:first-child, .mobile-nav-dock > a.primary .mobile-nav-icon
-  ) {
+  ):not(:where(.tara-design *, .planning-prompt *, .planning-loader *)) {
     --glass-tint: 202 223 212;
     --glass-ink: #16382a;
     --glass-edge: #759686;

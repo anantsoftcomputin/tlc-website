@@ -10,6 +10,7 @@ import "./travel-planning.css";
 import "./liquid-travel.css";
 import "./itinerary-reader.css";
 import "./alpine-theme.css";
+import "./tara-design.css";
 import { TravelNotebookProvider } from "@/components/notes/travel-notebook";
 import { TravelPwa } from "@/components/travel-pwa";
 import { FirebaseAnalytics } from "@/components/firebase-analytics";

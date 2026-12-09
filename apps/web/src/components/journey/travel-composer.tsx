@@ -11,6 +11,7 @@ export function TravelComposer({
   disabled = false,
   placeholder,
   sendLabel,
+  submitText,
   className = "",
   textareaRef,
   active = true,
@@ -22,6 +23,7 @@ export function TravelComposer({
   disabled?: boolean;
   placeholder: string;
   sendLabel: string;
+  submitText?: string;
   className?: string;
   textareaRef?: RefObject<HTMLTextAreaElement | null>;
   active?: boolean;
@@ -63,6 +65,7 @@ export function TravelComposer({
         }}
       />
       <button type="submit" aria-label={sendLabel} disabled={!canSend}>
+        {submitText && <span>{submitText}</span>}
         {busy ? (
           <LoaderCircle className="spin" size={19} />
         ) : (

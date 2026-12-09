@@ -101,11 +101,12 @@ async function geometry(page, label) {
       textarea: rect(form.querySelector("textarea")),
       button: rect(form.querySelector("button")),
       icon: rect(form.querySelector("button svg")),
+      label: form.querySelector("button span") ? rect(form.querySelector("button span")) : null,
       overflow: document.documentElement.scrollWidth > innerWidth,
     };
   });
   assert(
-    box.textarea.right <= box.button.x - 4,
+    box.textarea.right <= box.button.x - 4 || box.textarea.bottom <= box.button.y,
     `${label}: text and send button do not overlap`,
   );
   assert(
@@ -115,10 +116,10 @@ async function geometry(page, label) {
     `${label}: button stays within composer`,
   );
   assert(
-    Math.abs(
+    box.label ? box.label.right <= box.icon.x && box.icon.right <= box.button.right : Math.abs(
       box.button.x + box.button.width / 2 - box.icon.x - box.icon.width / 2,
     ) < 1,
-    `${label}: icon centered horizontally`,
+    `${label}: icon fits its labelled or icon-only button`,
   );
   assert(
     Math.abs(
@@ -176,6 +177,7 @@ try {
     const pending = gate();
     const listing = gate();
     const { page, posted } = await setup({ pending, listGate: listing });
+    await page.clock.install();
     const submitted = page.waitForRequest(
       (request) =>
         request.url().includes("/api/concierge/plan") &&
@@ -196,7 +198,6 @@ try {
     );
     assert.equal(await page.locator(".journey-chat").isVisible(), false);
     await screenshot(page, "loader-phone");
-    await page.clock.install();
     await page.clock.fastForward(46000);
     await page.getByText(/This request is taking a little longer/).waitFor();
     await screenshot(page, "loader-long-wait-phone");

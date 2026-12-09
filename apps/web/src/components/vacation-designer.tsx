@@ -8,7 +8,6 @@ import {
   Check,
   LoaderCircle,
   Plus,
-  Sparkles,
   X,
 } from "lucide-react";
 import {
@@ -313,17 +312,14 @@ export function VacationDesigner({
   return (
     <div className="vacation-designer">
       <header className={`vacation-hero ${journeyBrief ? "is-embedded" : ""}`}>
-        <span className="eyebrow">
-          <Sparkles size={16} /> Designed around you
-        </span>
         {journeyBrief ? (
           <h3>Stays for this stop</h3>
         ) : (
-          <h1>Your holiday. Your kind of stay.</h1>
+          <h1>Find stays and flights</h1>
         )}
         <p>
-          Tell us what matters, explore suitable stays and flights, and choose
-          the options you’d like TLC to turn into a personal quote.
+          Choose your dates and travellers, then shortlist options for your TLC
+          quote.
         </p>
         {!journeyBrief && (
           <button onClick={() => setSimple(true)}>
@@ -340,7 +336,7 @@ export function VacationDesigner({
       </header>
       <form className="vacation-search" onSubmit={search}>
         <fieldset disabled={busy}>
-          <legend>1. Where, when and who?</legend>
+          <legend>Destination and travellers</legend>
           <div className="vacation-fields">
             <label>
               Destination

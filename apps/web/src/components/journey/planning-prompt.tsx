@@ -16,7 +16,7 @@ export function PlanningPrompt() {
     );
   }
   return (
-    <div className="planning-prompt">
+    <div className="planning-prompt tara-design">
       <form
         onSubmit={(event) => {
           event.preventDefault();

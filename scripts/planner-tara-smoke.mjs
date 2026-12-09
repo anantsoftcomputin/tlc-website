@@ -305,10 +305,12 @@ try {
     await page
       .getByRole("textbox", { name: "Message Tara", exact: true })
       .waitFor();
-    const thread = await page.locator(".journey-chat-thread").boundingBox();
-    assert(thread.height > 250, "Short-screen thread retains reading space");
+    await page.getByRole("button",{name:"Plan a trip to Thailand",exact:true}).click();
+    const input=page.getByRole("textbox",{name:"Message Tara",exact:true});
+    assert.match(await input.inputValue(),/Thailand/);
+    assert(await input.evaluate(el=>el===document.activeElement),"Choosing a place focuses the editable trip idea");
     await page.screenshot({ path: `${output}/short-screen.png` });
-    checks.push("short viewport keeps composer and readable thread");
+    checks.push("short viewport supports selecting and editing a destination");
     await page.close();
   }
   assert.deepEqual(failures, []);

@@ -1,0 +1,902 @@
+/* The planner and Tara share their own interaction and colour palette. */
+@media screen {
+  .tara-design,
+  .planning-prompt,
+  .planning-loader {
+    --ink: #191d34;
+    --muted: #545d71;
+    --border: #d9dce6;
+    --paper: #fff;
+    --sand: #f2f1fa;
+    --tlc-red: #5142ba;
+    --tlc-red-dark: #40329b;
+    --tlc-blush: #eeecff;
+    --forest: #292446;
+    --journey-ink: var(--ink);
+    --journey-muted: var(--muted);
+    --journey-line: var(--border);
+    --journey-red: var(--tlc-red);
+    --font-display: var(--font-body);
+    --display: var(--font-body), sans-serif;
+    --brand-gradient: linear-gradient(115deg, #35296c, #5644ad);
+    accent-color: var(--tlc-red);
+  }
+  .tara-design :is(button, a, input, summary, select, textarea):focus-visible,
+  .planning-prompt :focus-visible {
+    outline: 3px solid #7463dc;
+    outline-offset: 3px;
+  }
+  .journey-workspace.tara-design,
+  .journey-workspace.tara-design:has(.journal-cover) {
+    background: #f6f7fb;
+    color: var(--ink);
+  }
+  .tara-design .journey-topbar {
+    background: #fff;
+    border-bottom: 1px solid var(--border);
+    box-shadow: none;
+    backdrop-filter: none;
+    padding-inline: clamp(16px, 4vw, 72px);
+    height: 68px;
+  }
+  .tara-design .journey-brand-note {
+    padding-left: 18px;
+    border-left: 1px solid var(--border);
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+  .tara-design .journey-topbar nav :is(button, a) {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    color: var(--ink);
+    box-shadow: none;
+  }
+  .tara-design .journey-topbar nav a {
+    border-color: transparent;
+  }
+  .planner-first-visit .journey-layout {
+    display: block;
+  }
+  .planner-first-visit .journey-chat,
+  .planner-first-visit .journey-mobile-switch,
+  .planner-first-visit .journey-ask-tara {
+    display: none !important;
+  }
+  .planner-first-visit .journey-layout .journey-canvas {
+    display: block;
+    height: 100%;
+    overflow-y: auto;
+    padding: 0;
+    background: #fafafd;
+  }
+  .planner-start {
+    container-type: inline-size;
+    max-width: 1392px;
+    margin: 0 auto;
+    padding: clamp(18px, 3vw, 48px);
+    color: var(--ink);
+  }
+  .planner-intro {
+    display: grid;
+    grid-template-columns: minmax(0, 1.16fr) minmax(0, 1fr);
+    border: 1px solid #e1e0f1;
+    border-radius: 26px;
+    overflow: hidden;
+    background: #efedfb;
+  }
+  .planner-intro-copy {
+    align-self: center;
+    padding: clamp(24px, 4cqi, 62px);
+    min-width: 0;
+  }
+  .planner-byline,
+  .planner-byline span,
+  .planner-postcard figcaption,
+  .planner-unsure,
+  .planner-search-link,
+  .planner-places header,
+  .planner-places header button,
+  .planner-place-name {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .planner-byline {
+    font-size: 0.83rem;
+    font-weight: 750;
+    color: #463a87;
+  }
+  .planner-byline span {
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+    background: #4a3ca1;
+    color: white;
+    border-radius: 10px;
+  }
+  .planner-intro h1 {
+    margin: 17px 0 12px;
+    max-width: 12ch;
+    font: 750 clamp(2.5rem, 5.4cqi, 5rem)/1.01 var(--body);
+    letter-spacing: -0.068em;
+    color: var(--ink);
+    text-wrap: balance;
+  }
+  .planner-intro p {
+    max-width: 43ch;
+    margin: 0 0 22px;
+    font-size: clamp(0.95rem, 1.4cqi, 1.12rem);
+    line-height: 1.6;
+    color: #4a4e65;
+  }
+  .planner-postcard {
+    margin: 0;
+    position: relative;
+    min-height: 260px;
+    background: #727d96;
+  }
+  .planner-postcard img {
+    object-fit: cover;
+    object-position: 64% center;
+  }
+  .planner-postcard figcaption {
+    position: absolute;
+    bottom: 20px;
+    right: 20px;
+    border-radius: 99px;
+    padding: 7px 12px;
+    background: #191d34da;
+    color: white;
+    font-size: 0.8rem;
+    font-weight: 650;
+  }
+  .planner-start .travel-composer {
+    position: static;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 4px;
+    padding: 12px;
+    border: 1px solid #c6c2de;
+    border-radius: 16px;
+    background: #fff;
+    box-shadow: 0 4px 16px #3129600b;
+  }
+  .planner-start .travel-composer:focus-within {
+    border-color: #6959c8;
+    box-shadow: 0 0 0 3px #6859c51b;
+  }
+  .planner-start .travel-composer textarea {
+    position: static;
+    width: 100%;
+    min-height: 44px;
+    padding: 5px 4px;
+    resize: none;
+    border: 0;
+    background: white;
+    box-shadow: none;
+    color: var(--ink);
+    font: 500 1rem/1.5 var(--body);
+  }
+  .planner-start .travel-composer button {
+    position: static;
+    align-self: end;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    width: auto;
+    min-height: 44px;
+    height: auto;
+    padding: 9px 15px;
+    background: #47399e;
+    color: white;
+    border: 0;
+    border-radius: 10px;
+    font: 700 0.87rem/1.2 var(--body);
+    box-shadow: none;
+  }
+  .planner-start .travel-composer button:disabled {
+    opacity: 0.72;
+  }
+  .planner-start .planner-unsure,
+  .planner-search-link,
+  .planner-places header button {
+    min-height: 44px;
+    background: transparent;
+    border: 0;
+    box-shadow: none;
+    color: #44388b;
+    font-size: 0.86rem;
+    font-weight: 700;
+    text-decoration: none;
+  }
+  .planner-start .planner-unsure {
+    padding: 0;
+    margin-top: 6px;
+  }
+  .planner-places {
+    margin-top: clamp(24px, 3.3cqi, 46px);
+  }
+  .planner-places header,
+  .planner-place-name {
+    justify-content: space-between;
+  }
+  .planner-places h2 {
+    margin: 0;
+    font: 750 clamp(1.28rem, 2.6cqi, 2rem)/1.15 var(--body);
+    letter-spacing: -0.045em;
+  }
+  .planner-place-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: clamp(10px, 1.5cqi, 22px);
+    margin-top: 16px;
+  }
+  .planner-place-grid button {
+    display: block;
+    width: 100%;
+    padding: 0;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    background: white;
+    text-align: left;
+    color: var(--ink);
+    box-shadow: none;
+  }
+  .planner-place-grid button:hover,
+  .planner-place-grid button:focus-visible {
+    border-color: #8b82c4;
+  }
+  .planner-place-image {
+    position: relative;
+    display: block;
+    aspect-ratio: 1.9;
+    background: #e7e8f0;
+  }
+  .planner-place-image img {
+    object-fit: cover;
+  }
+  .planner-place-name {
+    padding: 12px 15px;
+    font-size: 1rem;
+  }
+  .planner-place-name svg {
+    color: #5c508a;
+  }
+  .planner-search-link {
+    width: fit-content;
+    margin-top: 12px;
+  }
+  @container (max-width:660px) {
+    .planner-intro {
+      grid-template-columns: 1fr;
+      border-radius: 20px;
+    }
+    .planner-postcard {
+      grid-row: 1;
+      min-height: 0;
+      height: clamp(105px, 28cqi, 175px);
+    }
+    .planner-postcard img {
+      object-position: 50% 53%;
+    }
+    .planner-postcard figcaption {
+      bottom: 8px;
+      right: 10px;
+    }
+    .planner-intro-copy {
+      padding: 20px;
+    }
+    .planner-intro h1 {
+      max-width: none;
+      font-size: clamp(2.25rem, 7.6cqi, 3rem);
+      margin: 12px 0 8px;
+    }
+    .planner-intro p {
+      margin-bottom: 14px;
+    }
+    .planner-place-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  .tara-design .journey-chat,
+  .tara-design .journey-chat > header,
+  .tara-design .journey-chat-compose,
+  .tara-design .journey-chat-compose textarea {
+    background: white;
+    color: var(--ink);
+  }
+  .tara-design .journey-chat > header {
+    min-height: 76px;
+  }
+  .tara-design .journey-tara,
+  .tara-design .concierge-panel-head .concierge-avatar,
+  .tara-design .concierge-launcher > span {
+    display: grid;
+    place-items: center;
+    border: 0;
+    border-radius: 13px;
+    background: #eae6ff;
+    color: #4b3bb0;
+    box-shadow: none;
+  }
+  .tara-design .journey-chat-message.user,
+  .tara-design .journey-summary-facts > span,
+  .tara-design .concierge-message.user > div > p {
+    background: #edebfa;
+    color: #2b2548;
+    border-color: #dbd7ed;
+  }
+  .tara-design .journey-chat-options button,
+  .tara-design .journey-chat-suggestions button,
+  .tara-design .concierge-suggestions button {
+    border-radius: 10px;
+    background: white;
+    border: 1px solid var(--border);
+    box-shadow: none;
+    color: #3d3864;
+  }
+  .tara-design .travel-composer:not(.planner-start .travel-composer) {
+    background: white;
+    border-color: #c4c4d6;
+    border-radius: 16px;
+  }
+  .tara-design .travel-composer button[type="submit"],
+  .planning-prompt form button,
+  .tara-design .journey-primary {
+    background: #493aa4;
+    color: white;
+    box-shadow: none;
+  }
+  .tara-design .journey-canvas {
+    background: #f6f7fb;
+  }
+  .tara-design .journey-cover.journal-cover > div {
+    background: linear-gradient(
+      85deg,
+      #191c36 2%,
+      #22223bdd 43%,
+      transparent 100%
+    );
+  }
+  .tara-design .journey-cover.journal-cover .journey-eyebrow {
+    color: #eceafa;
+  }
+  .tara-design .journey-cover h1,
+  .tara-design .journey-chat h2,
+  .tara-design .journey-quote h2 {
+    font-family: var(--body);
+    letter-spacing: -0.045em;
+  }
+  .tara-design:has(.journal-cover) .journey-tabs,
+  .tara-design .journey-tabs {
+    background: white;
+    box-shadow: none;
+    border-color: var(--border);
+  }
+  .tara-design.journey-workspace:has(.journal-cover)
+    .journey-tabs
+    button[aria-selected="true"],
+  .tara-design.journey-workspace:has(.journal-cover)
+    .journey-mobile-switch
+    button.active,
+  .tara-design .journey-mobile-switch button.active {
+    background: #30285c;
+    color: white;
+    border-radius: 10px;
+  }
+  .tara-design .journey-tab-panel,
+  .tara-design .journey-day-overview,
+  .tara-design .journey-extra-grid > article,
+  .tara-design .journey-companion {
+    background: white;
+    color: var(--ink);
+  }
+  .tara-design .journal-stack {
+    --journal-ink: #222238;
+    --journal-blue: #504299;
+    --journal-muted: #50586e;
+    --journal-line: #dfe0e8;
+  }
+  .tara-design .journal-stack .journey-day-content[open] .journal-sheet {
+    background: #232940eb;
+  }
+  .tara-design .journal-stack .journey-activity-icon {
+    background: #eeecfa;
+    color: #51449c;
+  }
+  .tara-design .journal-stack .journey-activity-kind,
+  .tara-design .journey-eyebrow {
+    color: #52478d;
+  }
+  .tara-design.journey-workspace:has(.journal-cover) .journey-mobile-actions {
+    background: #fff;
+    border-color: var(--border);
+  }
+  .tara-design .journey-mobile-actions button:first-child {
+    color: var(--ink);
+    background: #f0eff8;
+  }
+  .tara-design .journey-companion {
+    border-color: var(--border);
+    border-radius: 15px;
+  }
+  .tara-design .tara-trip-summary {
+    background: white;
+    border-color: var(--border);
+    border-radius: 16px;
+    padding: 16px;
+  }
+  .tara-design .tara-trip-summary dl {
+    font-size: 0.87rem;
+  }
+  .tara-design .tara-trip-summary dl > div {
+    padding: 5px 0;
+    border-bottom: 1px solid #eff0f5;
+  }
+  .tara-design .tara-trip-summary dd {
+    font-weight: 700;
+  }
+  .tara-design .tara-budget-bar span:nth-child(4) {
+    background: #6651cd;
+  }
+  .tara-design.concierge-widget .concierge-launcher {
+    background: #2d264c;
+    color: white;
+    box-shadow: 0 5px 22px #211d3933;
+    border-radius: 16px;
+  }
+  .tara-design .concierge-launcher small {
+    color: #e0daff;
+  }
+  .tara-design .concierge-panel {
+    grid-template-rows: auto minmax(0, 1fr) auto auto;
+    background: white;
+    border: 1px solid var(--border);
+    box-shadow: 0 14px 60px #1d203a33;
+  }
+  .tara-design .concierge-panel .concierge-panel-head {
+    background: white;
+    color: var(--ink);
+    border-bottom: 1px solid var(--border);
+  }
+  .tara-design .concierge-panel-head b {
+    font: 750 1.15rem/1.2 var(--body);
+  }
+  .tara-design .concierge-panel-head div span {
+    color: var(--muted);
+  }
+  .tara-design .concierge-panel-head i {
+    display: none;
+  }
+  .tara-design .concierge-panel-head button {
+    background: #f2f2f7;
+    color: var(--ink);
+    width: 44px;
+    height: 44px;
+  }
+  .tara-design .concierge-panel .concierge-thread {
+    background: #fafafd;
+    padding: 18px;
+  }
+  .tara-chat-welcome h2 {
+    font: 750 1.65rem/1.12 var(--body);
+    letter-spacing: -0.045em;
+    margin: 8px 0 18px;
+    color: var(--ink);
+  }
+  .tara-design .concierge-message.assistant > span,
+  .tara-design .concierge-message.user > span {
+    background: #eeebfd;
+    color: #504092;
+  }
+  .tara-design .concierge-message.assistant > div > p {
+    color: #252738;
+    border-color: #e0e1ea;
+    box-shadow: none;
+  }
+  .tara-design .concierge-panel footer {
+    background: white;
+    border-color: var(--border);
+  }
+  .tara-design .concierge-panel footer button,
+  .tara-design .concierge-suggestions button {
+    min-height: 44px;
+  }
+  .tara-design .concierge-composer button[type="submit"] {
+    background: #493aa4;
+  }
+  .planner-search-page {
+    background: #f7f7fb;
+    min-height: 100dvh;
+    color: var(--ink);
+  }
+  .planner-search-page .planner-back {
+    display: inline-block;
+    margin: 20px clamp(16px, 4vw, 70px);
+    padding: 10px;
+    color: var(--tlc-red-dark);
+    font-weight: 700;
+  }
+  .planner-search-page .vacation-designer {
+    padding-top: 8px;
+  }
+  .planning-prompt form {
+    background: white;
+    border-color: #d1cfde;
+    color: var(--ink);
+  }
+  .planning-prompt .planning-starters button {
+    background: #f2effb;
+    color: #443a72;
+    border-color: #d9d4e9;
+  }
+  .planning-loader .planning-loader-kicker {
+    color: #54448f;
+  }
+  @media (max-width: 680px) {
+    .tara-design .journey-topbar {
+      height: 56px;
+      padding-inline: 14px;
+    }
+    .planner-start {
+      padding: 12px 14px 32px;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    :is(.tara-design, .planning-loader, .planning-prompt) *,
+    :is(.tara-design, .planning-loader, .planning-prompt) *::before {
+      scroll-behavior: auto !important;
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+@media screen {
+  .planner-postcard img {
+    object-position: 88% center;
+  }
+  .tara-design .journey-days .journal-stack .journey-day {
+    background: white;
+    box-shadow: none;
+    border: 1px solid var(--border);
+    border-radius: 16px;
+  }
+  .tara-design
+    .journey-days
+    .journal-stack
+    .journey-day-content
+    > summary.journal-summary {
+    background: white;
+    color: var(--ink);
+  }
+  .tara-design .journey-days .journal-stack .journal-summary > .journal-scene {
+    display: grid;
+    grid-template-columns: clamp(65px, 11vw, 145px) minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+    gap: 6px 16px;
+    min-height: 124px;
+    padding: 14px;
+    color: var(--ink);
+    text-align: left;
+  }
+  .tara-design .journey-days .journal-stack .journal-summary .journal-picture {
+    position: relative;
+    inset: auto;
+    z-index: auto;
+    grid-row: 1/3;
+    grid-column: 1;
+    width: 100%;
+    height: 100%;
+    min-height: 90px;
+    border-radius: 10px;
+  }
+  .tara-design .journal-stack .journal-scene::before {
+    display: none;
+  }
+  .tara-design .journal-stack .journey-day-content .journal-sheet {
+    display: grid;
+    gap: 5px;
+    grid-column: 2;
+    grid-row: 2;
+    align-self: center;
+    width: 100%;
+    max-width: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+    backdrop-filter: none;
+  }
+  .tara-design .journal-stack .journal-dateline {
+    grid-column: 2;
+    grid-row: 1;
+    background: none;
+    border: 0;
+    color: #584592;
+    padding: 0;
+    margin: 0;
+    max-width: calc(100% - 42px);
+    backdrop-filter: none;
+    box-shadow: none;
+  }
+  .tara-design .journal-stack .journal-dateline time {
+    border-color: var(--border);
+  }
+  .tara-design .journal-stack .day-card-note .travel-note-button {
+    background: #f4f3fb;
+    border-color: var(--border);
+    color: #51428a;
+    box-shadow: none;
+    backdrop-filter: none;
+  }
+  .tara-design .journal-stack .journey-day-content .journal-story,
+  .tara-design .journal-stack .journey-day-content .journal-caption {
+    margin: 0;
+    padding: 0;
+  }
+  .tara-design .journal-stack .journey-day-content .journal-title {
+    max-width: none;
+    color: var(--ink);
+    text-shadow: none;
+    font: 750 clamp(1rem, 1.8vw, 1.4rem)/1.22 var(--body);
+    letter-spacing: -0.03em;
+  }
+  .tara-design .journal-stack .journal-location,
+  .tara-design .journal-stack .journal-highlights {
+    color: var(--muted);
+  }
+  .tara-design .journal-stack .journey-day-content .journal-caption {
+    color: var(--ink);
+    border: 0;
+    box-shadow: none;
+    background: transparent;
+    backdrop-filter: none;
+  }
+  .tara-design .journal-stack .journal-disclosure {
+    color: var(--tlc-red-dark);
+    border-color: var(--border);
+  }
+  .tara-design .journey-companion > button:first-child {
+    width: 100%;
+    text-align: left;
+    border: 0;
+    color: var(--tlc-red-dark);
+    font-weight: 750;
+  }
+  .tara-design .journey-companion {
+    background: #f6f4ff;
+    padding: 6px 12px;
+  }
+  .tara-design .journey-companion:has(> button[aria-expanded="true"]) {
+    padding: 16px;
+    background: #fff;
+  }
+  .tara-design .journey-mobile-switch {
+    background: #fff;
+  }
+  .tara-design .journey-chat-more,
+  .tara-design .journey-chat-more a {
+    color: var(--muted);
+  }
+  .tara-loader.planning-loader {
+    width: min(100% - 32px, 580px);
+    margin: clamp(24px, 12vh, 120px) auto;
+    padding: clamp(22px, 4vw, 48px);
+    text-align: left;
+    background: #fff;
+    border: 1px solid #ddddea;
+    border-radius: 22px;
+    box-shadow: none;
+    color: #22233a;
+  }
+  .tara-loader .tara-loader-mark {
+    display: grid;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    background: #ece8fc;
+    border-radius: 16px;
+    color: #5541a3;
+    margin-bottom: 18px;
+  }
+  .tara-loader h2 {
+    font: 750 clamp(1.55rem, 4vw, 2.6rem)/1.15 var(--body);
+    letter-spacing: -0.045em;
+    margin: 0;
+    color: #22233a;
+  }
+  .tara-loader p {
+    color: #545d71;
+    line-height: 1.6;
+  }
+  .tara-loader blockquote {
+    padding: 12px 16px;
+    margin: 18px 0;
+    background: #f5f4fb;
+    color: #36364d;
+    border-left: 3px solid #9687cd;
+    overflow-wrap: anywhere;
+  }
+  .tara-loader a {
+    display: inline-flex;
+    gap: 8px;
+    align-items: center;
+    min-height: 44px;
+    color: #4a3994;
+    font-weight: 650;
+  }
+  @media (max-width: 680px) {
+    .tara-design
+      .journey-days
+      .journal-stack
+      .journal-summary
+      > .journal-scene {
+      grid-template-columns: 64px minmax(0, 1fr);
+      gap: 5px 10px;
+      padding: 11px;
+    }
+    .tara-design .journal-stack .journal-caption {
+      flex-wrap: wrap;
+    }
+    .tara-design .journal-stack .journal-disclosure {
+      padding: 0;
+      border: 0;
+    }
+    .tara-design .journal-stack .journal-dateline {
+      max-width: calc(100% - 68px);
+    }
+  }
+}
+@media screen {
+  .tara-design .tara-trip-summary dl:empty {
+    display: none;
+  }
+  .tara-design .tara-trip-summary .tara-available {
+    align-items: center;
+    margin: 8px -4px 0;
+    padding: 8px;
+    background: #f2effc;
+    color: #423486;
+    border: 0;
+    border-radius: 6px;
+  }
+  .tara-design .tara-trip-summary .tara-available dd {
+    font-size: 1.12rem;
+  }
+  .tara-design .tara-trip-summary form fieldset fieldset {
+    border: 0;
+    border-top: 1px solid var(--border);
+    margin: 6px 0 0;
+    padding: 8px 0;
+  }
+  .tara-design .tara-trip-summary form legend {
+    font-size: 0.89rem;
+    font-weight: 750;
+    color: var(--ink);
+  }
+  .tara-design .tara-trip-summary form label {
+    font-size: 0.85rem;
+  }
+  .tara-design
+    .tara-trip-summary
+    form
+    :is(input, select):not([type="checkbox"]) {
+    min-height: 42px;
+    background: white;
+    color: var(--ink);
+    border-color: var(--border);
+  }
+  .tara-design .tara-trip-summary summary {
+    padding: 8px 0;
+    color: var(--tlc-red-dark);
+    font-weight: 650;
+  }
+  .tara-design .journey-days .journey-day-jump button.active,
+  .tara-design .journey-days .journey-day-jump button[aria-pressed="true"] {
+    background: #423787;
+    color: white;
+  }
+  .tara-design .journey-cover .trip-tools-shortcut {
+    background: #26223f;
+    color: white;
+    border: 1px solid #ffffff66;
+    box-shadow: none;
+    backdrop-filter: none;
+  }
+  .tara-design .vacation-search {
+    border: 1px solid var(--border);
+    box-shadow: none;
+    border-radius: 16px;
+  }
+  .tara-design .vacation-search :is(input, select),
+  .tara-design .vacation-chips button {
+    background: #fff;
+    color: var(--ink);
+    border-color: var(--border);
+  }
+  .tara-design .vacation-chips button[aria-pressed="true"],
+  .tara-design .vacation-chips button.active {
+    background: #ece8fb;
+    color: #413587;
+    border-color: #9c92cb;
+  }
+  .tara-design .vacation-search-action button {
+    background: #493aa4;
+    color: #fff;
+    box-shadow: none;
+  }
+}
+
+@media screen {
+  .tara-design .tara-chat-welcome {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    overflow: hidden;
+  }
+  .tara-chat-welcome img {
+    display: block;
+    width: 100%;
+    height: clamp(82px, 14dvh, 128px);
+    object-fit: cover;
+    object-position: 50% 48%;
+  }
+  .tara-design .tara-chat-welcome h2 {
+    padding-inline: 16px;
+    margin: 16px 0 6px;
+  }
+  .tara-chat-welcome p {
+    margin: 0;
+    padding: 0 16px 16px;
+    color: var(--muted);
+    font-size: 0.94rem;
+    line-height: 1.5;
+  }
+  .tara-design .tara-starters {
+    display: grid;
+    gap: 8px;
+    margin: 14px 0;
+  }
+  .tara-design .tara-starters button {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 14px;
+    text-align: left;
+    color: #38314e;
+    font-size: 0.88rem;
+    line-height: 1.4;
+  }
+  .tara-starters button svg {
+    flex: none;
+    color: #67589d;
+  }
+  .glass-home .tara-design.planning-prompt form {
+    background: white;
+    border: 1px solid #d8d5e5;
+    box-shadow: none;
+    backdrop-filter: none;
+  }
+  .glass-home .tara-design.planning-prompt form button {
+    background: #493aa4;
+    color: white;
+    box-shadow: none;
+  }
+  .glass-home .tara-design.planning-prompt form span,
+  .glass-home .tara-design .planning-prompt-label {
+    color: #473a7c;
+  }
+  .glass-home .tara-design.planning-prompt textarea {
+    color: #242335;
+  }
+}
