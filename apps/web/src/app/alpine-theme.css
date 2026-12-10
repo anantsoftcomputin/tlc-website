@@ -1,28 +1,26 @@
 /* Shared screen palette. Documents retain their own print typography and colours. */
 @media screen {
   html:root {
-    --alpine-paper: #eaf1ee;
-    --alpine-panel: #d6e1de;
-    --alpine-night: #192d26;
-    --alpine-rim: inset 0 1px 1px #fff, 0 10px 30px -18px #264b3c65;
-    --font-display: var(--font-body);
-    --display: var(--font-body), system-ui, sans-serif;
-    --ink: #192824;
-    --muted: #4c6258;
-    --border: #c6d5cd;
-    --tlc-wine: #244639;
-    --tlc-wine-deep: #152d25;
-    --tlc-red: #28634f;
-    --tlc-red-dark: #164937;
-    --tlc-ivory: var(--alpine-paper);
-    --tlc-blush: #dce9e2;
-    --surface-gradient: linear-gradient(125deg, #e4eeea, #d5e3dd);
-    --brand-gradient: linear-gradient(120deg, #284b3e, #152921);
+    --alpine-paper: var(--brand-canvas);
+    --alpine-panel: var(--brand-sand);
+    --alpine-night: var(--brand-night);
+    --alpine-rim: 0 8px 24px -18px #36263044;
+    --ink: var(--brand-ink);
+    --muted: var(--brand-secondary);
+    --border: var(--brand-line);
+    --tlc-wine: var(--brand-night);
+    --tlc-wine-deep: var(--brand-ink);
+    --tlc-red: var(--brand-garnet);
+    --tlc-red-dark: var(--brand-garnet-deep);
+    --tlc-ivory: var(--brand-canvas);
+    --tlc-blush: var(--brand-blush);
+    --surface-gradient: linear-gradient(125deg, var(--brand-canvas), var(--brand-sand));
+    --brand-gradient: linear-gradient(120deg, var(--brand-garnet), var(--brand-garnet-deep));
     --travel-ink: var(--ink);
     --travel-muted: var(--muted);
     --travel-accent: var(--tlc-red);
-    --travel-border: #c4d6cb;
-    --travel-glass: #f1f6f2e8;
+    --travel-border: var(--brand-line);
+    --travel-glass: #faf7f4e8;
     --travel-shadow: var(--alpine-rim);
   }
   body {
@@ -30,35 +28,35 @@
     color: var(--ink);
   }
   ::selection {
-    background: #b6e5cc;
-    color: #132b20;
+    background: var(--brand-pale-rose);
+    color: var(--brand-night);
   }
   :is(a, button, input, textarea, select, summary):focus-visible {
-    outline-color: #368673;
+    outline-color: var(--brand-garnet);
   }
   .market-announcement {
-    background: #20372d;
+    background: var(--brand-ink);
   }
   .market-announcement svg {
-    color: #b5e3c9;
+    color: var(--brand-pale-rose);
   }
   .site-header.market-header {
-    background: #e7efebf5;
-    border-color: #c4d5cd;
+    background: #f2e9ddf5;
+    border-color: var(--brand-line);
   }
   .market-header .market-nav {
     gap: clamp(3px, 0.5vw, 9px);
   }
   .market-header .market-nav a,
   .market-search-link {
-    color: #1b3026;
+    color: var(--brand-ink);
     padding: 9px clamp(7px, 0.85vw, 16px);
     border-radius: 999px;
-    background: #d6e1da;
+    background: var(--brand-line);
   }
   .market-header .market-nav a:is(:hover, .active) {
-    background: #bed1c5;
-    color: #152f21;
+    background: var(--brand-line);
+    color: var(--brand-night);
   }
   .market-header .market-nav a::after {
     display: none;
@@ -68,11 +66,11 @@
     border-radius: 999px;
   }
   .market-header .menu-button {
-    background: #d4e1d9;
-    color: #173427;
+    background: var(--brand-line);
+    color: var(--brand-night);
   }
   .market-header .market-mobile-menu {
-    background: #edf4ef;
+    background: var(--brand-blush);
   }
   .market-listing-page,
   .market-destinations-page,
@@ -94,7 +92,7 @@
     border-radius: clamp(18px, 3vw, 40px);
   }
   .market-destinations-hero::after {
-    background: linear-gradient(0deg, #102a22b8, #183b305c);
+    background: linear-gradient(0deg, #362630b8, #3626305c);
   }
   :is(
       .page-shell,
@@ -115,7 +113,7 @@
   .page-shell h1 em,
   .editorial-page h1 em {
     font-style: normal;
-    color: #346b55;
+    color: var(--brand-garnet-deep);
   }
   .market-trip-card,
   .market-result-card,
@@ -129,10 +127,10 @@
   }
   .market-assurance,
   .market-footer {
-    background: #1b3028;
+    background: var(--brand-ink);
   }
   .market-assurance .market-section-head.light > div > span {
-    color: #b7edce;
+    color: var(--brand-pale-rose);
   }
   .concierge-widget .concierge-launcher,
   .concierge-panel .concierge-panel-head,
@@ -143,11 +141,11 @@
     color: white;
   }
   .concierge-panel .concierge-thread {
-    background: #eff4f0;
+    background: var(--brand-canvas);
   }
   .concierge-panel .concierge-disclosure {
-    background: #e3eee7;
-    color: #3c5649;
+    background: var(--brand-blush);
+    color: var(--brand-secondary);
   }
   .concierge-panel .concierge-composer button[type="submit"] {
     background: var(--alpine-night);
@@ -162,35 +160,35 @@
   .journey-topbar,
   .client-topbar,
   .admin-shell .admin-topbar {
-    background: #e6efe8f2;
+    background: #f2e9ddf2;
     border-color: var(--border);
   }
   .journey-workspace .journey-tabs {
-    background: #d9e5dd;
+    background: var(--brand-sand);
   }
   .journey-workspace .journey-tabs button[aria-selected="true"] {
-    background: #233e31;
+    background: var(--brand-ink);
     color: white;
     border-radius: 99px;
   }
   .journey-workspace .journey-tab-panel,
   .journey-day-overview,
   .journey-extra-grid > article {
-    background: #f4f8f4;
+    background: var(--brand-canvas);
     color: var(--ink);
   }
   .journal-stack {
-    --journal-ink: #1e3629;
-    --journal-blue: #285943;
-    --journal-muted: #435d4e;
-    --journal-line: #c7d8cd;
+    --journal-ink: var(--brand-ink);
+    --journal-blue: var(--brand-garnet-deep);
+    --journal-muted: var(--brand-secondary);
+    --journal-line: var(--brand-line);
   }
   .journal-stack .journey-activity-icon {
-    background: #deebe2;
-    color: #264f3c;
+    background: var(--brand-blush);
+    color: var(--brand-garnet-deep);
   }
   .journal-stack .journey-activity-kind {
-    color: #496252;
+    color: var(--brand-secondary);
   }
   .journal-stack .journal-title {
     font-family: var(--body);
@@ -198,33 +196,33 @@
   }
   .admin-shell {
     --admin-ink: var(--ink);
-    --admin-soft: #e8efea;
+    --admin-soft: var(--brand-canvas);
     --admin-line: var(--border);
-    --admin-accent: #2d654e;
-    --admin-accent-deep: #1f4836;
+    --admin-accent: var(--brand-garnet-deep);
+    --admin-accent-deep: var(--brand-night);
   }
   .admin-shell .admin-sidebar {
-    background: #193127;
+    background: var(--brand-ink);
   }
   .admin-shell .admin-sidebar nav a.active {
-    background: #d4e8da;
-    color: #153326;
+    background: var(--brand-blush);
+    color: var(--brand-night);
   }
   .client-topbar nav a,
   .workspace-hero-aside a {
     border-radius: 100px;
   }
   .mobile-bottom-nav .travel-site-dock {
-    background: #20382ff2;
-    border-color: #a7c0b3;
+    background: #29242cf2;
+    border-color: var(--brand-rose);
     box-shadow:
-      0 6px 24px #10271c38,
+      0 6px 24px #36263038,
       inset 0 1px 1px #ffffff70;
   }
   .travel-site-dock > a[aria-current="page"],
   .travel-site-dock > a.active:not(.primary) {
-    background: #ccdfd1;
-    color: #163627;
+    background: var(--brand-line);
+    color: var(--brand-night);
   }
 }
 @media screen {
@@ -246,31 +244,31 @@
   .concierge-widget .concierge-launcher > span,
   .journey-tara,
   .notebook-symbol {
-    background: #d2e9db;
-    color: #20513b;
+    background: var(--brand-pale-rose);
+    color: var(--brand-garnet-deep);
   }
   .journey-workspace {
     --journey-ink: var(--ink);
     --journey-muted: var(--muted);
     --journey-line: var(--border);
-    --journey-red: #275c47;
+    --journey-red: var(--brand-garnet-deep);
   }
   .journey-workspace .journey-chat,
   .journey-workspace .journey-chat-compose textarea {
-    background: #f5f8f5;
+    background: var(--brand-canvas);
   }
   .journey-chat > header,
   .journey-workspace .journey-chat-message.user,
   .journey-workspace .journey-summary-facts > span {
-    background: #dfeae3;
+    background: var(--brand-sand);
     border-color: var(--border);
-    color: #253b30;
+    color: var(--brand-ink);
   }
   .journey-chat-suggestions button,
   .notebook-card,
   .travel-note-sheet {
-    background: #f7faf7;
-    border-color: #cad9d0;
+    background: var(--brand-canvas);
+    border-color: var(--brand-line);
   }
   .journey-empty h1 {
     color: var(--ink);
@@ -278,35 +276,35 @@
   }
   .journey-empty h1 em,
   .journey-eyebrow {
-    color: #37674f;
+    color: var(--brand-garnet-deep);
   }
   .journey-workspace .journal-cover > div {
-    background: linear-gradient(95deg, #15372b 5%, #1e4233ee 46%, #223b3522);
+    background: linear-gradient(95deg, var(--brand-night) 5%, #362630ee 46%, #29242c22);
   }
   .journey-workspace .journal-cover .journey-eyebrow {
-    color: #c5ecd6;
+    color: var(--brand-pale-rose);
   }
   .journey-workspace:has(.journal-cover) .journey-tabs {
-    background: #e0ebe4;
+    background: var(--brand-sand);
     border-color: var(--border);
   }
   .journey-workspace:has(.journal-cover)
     .journey-tabs
     button[aria-selected="true"] {
-    background: #234735;
+    background: var(--brand-ink);
     color: white;
     border-radius: 16px;
     border-color: transparent;
   }
   .journey-workspace:has(.journal-cover) .journey-mobile-switch button.active,
   .journey-workspace:has(.journal-cover) .journey-mobile-actions {
-    background: #223d30;
+    background: var(--brand-ink);
   }
   .journal-stack .journey-day-content[open] .journal-sheet {
-    background: linear-gradient(140deg, #e4fff52c, transparent 55%), #153b2fc9;
+    background: linear-gradient(140deg, #f6e9e92c, transparent 55%), #362630c9;
   }
   .workspace-kicker {
-    color: #365e49 !important;
+    color: var(--brand-garnet-deep) !important;
   }
   .workspace-hero h1,
   .workspace-hero p {
@@ -316,15 +314,15 @@
 @media screen and (prefers-reduced-transparency: reduce) {
   .journal-stack .journey-day-content[open] .journal-sheet,
   .home-place-pin {
-    background: #193a2b;
+    background: var(--brand-night);
   }
 }
 @media screen {
   .market-footer-confidence small {
-    color: #4a6054;
+    color: var(--brand-secondary);
   }
   .market-footer-confidence svg {
-    color: #32624a;
+    color: var(--brand-garnet-deep);
   }
   .market-footer-confidence > a {
     color: #fff;
@@ -333,15 +331,15 @@
 }
 @media screen {
   .client-hero .client-hero-compass {
-    color: #68937c;
+    color: var(--brand-secondary);
   }
   .client-topbar .client-wordmark {
-    color: #23503c;
+    color: var(--brand-garnet-deep);
   }
   .client-topbar nav,
   .client-topbar > div,
   .client-topbar button {
-    color: #405d4d;
+    color: var(--brand-secondary);
   }
 }
 
@@ -360,12 +358,12 @@
   overflow-wrap: anywhere;
 }
 .admin-main .admin-page-head { align-items: center; gap: 12px 20px; }
-.admin-main .admin-page-head .eyebrow { margin: 0 0 5px; font-size: .73rem; color: #446351; }
+.admin-main .admin-page-head .eyebrow { margin: 0 0 5px; font-size: .73rem; color: var(--brand-secondary); }
 .admin-main .admin-page-head h1 + p { margin: 6px 0 0; font-size: .94rem; color: var(--muted); }
 .admin-workspace { position: relative; }
 .admin-navigation-status {
   position: absolute; top: 5px; left: 50%; transform: translateX(-50%); z-index: 60;
-  padding: 5px 13px; border-radius: 99px; background: #193b2a; color: #fff;
+  padding: 5px 13px; border-radius: 99px; background: var(--brand-night); color: #fff;
   font: 650 .8rem/1.4 var(--body); pointer-events: none;
 }
 .staff-communications { max-width: 76rem; margin-inline: auto; }
@@ -375,65 +373,91 @@
 .staff-threads ul { margin: 12px 0 0; padding: 0; list-style: none; }
 .staff-threads li + li { border-top: 1px solid var(--border); }
 .staff-threads li a { display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 8px; border-radius: 8px; }
-.staff-threads li a:hover, .staff-threads li a:focus-visible { background: #edf4ef; }
+.staff-threads li a:hover, .staff-threads li a:focus-visible { background: var(--brand-blush); }
 .staff-threads li span { flex: 1; min-width: 0; display: grid; gap: 3px; overflow-wrap: anywhere; }
 .staff-threads small { color: var(--muted); text-transform: capitalize; }
-.staff-threads svg { width: 18px; flex: none; color: #39634b; }
-.admin-sidebar nav section > p { color: #bad0c3; }
-.admin-command-trigger, .admin-profile button > span { background: #eef4ef; color: #345242; }
+.staff-threads svg { width: 18px; flex: none; color: var(--brand-garnet-deep); }
+.admin-sidebar nav section > p { color: var(--brand-line); }
+.admin-command-trigger, .admin-profile button > span { background: var(--brand-canvas); color: var(--brand-garnet-deep); }
 
-/* Keep action surfaces consistent while each component owns its layout and hit area. */
 @media screen {
-  :root :is(
-    button:not(.admin-mobile-scrim, .concierge-launcher), [role="button"], input:is([type="button"], [type="submit"], [type="reset"]),
-    a.button, a.icon-link, a.journey-register-link, a.notebook-account-link, a.journey-primary, a.mobile-customise-trigger, a.market-plan-button,
-    a.market-filter-help, a.market-search-link, a.admin-alert-shortcut, a.trip-tools-shortcut,
-    .market-header .market-nav a, .market-card-footer a, .market-footer-confidence > a,
-    .workspace-hero-aside a, .admin-welcome-actions a:first-child, .mobile-nav-dock > a.primary .mobile-nav-icon
-  ):not(:where(.tara-design *, .planning-prompt *, .planning-loader *)) {
-    --glass-tint: 202 223 212;
-    --glass-ink: #16382a;
-    --glass-edge: #759686;
-    background: linear-gradient(145deg, rgb(251 255 253 / 89%), rgb(var(--glass-tint) / 67%) 53%, rgb(var(--glass-tint) / 82%));
-    color: var(--glass-ink);
-    border-color: var(--glass-edge);
-    box-shadow: inset 0 0 0 1px rgb(77 111 92 / 24%), inset 0 2px 1px #ffffffdb, 0 2px 7px #183c2a15;
-    -webkit-backdrop-filter: blur(14px) saturate(145%);
-    backdrop-filter: blur(14px) saturate(145%);
-
-    &:is(.primary, .button-gold, .button-dark, .market-plan-button, .admin-quick-trigger, [type="submit"]),
-    &.journey-primary, .market-card-footer & {
-      --glass-tint: 152 204 175;
-    }
-    &:is(.active, .selected, [aria-current="page"], [aria-selected="true"], [aria-pressed="true"]) {
-      --glass-tint: 130 193 157;
-      box-shadow: inset 0 0 0 2px #417759, inset 0 2px 1px white;
-    }
-    &:is(.danger, [data-variant="destructive"], :has(> .lucide-trash-2)) {
-      --glass-tint: 239 188 190;
-      --glass-ink: #721b28;
-      --glass-edge: #ad747c;
-    }
-    @media (hover: hover) {
-      &:hover:not(:disabled, [aria-disabled="true"]) {
-        background-color: rgb(var(--glass-tint) / 55%);
-      }
-    }
-    &:active:not(:disabled, [aria-disabled="true"]) {
-      box-shadow: inset 0 2px 4px #214c3340;
-    }
-    &:focus-visible { outline: 2px solid #28684b; outline-offset: 2px; }
-    &:is(:disabled, [aria-disabled="true"]) { opacity: .55; }
-    @media (prefers-reduced-transparency: reduce) {
-      & {
-        background: rgb(var(--glass-tint));
-        -webkit-backdrop-filter: none;
-        backdrop-filter: none;
-      }
-    }
-    @media (forced-colors: active) {
-      & { border: 1px solid ButtonText; }
-      &:is(.active, [aria-pressed="true"], [aria-selected="true"]) { border-color: Highlight; }
-    }
+  .site-header.market-header { background: var(--brand-surface); }
+  .market-header .market-nav a { background: transparent; color: var(--brand-ink); }
+  .market-header .market-nav a:is(:hover, .active) { background: var(--brand-blush); color: var(--brand-garnet-deep); }
+  .market-header .market-plan-button, .market-search > button,
+  .trip-filter-form .button-gold, .market-card-footer a.button {
+    background: var(--brand-garnet); color: white; box-shadow: none;
   }
+  .market-search-band h1, .market-section-head h2 {
+    font: 580 clamp(2rem, 4vw, 3.6rem)/1.08 var(--display);
+    letter-spacing: -.045em;
+  }
+  .market-search.is-compact { border: 1px solid var(--brand-line); border-radius: 16px; box-shadow: none; }
+  .market-search input { min-width: 0; }
+  .result-refinements { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 16px; }
+  .result-refinements a {
+    display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; min-height: 44px;
+    background: var(--brand-blush); color: var(--brand-garnet-deep); border: 1px solid var(--brand-line);
+    border-radius: 99px; font: 650 .875rem/1.25 var(--body); text-decoration: none;
+  }
+  .trip-filter-form select { min-height: 44px; }
+  .market-card-footer, .tara-trip-summary { font-variant-numeric: tabular-nums; }
+  :is(a,button,input,textarea,select,summary):focus-visible { outline: 3px solid var(--brand-garnet); outline-offset: 2px; }
+}
+@media screen and (max-width: 700px) {
+  html:has(.mobile-bottom-nav) { scroll-padding-bottom: calc(82px + env(safe-area-inset-bottom)); }
+  body:has(.mobile-bottom-nav) { padding-bottom: calc(72px + env(safe-area-inset-bottom)); }
+  .mobile-bottom-nav:has(.travel-site-dock) {
+    inset: auto 0 0; border: 0; border-top: 1px solid var(--brand-line);
+    padding: 4px max(8px,env(safe-area-inset-right)) max(4px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left));
+    background: var(--brand-surface); border-radius: 0; box-shadow: 0 -4px 20px #3626300b; backdrop-filter: none;
+  }
+  .mobile-bottom-nav .travel-site-dock {
+    width: 100%; height: auto; display: grid; grid-template-columns: repeat(4,minmax(0,1fr));
+    background: transparent; border: 0; border-radius: 0; box-shadow: none; padding: 0; gap: 4px;
+  }
+  .travel-site-dock > :is(a,button) {
+    display: grid; justify-items: center; align-content: center; gap: 2px; min-height: 50px;
+    background: transparent; color: var(--brand-secondary); border: 0; border-radius: 12px; font: 650 .72rem/1.3 var(--body);
+  }
+  .travel-site-dock > a[aria-current="page"], .travel-site-dock > a.active:not(.primary) {
+    background: var(--brand-blush); color: var(--brand-garnet-deep); box-shadow: none;
+  }
+  .mobile-bottom-nav[inert] { display: none; }
+  .market-listing-page .market-search.is-compact { min-height: 56px; grid-template-columns: minmax(0,1fr) auto; }
+  .market-search .search-field:has(input[name="q"]) { display: flex; min-width: 0; min-height: 54px; }
+  .market-search .search-field input, .trip-filter-form select { font-size: 16px; }
+  .market-results-list .market-trip-card.is-horizontal .trip-card-image { height: clamp(126px,40vw,192px); }
+}
+@media screen and (min-width: 701px) {
+  .travel-site-dock #mobile-tara-trigger { display: none; }
+}
+@media screen and (prefers-reduced-motion: no-preference) {
+  .travel-site-dock > *, .result-refinements a, .market-header .market-nav a { transition: background-color 160ms ease-out,color 160ms ease-out; }
+  .travel-site-dock > :active .mobile-nav-icon { transform: scale(.94); }
+  .travel-site-dock .mobile-nav-icon { transition: transform 120ms ease-out; }
+  @keyframes tlc-filter-open { from { opacity: .5; transform: translateY(-4px); } }
+}
+@media screen and (max-width: 700px) {
+  .market-results-layout { gap: 12px; }
+  .market-listing-page .market-breadcrumb { margin-block: 12px; }
+  .market-results > header { margin-bottom: 12px; }
+}
+.mobile-tour-filters { display: none; }
+@media screen and (max-width: 1000px) {
+  .mobile-tour-filters { display: block; }
+  .mobile-tour-filters summary {
+    display: flex; align-items: center; gap: 8px; width: fit-content; min-height: 44px;
+    padding: 8px 14px; border: 1px solid var(--brand-line); border-radius: 99px;
+    background: var(--brand-blush); color: var(--brand-garnet-deep); cursor: pointer;
+    font: 650 .875rem/1.25 var(--body);
+  }
+  .mobile-tour-filters summary::-webkit-details-marker { display: none; }
+  .mobile-tour-filters summary svg { width: 18px; }
+  .mobile-tour-filters[open] .trip-filter-form {
+    padding: 16px; margin-top: 8px; border: 1px solid var(--brand-line); border-radius: 16px; background: white;
+  }
+}
+@media screen and (prefers-reduced-motion: no-preference) {
+  .mobile-tour-filters[open] .trip-filter-form { animation: tlc-filter-open 160ms ease-out; }
 }

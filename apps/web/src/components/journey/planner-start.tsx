@@ -17,6 +17,7 @@ export function PlannerStart({
   text,
   onChange,
   onSend,
+  onVoiceSend,
   disabled,
   firstVisit,
   connecting,
@@ -25,6 +26,7 @@ export function PlannerStart({
   text: string;
   onChange: (value: string) => void;
   onSend: (value: string) => void;
+  onVoiceSend: (value: string) => void;
   disabled: boolean;
   firstVisit: boolean;
   connecting: boolean;
@@ -64,6 +66,7 @@ export function PlannerStart({
               value={text}
               onChange={onChange}
               onSend={onSend}
+              onVoiceSend={onVoiceSend}
               disabled={disabled}
               placeholder="A week in Thailand with my family…"
               sendLabel="Send message to Tara"

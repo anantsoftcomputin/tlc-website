@@ -14,7 +14,6 @@ import "./tara-design.css";
 import { TravelNotebookProvider } from "@/components/notes/travel-notebook";
 import { TravelPwa } from "@/components/travel-pwa";
 import { FirebaseAnalytics } from "@/components/firebase-analytics";
-import { MobileBottomNav } from "@/components/mobile-bottom-nav";
 import { SiteChrome } from "@/components/site-chrome";
 import { ConciergeChat } from "@/components/concierge/concierge-chat";
 
@@ -30,7 +29,7 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
-  themeColor: "#d6e1de",
+  themeColor: "#faf7f4",
 };
 
 export const metadata: Metadata = {
@@ -68,7 +67,6 @@ export default function RootLayout({
         <TravelNotebookProvider>
           <SiteChrome>{children}</SiteChrome>
           <ConciergeChat />
-          <MobileBottomNav />
         </TravelNotebookProvider>
       </body>
     </html>

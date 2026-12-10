@@ -12,6 +12,7 @@ export function SearchConsole({
 }) {
   return (
     <form
+      role="search"
       action="/trips"
       className={`search-console market-search ${compact ? "is-compact" : ""}`}
     >
@@ -24,9 +25,11 @@ export function SearchConsole({
         <span>
           <b>Where?</b>
           <input
+            type="search"
+            enterKeyHint="search"
             name="q"
             defaultValue={initial.q || ""}
-            placeholder="Search destinations or tours"
+            placeholder="Destination or tour"
           />
         </span>
       </label>
@@ -58,7 +61,7 @@ export function SearchConsole({
           </select>
         </span>
       </label>
-      <button type="submit">
+      <button type="submit" aria-label="Search tours">
         <Search />
         <span>Search</span>
       </button>

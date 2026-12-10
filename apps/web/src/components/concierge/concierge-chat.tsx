@@ -2,6 +2,7 @@
 import { flushTravelNotes } from "@/components/notes/travel-notebook";
 import { publicRequestHeaders } from "@/lib/firebase/client";
 
+import { MobileBottomNav } from "../mobile-bottom-nav";
 import Image from "next/image";
 import { useRouter, usePathname } from "next/navigation";
 import {
@@ -20,6 +21,8 @@ import { useEffect, useRef, useState } from "react";
 import { ConciergeCards } from "./concierge-cards";
 import { ConciergeHandover } from "./concierge-handover";
 import type { ConciergeResponse, DisplayMessage } from "./concierge-types";
+import { useVoiceTurn } from "../journey/voice-turn";
+import { QuestionAnswers } from "../journey/question-answers";
 import { TravelComposer } from "../journey/travel-composer";
 import { HolidaySummary } from "./holiday-summary";
 import type { HolidayDiscovery, JourneyBrief } from "@tlc/shared";
@@ -45,12 +48,14 @@ export function ConciergeChat({
   const launcher = useRef<HTMLButtonElement>(null);
   const restoreLauncherFocus = useRef(false);
   const [open, setOpen] = useState(embedded);
+  const voiceTurn = useVoiceTurn(open);
+  const replyField = useRef<HTMLTextAreaElement>(null);
   const [sessionId, setSessionId] = useState("");
   const [sessionAttempt, setSessionAttempt] = useState(0);
   const [tripContext, setTripContext] = useState<Partial<JourneyBrief>>();
   const [discovery, setDiscovery] = useState<HolidayDiscovery>();
   const [discoveryRevision, setDiscoveryRevision] = useState(0);
-  const [mobile, setMobile] = useState(false);
+  const [mobile, setMobile] = useState<boolean | null>(null);
   const [messages, setMessages] = useState<DisplayMessage[]>([greeting]);
   const [suggestions, setSuggestions] = useState(starterPrompts);
   const [handover, setHandover] = useState(false);
@@ -80,14 +85,33 @@ export function ConciergeChat({
       panelRef.current?.querySelector<HTMLButtonElement>("button")?.focus();
     } else if (restoreLauncherFocus.current) {
       restoreLauncherFocus.current = false;
-      launcher.current?.focus();
+      const frame = requestAnimationFrame(() => {
+        const trigger =
+          launcher.current ?? document.getElementById("mobile-tara-trigger");
+        trigger?.focus({ preventScroll: true });
+      });
+      return () => cancelAnimationFrame(frame);
     }
   }, [open, embedded]);
   useEffect(() => {
     if (!open || embedded || !mobile) return;
     const previous = document.body.style.overflow;
     document.body.style.overflow = "hidden";
+    const viewport = window.visualViewport;
+    const panel = panelRef.current;
+    const resize = () => {
+      if (!viewport || !panel) return;
+      panel.style.setProperty("--tara-height", viewport.height + "px");
+      panel.style.setProperty("--tara-top", viewport.offsetTop + "px");
+    };
+    resize();
+    viewport?.addEventListener("resize", resize);
+    viewport?.addEventListener("scroll", resize);
     return () => {
+      viewport?.removeEventListener("resize", resize);
+      viewport?.removeEventListener("scroll", resize);
+      panel?.style.removeProperty("--tara-top");
+      panel?.style.removeProperty("--tara-height");
       document.body.style.overflow = previous;
     };
   }, [open, embedded, mobile]);
@@ -265,7 +289,13 @@ export function ConciergeChat({
           history: prior
             .filter((item) => item.id !== "welcome")
             .slice(-12)
-            .map(({ role, content }) => ({ role, content })),
+            .map(({ role, content, question }) => ({
+              role,
+              content:
+                question && !content.includes(question)
+                  ? content + " " + question
+                  : content,
+            })),
         }),
       });
       const payload = (await response.json()) as ConciergeResponse & {
@@ -282,6 +312,9 @@ export function ConciergeChat({
           id: responseId,
           role: "assistant",
           content: payload.message,
+          question: payload.followUpQuestions.find((item) =>
+            item.endsWith("?"),
+          ),
           cards: payload.cards,
           preferenceUpdates: payload.preferenceUpdates,
         },
@@ -293,6 +326,12 @@ export function ConciergeChat({
         setDiscoveryRevision(payload.discoveryRevision ?? 0);
       }
       setHandover(payload.handover.required);
+      return [
+        payload.message,
+        payload.followUpQuestions.find((item) => item.endsWith("?")),
+      ]
+        .filter(Boolean)
+        .join(" ");
     } catch (reason) {
       setDraft(message);
       setError(reason instanceof Error ? reason.message : "Please try again.");
@@ -349,7 +388,13 @@ export function ConciergeChat({
   function buildItinerary(prompt?: string, experiences = false) {
     const transcript = messages
       .filter((message) => message.id !== "welcome")
-      .map(({ role, content }) => ({ role, content }));
+      .map(({ role, content, question }) => ({
+        role,
+        content:
+          question && !content.includes(question)
+            ? content + " " + question
+            : content,
+      }));
     for (const item of messages.filter((message) =>
       confirmedMessages.includes(message.id),
     )) {
@@ -391,11 +436,11 @@ export function ConciergeChat({
     ),
   ].slice(0, 10);
 
-  return (
+  const widget = (
     <div
       className={`concierge-widget tara-design ${embedded ? "is-embedded" : ""} ${open ? "is-open" : ""}`}
     >
-      {!open && (
+      {!open && mobile === false && (
         <button
           ref={launcher}
           className="concierge-launcher"
@@ -414,7 +459,7 @@ export function ConciergeChat({
           className="concierge-panel"
           ref={panelRef}
           role={embedded ? "region" : "dialog"}
-          aria-modal={embedded ? undefined : mobile}
+          aria-modal={embedded ? undefined : Boolean(mobile)}
           aria-label="TLC AI travel assistant"
           onKeyDown={(event) => {
             if (!mobile || embedded || event.key !== "Tab") return;
@@ -586,9 +631,13 @@ export function ConciergeChat({
               >
                 {suggestions.map((suggestion) =>
                   suggestion.trim().endsWith("?") ? (
-                    <p className="concierge-question" key={suggestion}>
-                      {suggestion}
-                    </p>
+                    <QuestionAnswers
+                      key={suggestion}
+                      question={suggestion}
+                      disabled={!sessionId || busy}
+                      answer={(value) => void send(value)}
+                      write={() => replyField.current?.focus()}
+                    />
                   ) : (
                     <button
                       key={suggestion}
@@ -638,6 +687,8 @@ export function ConciergeChat({
           </div>
           <TravelComposer
             className="concierge-composer"
+            textareaRef={replyField}
+            onVoiceSend={(value) => void voiceTurn(() => send(value))}
             value={draft}
             onChange={setDraft}
             onSend={(value) => void send(value)}
@@ -688,5 +739,17 @@ export function ConciergeChat({
         </section>
       )}
     </div>
+  );
+  return (
+    <>
+      {widget}
+      {!embedded && (
+        <MobileBottomNav
+          taraReady={mobile !== null}
+          taraOpen={open && mobile === true}
+          onOpenTara={() => setOpen(true)}
+        />
+      )}
+    </>
   );
 }

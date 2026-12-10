@@ -4,7 +4,11 @@ import { SearchConsole } from "@/components/search-console";
 import { TripFilters } from "@/components/trip-filters";
 import { TripCard } from "@/components/trip-card";
 import { getPublicTrips } from "@/lib/public-content";
-import { searchTrips, type TripSearch } from "@/lib/travel/trip-search";
+import {
+  searchTrips,
+  tripDurations,
+  type TripSearch,
+} from "@/lib/travel/trip-search";
 export const metadata: Metadata = {
   title: "Tours & holiday packages",
   description:
@@ -26,6 +30,9 @@ export default async function TripsPage({
   const trips = await getPublicTrips();
   const styles = [...new Set(trips.flatMap((trip) => trip.styles))].sort();
   const list = searchTrips(trips, params);
+  const refinements = Object.entries(params).filter(
+    ([key, value]) => key !== "q" && value,
+  );
   return (
     <div className="market-listing-page">
       <section className="market-search-band">
@@ -53,10 +60,12 @@ export default async function TripsPage({
           ].sort()}
           styles={styles}
         />
-        <main className="market-results">
+        <div className="market-results">
           <header>
-            <div>
-              <h2>{list.length} tours found</h2>
+            <div role="status">
+              <h2>
+                {list.length} {list.length === 1 ? "tour" : "tours"} found
+              </h2>
               <p>
                 {params.q
                   ? `Matching “${params.q}”`
@@ -64,6 +73,35 @@ export default async function TripsPage({
               </p>
             </div>
           </header>
+          {refinements.length > 0 && (
+            <nav className="result-refinements" aria-label="Applied filters">
+              {refinements.map(([key, value]) => {
+                const next = new URLSearchParams(
+                  Object.entries(params).filter(
+                    ([name, val]) => name !== key && val,
+                  ),
+                );
+                const label =
+                  key === "duration"
+                    ? (tripDurations.find((item) => item.value === value)
+                        ?.label ?? value)
+                    : key === "sort"
+                      ? value === "duration"
+                        ? "Shortest first"
+                        : "Destination order"
+                      : value;
+                return (
+                  <Link
+                    key={key}
+                    href={next.size ? `/trips?${next}` : "/trips"}
+                    aria-label={`Remove ${label}`}
+                  >
+                    {label} <span aria-hidden="true">×</span>
+                  </Link>
+                );
+              })}
+            </nav>
+          )}
           {list.length ? (
             <div className="market-results-list">
               {list.map((trip) => (
@@ -82,7 +120,7 @@ export default async function TripsPage({
               </Link>
             </div>
           )}
-        </main>
+        </div>
       </section>
     </div>
   );

@@ -121,11 +121,11 @@ try {
     "Gap Bali",
   );
   assert.equal(
-    await page.locator('.trip-filter-form select[name="style"]').inputValue(),
+    await page.locator('#tour-filters .trip-filter-form select[name="style"]').inputValue(),
     "honeymoon",
   );
   await page
-    .locator('.trip-filter-form select[name="duration"]')
+    .locator('#tour-filters .trip-filter-form select[name="duration"]')
     .selectOption("short");
   await page.getByRole("button", { name: "Apply filters" }).click();
   await page.waitForURL(/duration=short/);
@@ -141,12 +141,19 @@ try {
     days.map(parseFloat).sort((a, b) => a - b),
   );
   await page.setViewportSize({ width: 390, height: 844 });
-  const toggle = page.locator(".market-mobile-filter button");
+  const mobileFilters = page.locator(".mobile-tour-filters");
+  const toggle = mobileFilters.locator("summary");
   await toggle.click();
-  assert.equal(await toggle.getAttribute("aria-expanded"), "true");
-  assert.equal(await page.locator("#tour-filters").isVisible(), true);
-  await page.getByRole("button", { name: "Hide filters" }).click();
-  assert.equal(await page.locator("#tour-filters").isVisible(), false);
+  assert.equal(await mobileFilters.locator("form").isVisible(), true);
+  await toggle.click();
+  assert.equal(await mobileFilters.locator("form").isVisible(), false);
+  const taraTrigger = page.getByRole("button", { name: "Open TLC AI travel assistant" });
+  await taraTrigger.click();
+  const dialog = page.getByRole("dialog", { name: "TLC AI travel assistant" });
+  await dialog.waitFor();
+  await page.keyboard.press("Escape");
+  await dialog.waitFor({ state: "hidden" });
+  await page.waitForFunction(() => document.activeElement?.id === "mobile-tara-trigger");
   assert.equal(
     await page.evaluate(
       () => document.documentElement.scrollWidth <= window.innerWidth,

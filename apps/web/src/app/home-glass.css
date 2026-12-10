@@ -5,10 +5,10 @@
   display: block;
   min-height: 0;
   margin: 8px clamp(8px, 1.6vw, 28px) 0;
-  background: #d1ddda;
-  border: clamp(3px, 0.5vw, 8px) solid #f7faf8;
+  background: var(--brand-sand);
+  border: clamp(3px, 0.5vw, 8px) solid var(--brand-canvas);
   border-radius: clamp(22px, 3vw, 48px);
-  box-shadow: 0 0 0 1px #bacdc6;
+  box-shadow: 0 0 0 1px var(--brand-line);
 }
 .home-photo-mask {
   position: absolute;
@@ -34,16 +34,16 @@
   color: var(--ink);
   max-width: 11ch;
   margin: 0;
-  font: 800 clamp(3.4rem, 5.8vw, 6rem)/0.99 var(--body);
+  font: 560 clamp(3.2rem, 5.5vw, 5.8rem)/1.02 var(--display);
   letter-spacing: -0.068em;
-  text-transform: uppercase;
+  text-transform: none;
 }
 .glass-home .home-intro p {
   margin: 16px 0 0;
   max-width: 45ch;
   font-size: clamp(0.93rem, 1.25vw, 1.13rem);
   line-height: 1.55;
-  color: #384d44;
+  color: var(--brand-secondary);
 }
 .home-landscape {
   grid-area: photo;
@@ -58,7 +58,7 @@
   overflow: hidden;
   border-radius: 24px;
   clip-path: url(#alpine-photo-shape);
-  background: #436c64;
+  background: var(--brand-garnet);
 }
 .home-landscape-image img {
   object-fit: cover;
@@ -69,7 +69,7 @@
   position: absolute;
   inset: 0;
   pointer-events: none;
-  background: linear-gradient(150deg, #29756d30, transparent 45%, #143f3b58);
+  background: linear-gradient(150deg, #74233830, transparent 45%, #36263058);
 }
 .home-route-trace {
   position: absolute;
@@ -84,11 +84,11 @@
   stroke-width: 2.4;
   stroke-linecap: round;
   stroke-dasharray: 6 6;
-  filter: drop-shadow(0 1px 2px #183930);
+  filter: drop-shadow(0 1px 2px var(--brand-night));
 }
 .home-route-trace circle {
-  fill: #82efc7;
-  stroke: #163d34;
+  fill: var(--brand-pale-rose);
+  stroke: var(--brand-night);
   stroke-width: 2;
 }
 .home-place-pin,
@@ -103,7 +103,7 @@
   top: 30%;
   right: 12%;
   z-index: 2;
-  background: #1a3933cb;
+  background: #362630cb;
   color: white;
   border: 1px solid #ffffff78;
   backdrop-filter: blur(12px);
@@ -116,7 +116,7 @@
   bottom: 0;
   right: 2%;
   padding: 8px 12px;
-  color: #193b30;
+  color: var(--brand-night);
   font-size: 0.87rem;
 }
 .home-landscape:hover .home-landscape-link {
@@ -131,11 +131,11 @@
   border-radius: 24px;
   padding: 16px 20px;
   border: 1px solid #fff;
-  background: #f1f7f3cc;
+  background: #faf7f4cc;
   box-shadow: var(--alpine-rim);
 }
 .glass-home .planning-prompt-label {
-  color: #19352b;
+  color: var(--brand-night);
   font: 750 1rem/1.35 var(--body);
   letter-spacing: -0.02em;
   text-transform: none;
@@ -149,10 +149,10 @@
   line-height: 1.45;
 }
 .glass-home .planning-prompt textarea::placeholder {
-  color: #51675d;
+  color: var(--brand-secondary);
 }
 .glass-home .planning-prompt form > div {
-  border-color: #c5d4cc;
+  border-color: var(--brand-line);
   padding-top: 8px;
   display: flex;
   flex-flow: row wrap;
@@ -161,10 +161,10 @@
   gap: 8px;
 }
 .glass-home .planning-prompt form span {
-  color: #39594b;
+  color: var(--brand-secondary);
 }
 .glass-home .planning-prompt form button {
-  background: #183930;
+  background: var(--brand-night);
   color: #fff;
   border-radius: 999px;
   width: auto;
@@ -175,9 +175,9 @@
   justify-content: flex-start;
 }
 .glass-home .planning-starters button {
-  background: #e8efeb;
-  color: #28483e;
-  border: 1px solid #bccfc6;
+  background: var(--brand-canvas);
+  color: var(--brand-ink);
+  border: 1px solid var(--brand-line);
 }
 .glass-home .market-quick-links {
   grid-area: links;
@@ -185,13 +185,13 @@
   justify-content: flex-start;
   flex-wrap: wrap;
   gap: 5px 12px;
-  color: #334f42;
+  color: var(--brand-secondary);
 }
 .glass-home .market-quick-links :is(a, span) {
   color: inherit;
 }
 .glass-home .market-proof {
-  background: #e2ece6;
+  background: var(--brand-sand);
 }
 .glass-home .market-browse-grid > a,
 .glass-home .market-trip-card {
@@ -202,7 +202,7 @@
   inset: auto 9px 9px;
   padding: 10px 14px;
   border-radius: 16px;
-  background: #17362cc7;
+  background: #362630c7;
   color: white;
   backdrop-filter: blur(14px);
   border: 1px solid #ffffff6e;
@@ -267,7 +267,7 @@
     justify-self: start;
     min-height: 44px;
     font-size: .875rem;
-    color: #20583f;
+    color: var(--brand-garnet-deep);
   }
   .market-featured .market-card-rail {
     grid-auto-flow: row;
@@ -289,8 +289,8 @@
     gap: 6px;
     padding: 10px;
     border-radius: 20px;
-    background: linear-gradient(145deg, #fff, #f1f7f3);
-    box-shadow: inset 0 1px white, 0 3px 12px #193b2c0b;
+    background: linear-gradient(145deg, #fff, var(--brand-canvas));
+    box-shadow: inset 0 1px white, 0 3px 12px #3626300b;
   }
   .market-featured .trip-card-image {
     grid-area: photo;
@@ -305,7 +305,7 @@
     max-width: calc(100% - 8px);
     padding: 4px 6px;
     border-radius: 7px;
-    background: #17362ce6;
+    background: #362630e6;
     color: white;
     font-size: .63rem;
     letter-spacing: .02em;
@@ -327,7 +327,7 @@
   .market-featured .trip-card-copy h3 {
     min-height: 0;
     margin: 0;
-    color: #19382a;
+    color: var(--brand-night);
     font: 750 1.1rem/1.17 var(--body);
     letter-spacing: -.035em;
     overflow-wrap: anywhere;
@@ -336,7 +336,7 @@
     grid-area: route;
     margin: 0 4px;
     min-height: 0;
-    color: #42594c;
+    color: var(--brand-secondary);
     font: 500 .8125rem/1.4 var(--body);
     text-transform: none;
     letter-spacing: normal;
@@ -345,7 +345,7 @@
     grid-area: meta;
     align-self: end;
     margin: 0 4px 4px;
-    color: #334b3c;
+    color: var(--brand-secondary);
     font-size: .75rem;
   }
   .market-featured .market-card-footer a {
@@ -354,7 +354,7 @@
     min-height: 44px;
     margin: 0;
     border-radius: 12px;
-    background: #254f3d;
+    background: var(--brand-garnet-deep);
     color: white;
     font: 700 .875rem/1 var(--body);
     letter-spacing: normal;
@@ -370,10 +370,10 @@
   .market-featured .trip-card-notes { grid-area: note; }
   .market-featured .market-trip-card .market-save,
   .market-featured .trip-card-notes .travel-note-button {
-    border: 1px solid #c5d6cb;
+    border: 1px solid var(--brand-line);
     border-radius: 12px;
-    color: #28573f;
-    background: #fbfefc;
+    color: var(--brand-garnet-deep);
+    background: var(--brand-canvas);
     box-shadow: inset 0 1px white;
   }
 }

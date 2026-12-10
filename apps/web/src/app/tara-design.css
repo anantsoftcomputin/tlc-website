@@ -1,34 +1,34 @@
-/* The planner and Tara share their own interaction and colour palette. */
+/* Planner and assistant components inherit the TLC brand palette. */
 @media screen {
   .tara-design,
   .planning-prompt,
   .planning-loader {
-    --ink: #191d34;
-    --muted: #545d71;
-    --border: #d9dce6;
+    --ink: var(--brand-ink);
+    --muted: var(--brand-secondary);
+    --border: var(--brand-line);
     --paper: #fff;
-    --sand: #f2f1fa;
-    --tlc-red: #5142ba;
-    --tlc-red-dark: #40329b;
-    --tlc-blush: #eeecff;
-    --forest: #292446;
+    --sand: var(--brand-canvas);
+    --tlc-red: var(--brand-garnet);
+    --tlc-red-dark: var(--brand-garnet-deep);
+    --tlc-blush: var(--brand-blush);
+    --forest: var(--brand-ink);
     --journey-ink: var(--ink);
     --journey-muted: var(--muted);
     --journey-line: var(--border);
     --journey-red: var(--tlc-red);
     --font-display: var(--font-body);
     --display: var(--font-body), sans-serif;
-    --brand-gradient: linear-gradient(115deg, #35296c, #5644ad);
+    --brand-gradient: linear-gradient(115deg, var(--brand-garnet-deep), var(--brand-garnet));
     accent-color: var(--tlc-red);
   }
   .tara-design :is(button, a, input, summary, select, textarea):focus-visible,
   .planning-prompt :focus-visible {
-    outline: 3px solid #7463dc;
+    outline: 3px solid var(--brand-rose);
     outline-offset: 3px;
   }
   .journey-workspace.tara-design,
   .journey-workspace.tara-design:has(.journal-cover) {
-    background: #f6f7fb;
+    background: var(--brand-canvas);
     color: var(--ink);
   }
   .tara-design .journey-topbar {
@@ -69,7 +69,7 @@
     height: 100%;
     overflow-y: auto;
     padding: 0;
-    background: #fafafd;
+    background: var(--brand-canvas);
   }
   .planner-start {
     container-type: inline-size;
@@ -81,10 +81,10 @@
   .planner-intro {
     display: grid;
     grid-template-columns: minmax(0, 1.16fr) minmax(0, 1fr);
-    border: 1px solid #e1e0f1;
+    border: 1px solid var(--brand-blush);
     border-radius: 26px;
     overflow: hidden;
-    background: #efedfb;
+    background: var(--brand-canvas);
   }
   .planner-intro-copy {
     align-self: center;
@@ -106,13 +106,13 @@
   .planner-byline {
     font-size: 0.83rem;
     font-weight: 750;
-    color: #463a87;
+    color: var(--brand-garnet);
   }
   .planner-byline span {
     justify-content: center;
     width: 30px;
     height: 30px;
-    background: #4a3ca1;
+    background: var(--brand-garnet);
     color: white;
     border-radius: 10px;
   }
@@ -129,13 +129,13 @@
     margin: 0 0 22px;
     font-size: clamp(0.95rem, 1.4cqi, 1.12rem);
     line-height: 1.6;
-    color: #4a4e65;
+    color: var(--brand-secondary);
   }
   .planner-postcard {
     margin: 0;
     position: relative;
     min-height: 260px;
-    background: #727d96;
+    background: var(--brand-secondary);
   }
   .planner-postcard img {
     object-fit: cover;
@@ -147,7 +147,7 @@
     right: 20px;
     border-radius: 99px;
     padding: 7px 12px;
-    background: #191d34da;
+    background: #362630da;
     color: white;
     font-size: 0.8rem;
     font-weight: 650;
@@ -159,14 +159,14 @@
     align-items: stretch;
     gap: 4px;
     padding: 12px;
-    border: 1px solid #c6c2de;
+    border: 1px solid var(--brand-line);
     border-radius: 16px;
     background: #fff;
-    box-shadow: 0 4px 16px #3129600b;
+    box-shadow: 0 4px 16px #7423380b;
   }
   .planner-start .travel-composer:focus-within {
-    border-color: #6959c8;
-    box-shadow: 0 0 0 3px #6859c51b;
+    border-color: var(--brand-garnet);
+    box-shadow: 0 0 0 3px #982e441b;
   }
   .planner-start .travel-composer textarea {
     position: static;
@@ -191,7 +191,7 @@
     min-height: 44px;
     height: auto;
     padding: 9px 15px;
-    background: #47399e;
+    background: var(--brand-garnet);
     color: white;
     border: 0;
     border-radius: 10px;
@@ -208,7 +208,7 @@
     background: transparent;
     border: 0;
     box-shadow: none;
-    color: #44388b;
+    color: var(--brand-garnet);
     font-size: 0.86rem;
     font-weight: 700;
     text-decoration: none;
@@ -249,13 +249,13 @@
   }
   .planner-place-grid button:hover,
   .planner-place-grid button:focus-visible {
-    border-color: #8b82c4;
+    border-color: var(--brand-rose);
   }
   .planner-place-image {
     position: relative;
     display: block;
     aspect-ratio: 1.9;
-    background: #e7e8f0;
+    background: var(--brand-blush);
   }
   .planner-place-image img {
     object-fit: cover;
@@ -265,7 +265,7 @@
     font-size: 1rem;
   }
   .planner-place-name svg {
-    color: #5c508a;
+    color: var(--brand-garnet);
   }
   .planner-search-link {
     width: fit-content;
@@ -320,16 +320,16 @@
     place-items: center;
     border: 0;
     border-radius: 13px;
-    background: #eae6ff;
-    color: #4b3bb0;
+    background: var(--brand-blush);
+    color: var(--brand-garnet);
     box-shadow: none;
   }
   .tara-design .journey-chat-message.user,
   .tara-design .journey-summary-facts > span,
   .tara-design .concierge-message.user > div > p {
-    background: #edebfa;
-    color: #2b2548;
-    border-color: #dbd7ed;
+    background: var(--brand-blush);
+    color: var(--brand-ink);
+    border-color: var(--brand-pale-rose);
   }
   .tara-design .journey-chat-options button,
   .tara-design .journey-chat-suggestions button,
@@ -338,33 +338,33 @@
     background: white;
     border: 1px solid var(--border);
     box-shadow: none;
-    color: #3d3864;
+    color: var(--brand-garnet-deep);
   }
   .tara-design .travel-composer:not(.planner-start .travel-composer) {
     background: white;
-    border-color: #c4c4d6;
+    border-color: var(--brand-line);
     border-radius: 16px;
   }
   .tara-design .travel-composer button[type="submit"],
   .planning-prompt form button,
   .tara-design .journey-primary {
-    background: #493aa4;
+    background: var(--brand-garnet);
     color: white;
     box-shadow: none;
   }
   .tara-design .journey-canvas {
-    background: #f6f7fb;
+    background: var(--brand-canvas);
   }
   .tara-design .journey-cover.journal-cover > div {
     background: linear-gradient(
       85deg,
-      #191c36 2%,
-      #22223bdd 43%,
+      var(--brand-night) 2%,
+      #29242cdd 43%,
       transparent 100%
     );
   }
   .tara-design .journey-cover.journal-cover .journey-eyebrow {
-    color: #eceafa;
+    color: var(--brand-blush);
   }
   .tara-design .journey-cover h1,
   .tara-design .journey-chat h2,
@@ -385,7 +385,7 @@
     .journey-mobile-switch
     button.active,
   .tara-design .journey-mobile-switch button.active {
-    background: #30285c;
+    background: var(--brand-garnet-deep);
     color: white;
     border-radius: 10px;
   }
@@ -397,21 +397,21 @@
     color: var(--ink);
   }
   .tara-design .journal-stack {
-    --journal-ink: #222238;
-    --journal-blue: #504299;
-    --journal-muted: #50586e;
-    --journal-line: #dfe0e8;
+    --journal-ink: var(--brand-ink);
+    --journal-blue: var(--brand-garnet);
+    --journal-muted: var(--brand-secondary);
+    --journal-line: var(--brand-sand);
   }
   .tara-design .journal-stack .journey-day-content[open] .journal-sheet {
-    background: #232940eb;
+    background: var(--brand-surface);
   }
   .tara-design .journal-stack .journey-activity-icon {
-    background: #eeecfa;
-    color: #51449c;
+    background: var(--brand-blush);
+    color: var(--brand-garnet);
   }
   .tara-design .journal-stack .journey-activity-kind,
   .tara-design .journey-eyebrow {
-    color: #52478d;
+    color: var(--brand-garnet);
   }
   .tara-design.journey-workspace:has(.journal-cover) .journey-mobile-actions {
     background: #fff;
@@ -419,7 +419,7 @@
   }
   .tara-design .journey-mobile-actions button:first-child {
     color: var(--ink);
-    background: #f0eff8;
+    background: var(--brand-blush);
   }
   .tara-design .journey-companion {
     border-color: var(--border);
@@ -436,28 +436,28 @@
   }
   .tara-design .tara-trip-summary dl > div {
     padding: 5px 0;
-    border-bottom: 1px solid #eff0f5;
+    border-bottom: 1px solid var(--brand-blush);
   }
   .tara-design .tara-trip-summary dd {
     font-weight: 700;
   }
   .tara-design .tara-budget-bar span:nth-child(4) {
-    background: #6651cd;
+    background: var(--brand-garnet);
   }
   .tara-design.concierge-widget .concierge-launcher {
-    background: #2d264c;
+    background: var(--brand-garnet-deep);
     color: white;
-    box-shadow: 0 5px 22px #211d3933;
+    box-shadow: 0 5px 22px #29242c33;
     border-radius: 16px;
   }
   .tara-design .concierge-launcher small {
-    color: #e0daff;
+    color: var(--brand-blush);
   }
   .tara-design .concierge-panel {
     grid-template-rows: auto minmax(0, 1fr) auto auto;
     background: white;
     border: 1px solid var(--border);
-    box-shadow: 0 14px 60px #1d203a33;
+    box-shadow: 0 14px 60px #29242c33;
   }
   .tara-design .concierge-panel .concierge-panel-head {
     background: white;
@@ -474,13 +474,13 @@
     display: none;
   }
   .tara-design .concierge-panel-head button {
-    background: #f2f2f7;
+    background: var(--brand-canvas);
     color: var(--ink);
     width: 44px;
     height: 44px;
   }
   .tara-design .concierge-panel .concierge-thread {
-    background: #fafafd;
+    background: var(--brand-canvas);
     padding: 18px;
   }
   .tara-chat-welcome h2 {
@@ -491,12 +491,12 @@
   }
   .tara-design .concierge-message.assistant > span,
   .tara-design .concierge-message.user > span {
-    background: #eeebfd;
-    color: #504092;
+    background: var(--brand-canvas);
+    color: var(--brand-garnet);
   }
   .tara-design .concierge-message.assistant > div > p {
-    color: #252738;
-    border-color: #e0e1ea;
+    color: var(--brand-ink);
+    border-color: var(--brand-sand);
     box-shadow: none;
   }
   .tara-design .concierge-panel footer {
@@ -508,10 +508,10 @@
     min-height: 44px;
   }
   .tara-design .concierge-composer button[type="submit"] {
-    background: #493aa4;
+    background: var(--brand-garnet);
   }
   .planner-search-page {
-    background: #f7f7fb;
+    background: var(--brand-canvas);
     min-height: 100dvh;
     color: var(--ink);
   }
@@ -527,16 +527,16 @@
   }
   .planning-prompt form {
     background: white;
-    border-color: #d1cfde;
+    border-color: var(--brand-line);
     color: var(--ink);
   }
   .planning-prompt .planning-starters button {
-    background: #f2effb;
-    color: #443a72;
-    border-color: #d9d4e9;
+    background: var(--brand-canvas);
+    color: var(--brand-garnet);
+    border-color: var(--brand-blush);
   }
   .planning-loader .planning-loader-kicker {
-    color: #54448f;
+    color: var(--brand-garnet);
   }
   @media (max-width: 680px) {
     .tara-design .journey-topbar {
@@ -612,7 +612,7 @@
     padding: 0;
     border: 0;
     border-radius: 0;
-    background: none;
+    background: var(--brand-surface);
     box-shadow: none;
     backdrop-filter: none;
   }
@@ -621,7 +621,7 @@
     grid-row: 1;
     background: none;
     border: 0;
-    color: #584592;
+    color: var(--brand-garnet);
     padding: 0;
     margin: 0;
     max-width: calc(100% - 42px);
@@ -632,9 +632,9 @@
     border-color: var(--border);
   }
   .tara-design .journal-stack .day-card-note .travel-note-button {
-    background: #f4f3fb;
+    background: var(--brand-canvas);
     border-color: var(--border);
-    color: #51428a;
+    color: var(--brand-garnet);
     box-shadow: none;
     backdrop-filter: none;
   }
@@ -673,7 +673,7 @@
     font-weight: 750;
   }
   .tara-design .journey-companion {
-    background: #f6f4ff;
+    background: var(--brand-canvas);
     padding: 6px 12px;
   }
   .tara-design .journey-companion:has(> button[aria-expanded="true"]) {
@@ -693,37 +693,37 @@
     padding: clamp(22px, 4vw, 48px);
     text-align: left;
     background: #fff;
-    border: 1px solid #ddddea;
+    border: 1px solid var(--brand-blush);
     border-radius: 22px;
     box-shadow: none;
-    color: #22233a;
+    color: var(--brand-ink);
   }
   .tara-loader .tara-loader-mark {
     display: grid;
     place-items: center;
     width: 48px;
     height: 48px;
-    background: #ece8fc;
+    background: var(--brand-blush);
     border-radius: 16px;
-    color: #5541a3;
+    color: var(--brand-garnet);
     margin-bottom: 18px;
   }
   .tara-loader h2 {
     font: 750 clamp(1.55rem, 4vw, 2.6rem)/1.15 var(--body);
     letter-spacing: -0.045em;
     margin: 0;
-    color: #22233a;
+    color: var(--brand-ink);
   }
   .tara-loader p {
-    color: #545d71;
+    color: var(--brand-secondary);
     line-height: 1.6;
   }
   .tara-loader blockquote {
     padding: 12px 16px;
     margin: 18px 0;
-    background: #f5f4fb;
-    color: #36364d;
-    border-left: 3px solid #9687cd;
+    background: var(--brand-canvas);
+    color: var(--brand-secondary);
+    border-left: 3px solid var(--brand-rose);
     overflow-wrap: anywhere;
   }
   .tara-loader a {
@@ -731,7 +731,7 @@
     gap: 8px;
     align-items: center;
     min-height: 44px;
-    color: #4a3994;
+    color: var(--brand-garnet);
     font-weight: 650;
   }
   @media (max-width: 680px) {
@@ -764,8 +764,8 @@
     align-items: center;
     margin: 8px -4px 0;
     padding: 8px;
-    background: #f2effc;
-    color: #423486;
+    background: var(--brand-canvas);
+    color: var(--brand-garnet);
     border: 0;
     border-radius: 6px;
   }
@@ -802,11 +802,11 @@
   }
   .tara-design .journey-days .journey-day-jump button.active,
   .tara-design .journey-days .journey-day-jump button[aria-pressed="true"] {
-    background: #423787;
+    background: var(--brand-garnet);
     color: white;
   }
   .tara-design .journey-cover .trip-tools-shortcut {
-    background: #26223f;
+    background: var(--brand-ink);
     color: white;
     border: 1px solid #ffffff66;
     box-shadow: none;
@@ -825,12 +825,12 @@
   }
   .tara-design .vacation-chips button[aria-pressed="true"],
   .tara-design .vacation-chips button.active {
-    background: #ece8fb;
-    color: #413587;
-    border-color: #9c92cb;
+    background: var(--brand-blush);
+    color: var(--brand-garnet);
+    border-color: var(--brand-rose);
   }
   .tara-design .vacation-search-action button {
-    background: #493aa4;
+    background: var(--brand-garnet);
     color: #fff;
     box-shadow: none;
   }
@@ -873,30 +873,95 @@
     gap: 12px;
     padding: 10px 14px;
     text-align: left;
-    color: #38314e;
+    color: var(--brand-garnet-deep);
     font-size: 0.88rem;
     line-height: 1.4;
   }
   .tara-starters button svg {
     flex: none;
-    color: #67589d;
+    color: var(--brand-garnet);
   }
   .glass-home .tara-design.planning-prompt form {
     background: white;
-    border: 1px solid #d8d5e5;
+    border: 1px solid var(--brand-blush);
     box-shadow: none;
     backdrop-filter: none;
   }
   .glass-home .tara-design.planning-prompt form button {
-    background: #493aa4;
+    background: var(--brand-garnet);
     color: white;
     box-shadow: none;
   }
   .glass-home .tara-design.planning-prompt form span,
   .glass-home .tara-design .planning-prompt-label {
-    color: #473a7c;
+    color: var(--brand-garnet);
   }
   .glass-home .tara-design.planning-prompt textarea {
-    color: #242335;
+    color: var(--brand-ink);
   }
+}
+
+@media screen and (max-width: 700px) {
+  .tara-design.concierge-widget:not(.is-embedded) .concierge-panel {
+    position: fixed;
+    inset: var(--tara-top, 0px) 0 auto;
+    height: var(--tara-height, 100dvh);
+    max-height: none;
+    border-radius: 0;
+    border: 0;
+  }
+  .tara-design .concierge-thread { overscroll-behavior: contain; }
+  .tara-design .concierge-panel textarea { font-size: 16px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tara-design .concierge-panel, .tara-design .concierge-message { animation: none; }
+}
+@media screen and (max-width: 700px) {
+  .concierge-widget.tara-design > .concierge-launcher { display: none; }
+}
+
+@media screen {
+  .tara-route-preview { margin-block: 20px; padding: 16px; background: var(--brand-canvas); border-radius: 16px; }
+  .tara-route-sky { position: relative; height: 26px; margin: 0 12%; border-bottom: 2px dashed var(--brand-rose); }
+  .tara-route-sky .tara-route-plane { position: absolute; bottom: 0; right: 0; color: var(--brand-garnet); transform: rotate(35deg); }
+  .tara-route-stops { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; margin-top: 10px; }
+  .tara-route-stops button { min-height: 58px; display: grid; justify-items: center; align-content: center; gap: 3px; padding: 6px 4px; border: 1px solid transparent; border-radius: 12px; background: transparent; color: var(--brand-secondary); font: 650 .85rem var(--body); }
+  .tara-route-stops button[aria-pressed="true"] { background: white; color: var(--brand-garnet-deep); border-color: var(--brand-line); }
+  .tara-loader .tara-route-preview p { margin: 12px 0 0; font-size: .94rem; }
+  .tara-question { margin-block: 12px; }
+  .tara-question > p { margin: 0 0 8px; font-weight: 650; color: var(--brand-ink); }
+  .tara-question > div { display: flex; flex-wrap: wrap; gap: 6px; }
+  .tara-design .tara-question button { padding: 8px 12px; min-height: 44px; border: 1px solid var(--brand-line); border-radius: 16px; background: var(--brand-blush); color: var(--brand-garnet-deep); }
+  .tara-design .travel-composer:has(.tara-mic) { grid-template-columns: minmax(0, 1fr) 44px 44px; }
+  .tara-design .travel-composer .tara-mic { width: 44px; height: 44px; min-height: 44px; padding: 0; background: var(--brand-blush); color: var(--brand-garnet-deep); border-radius: 50%; }
+  .tara-design .travel-composer .tara-mic[aria-pressed="true"] { background: var(--brand-garnet); color: white; }
+  .tara-design .travel-composer .tara-voice-notice { grid-column: 1/-1; grid-row: 3; color: var(--brand-secondary); text-align: left; }
+  .tara-design .travel-composer button[type="submit"] { grid-column: -2; grid-row: 1; }
+  .planner-start .travel-composer:has(.tara-mic) { display: grid; grid-template-columns: 1fr auto; }
+  .planner-start .travel-composer textarea { grid-column: 1/-1; }
+  .planner-start .travel-composer .tara-mic { justify-self: start; grid-row: 2; }
+  .planner-start .travel-composer button[type="submit"] { grid-row: 2; }
+}
+@media screen and (max-width: 680px) {
+  .tara-loader.planning-loader { margin-block: clamp(12px, 4dvh, 36px); }
+  .tara-design .journal-stack .day-card-note .travel-note-button { width: 44px; height: 44px; justify-content: center; padding: 0; }
+  .tara-design .journal-stack .day-card-note .travel-note-button span { display: none; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .tara-route-sky .tara-route-plane { transition: left 850ms cubic-bezier(.3,.1,.2,1); }
+  .tara-route-stops button { transition: background-color 150ms, border-color 150ms; }
+}
+
+@media screen {
+  .tara-route-preview { position: relative; padding-top: 24px; }
+  .tara-route-preview .tara-route-toggle { position: absolute; right: 0; top: 0; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; border: 0; color: var(--brand-secondary); background: transparent; }
+  .tara-route-sky .tara-route-plane { left: 0; right: auto; }
+  .tara-route-preview[data-stop="1"] .tara-route-sky .tara-route-plane { left: calc(50% - 12px); }
+  .tara-route-preview[data-stop="2"] .tara-route-sky .tara-route-plane { left: calc(100% - 24px); }
+}
+
+@media screen {
+  .tara-route-sky { height: 64px; margin-inline: 8%; }
+  .tara-route-sky .tara-route-landscape { width: 100%; height: 100%; display: block; border-radius: 10px 10px 0 0; }
+  .tara-route-sky .tara-route-plane { bottom: 45%; filter: drop-shadow(0 1px 1px white); }
 }

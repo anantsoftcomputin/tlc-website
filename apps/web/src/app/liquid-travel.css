@@ -1730,36 +1730,3 @@
     display: none !important;
   }
 }
-
-@media screen and (max-width: 700px) {
-  .mobile-bottom-nav:has(.travel-site-dock) {
-    transition: left 200ms ease-out, right 200ms ease-out;
-  }
-  .mobile-bottom-nav .travel-site-dock {
-    transition: height 200ms ease-out, padding 200ms ease-out;
-  }
-  .travel-site-dock .mobile-nav-label {
-    max-height: 1.6em;
-    overflow: hidden;
-    transition: max-height 180ms ease-out, opacity 140ms ease-out;
-  }
-  .mobile-bottom-nav[data-compact]:not(:has(:focus-visible)) {
-    left: max(12px, calc((100% - 224px) / 2));
-    right: max(12px, calc((100% - 224px) / 2));
-  }
-  .mobile-bottom-nav[data-compact]:not(:has(:focus-visible)) .travel-site-dock {
-    height: 48px;
-    padding: 2px;
-  }
-  .mobile-bottom-nav[data-compact]:not(:has(:focus-visible)) .mobile-nav-label {
-    max-height: 0;
-    opacity: 0;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .mobile-bottom-nav:has(.travel-site-dock),
-  .mobile-bottom-nav .travel-site-dock,
-  .travel-site-dock .mobile-nav-label {
-    transition: none;
-  }
-}

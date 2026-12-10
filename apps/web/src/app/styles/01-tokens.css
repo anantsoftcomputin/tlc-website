@@ -5,6 +5,19 @@
    ============================================================ */
 
 :root {
+  --brand-canvas: #faf7f4;
+  --brand-surface: #ffffff;
+  --brand-ink: #29242c;
+  --brand-secondary: #655b61;
+  --brand-line: #ded6d2;
+  --brand-garnet: #982e44;
+  --brand-garnet-deep: #742338;
+  --brand-blush: #f6e9e9;
+  --brand-sand: #f2e9dd;
+  --brand-night: #362630;
+  --brand-rose: #b88791;
+  --brand-pale-rose: #eed0d3;
+
   --tlc-red: #e31e24;
   --tlc-red-dark: #a31319;
   --tlc-wine: #4a1619;

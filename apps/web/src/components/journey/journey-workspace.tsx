@@ -61,6 +61,8 @@ import { JourneyDetails } from "./journey-details";
 import { JourneyExportDialog } from "./journey-export-dialog";
 import { PlanningLoader } from "./planning-loader";
 import { PlannerStart } from "./planner-start";
+import { useVoiceTurn } from "./voice-turn";
+import { QuestionAnswers } from "./question-answers";
 import { TravelComposer } from "./travel-composer";
 import {
   readPlanningHandoff,
@@ -70,7 +72,11 @@ import {
 type JourneyRecord = BaseJourneyRecord & {
   dayImages?: Record<string, import("@/lib/travel/day-artwork").DayArtwork>;
 };
-type Message = { role: "user" | "assistant"; content: string };
+type Message = {
+  role: "user" | "assistant";
+  content: string;
+  followUp?: string;
+};
 /** "2026-12-02" reads as "2 Dec 2026"; a range in one month reads as "2 – 7 Dec 2026". */
 function friendlyDates(start: string, end: string) {
   const day = (iso: string, options: Intl.DateTimeFormatOptions) =>
@@ -144,6 +150,7 @@ export function JourneyWorkspace({
     const timer = window.setTimeout(() => setCopied(false), 3000);
     return () => window.clearTimeout(timer);
   }, [copied]);
+  const voiceTurn = useVoiceTurn();
   const [question, setQuestion] = useState("");
   const [suggestions, setSuggestions] = useState<
     { slug: string; name: string; reason: string; query?: string }[]
@@ -249,7 +256,15 @@ export function JourneyWorkspace({
                 context.at(-1)?.content === value
                   ? context.slice(0, -1)
                   : context
-                ).slice(-12),
+                )
+                  .slice(-12)
+                  .map(({ role, content, followUp }) => ({
+                    role,
+                    content:
+                      followUp && !content.includes(followUp)
+                        ? content + " " + followUp
+                        : content,
+                  })),
               }
             : {}),
           ...(!current && handoffDiscovery.current
@@ -274,11 +289,19 @@ export function JourneyWorkspace({
         setMobilePane("chat");
         setMessages((items) => [
           ...items,
-          { role: "assistant", content: result.message },
+          {
+            role: "assistant",
+            content: result.message,
+            followUp: result.question,
+          },
         ]);
       }
       setRecommendation(result.recommendation);
-      setQuestion(result.question || "");
+      setQuestion(
+        result.question ||
+          result.message?.match(/[^.!?]*\?\s*$/)?.[0]?.trim() ||
+          "",
+      );
       setSuggestions(result.suggestions || []);
       setJourneys(result.journeys || []);
       try {
@@ -295,6 +318,12 @@ export function JourneyWorkspace({
           "",
           window.location.pathname + window.location.search,
         );
+      return [
+        result.message || (result.record ? "Your itinerary is ready." : ""),
+        result.question,
+      ]
+        .filter(Boolean)
+        .join(" ");
     } catch (reason) {
       setError(
         reason instanceof Error
@@ -769,7 +798,12 @@ export function JourneyWorkspace({
                 />
               )}
               {question && !busy && (
-                <p className="journey-next-question">{question}</p>
+                <QuestionAnswers
+                  question={question}
+                  disabled={dirty || !sessionId}
+                  answer={(value) => void send(value)}
+                  write={() => composer.current?.focus()}
+                />
               )}
               {plan && !busy && (
                 <button
@@ -812,6 +846,7 @@ export function JourneyWorkspace({
                 value={text}
                 onChange={setText}
                 onSend={(value) => void send(value)}
+                onVoiceSend={(value) => void voiceTurn(() => send(value))}
                 busy={busy}
                 disabled={booting || dirty || !sessionId}
                 textareaRef={composer}
@@ -871,6 +906,7 @@ export function JourneyWorkspace({
               text={text}
               onChange={setText}
               onSend={(value) => void send(value)}
+              onVoiceSend={(value) => void voiceTurn(() => send(value))}
               disabled={busy || !sessionId}
               firstVisit={firstVisit}
               connecting={booting}

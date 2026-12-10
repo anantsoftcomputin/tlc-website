@@ -35,9 +35,10 @@ self.addEventListener("notificationclick", (event) => {
 
 // Only the neutral offline page is cached. Never cache itineraries, API responses,
 // account pages or any customer data. Existing push behaviour stays unchanged.
+// Refresh the branded fallback when an existing installation upgrades.
 const OFFLINE_CACHE = "tlc-public-offline-v1";
 self.addEventListener("install", event => {
-  event.waitUntil(caches.open(OFFLINE_CACHE).then(cache => cache.add("/offline.html")));
+  event.waitUntil(caches.open(OFFLINE_CACHE).then(cache => cache.add(new Request("/offline.html", { cache: "reload" }))));
 });
 self.addEventListener("fetch", event => {
   const url = new URL(event.request.url);

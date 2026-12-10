@@ -17,6 +17,7 @@ export type DisplayMessage = {
   id: string;
   role: "user" | "assistant";
   content: string;
+  question?: string;
   cards?: ConciergeCard[];
   preferenceUpdates?: ConciergeResponse["preferenceUpdates"];
 };

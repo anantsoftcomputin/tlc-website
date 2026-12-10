@@ -313,6 +313,58 @@ try {
     checks.push("short viewport supports selecting and editing a destination");
     await page.close();
   }
+  {
+    const { page } = await pageFor();
+    await page.addInitScript(() => {
+      window.SpeechRecognition = class {
+        start() { window.testMic = this; }
+        abort() {}
+      };
+      window.speechSynthesis.speak = utterance => { window.spokenReply = utterance.text; };
+    });
+    const requests = [];
+    let finish;
+    const waiting = new Promise(resolve => { finish = resolve; });
+    await page.route("**/api/concierge/plan", async route => {
+      if (route.request().method() !== "POST") return route.fallback();
+      const body = route.request().postDataJSON();
+      requests.push(body);
+      if (requests.length > 1) return route.fallback();
+      await waiting;
+      return route.fulfill({json:{message:"Let's plan Vietnam.",question:"How many nights would you like to stay?"}});
+    });
+    await page.goto(origin + "/plan-my-trip");
+    const mic = page.getByRole("button",{name:"Speak to Tara",exact:true});
+    await mic.click();
+    await page.evaluate(() => window.testMic.onerror({error:"not-allowed"}));
+    await page.getByText(/Allow microphone access/).waitFor();
+    assert.equal(requests.length,0);
+    await mic.click();
+    await page.evaluate(() => window.testMic.onresult({results:[{isFinal:true,0:{transcript:"Vietnam with my family"}}]}));
+    await page.getByRole("button",{name:"Days",exact:true}).click();
+    await page.getByText(/Open any day to explore/).waitFor();
+    await page.screenshot({path:output+"/interactive-planning.png"});
+    finish();
+    await page.waitForFunction(()=>window.spokenReply?.includes("How many nights"));
+    await page.getByRole("button",{name:"5 nights",exact:true}).click();
+    await page.locator(".journey-cover").waitFor();
+    assert.deepEqual(requests.map(body => body.message),["Vietnam with my family","5 nights"]);
+    assert(requests[1].conversation.some(item => item.content.includes("How many nights")));
+    const day = page.locator(".journey-day-content").first();
+    if (!(await day.evaluate(el=>el.open))) await day.locator("summary").click();
+    assert.equal(await day.locator(".journal-sheet").evaluate(el => getComputedStyle(el).backgroundColor),"rgb(255, 255, 255)");
+    await day.scrollIntoViewIfNeeded();
+    await page.screenshot({path:output+"/readable-day.png"});
+    await page.goto(origin);
+    await page.getByRole("button", {name:"Open TLC AI travel assistant"}).click();
+    await page.getByRole("button", {name:"Speak to Tara"}).click();
+    await page.evaluate(() => window.testMic.onresult({results:[{isFinal:true,0:{transcript:"Show me a beach holiday"}}]}));
+    await page.getByText("Here are two published holiday ideas.", {exact:true}).waitFor();
+    await page.getByRole("button",{name:"7 nights",exact:true}).click();
+    await page.locator(".concierge-message.user").filter({hasText:"7 nights"}).waitFor();
+    checks.push("microphone denial and final transcript, interactive wait, spoken clarification, one-tap answers, chat results, itinerary and expanded day contrast");
+    await page.close();
+  }
   assert.deepEqual(failures, []);
   await writeFile(
     `${output}/checks.json`,

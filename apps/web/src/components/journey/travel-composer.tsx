@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useRef, type RefObject } from "react";
+import { VoiceInput } from "./voice-input";
 import { ArrowUp, LoaderCircle } from "lucide-react";
 
 /** One input geometry and keyboard contract for both Tara entry points. */
@@ -7,6 +8,7 @@ export function TravelComposer({
   value,
   onChange,
   onSend,
+  onVoiceSend,
   busy = false,
   disabled = false,
   placeholder,
@@ -19,6 +21,7 @@ export function TravelComposer({
   value: string;
   onChange: (value: string) => void;
   onSend: (value: string) => void;
+  onVoiceSend?: (value: string) => void;
   busy?: boolean;
   disabled?: boolean;
   placeholder: string;
@@ -64,6 +67,17 @@ export function TravelComposer({
           }
         }}
       />
+      {onVoiceSend && (
+        <VoiceInput
+          key={String(active)}
+          disabled={busy || disabled}
+          onSend={(words) => {
+            const message = [value.trim(), words].filter(Boolean).join(" ");
+            if (message.length <= 2000) onVoiceSend(message);
+            else onChange(message.slice(0, 2000));
+          }}
+        />
+      )}
       <button type="submit" aria-label={sendLabel} disabled={!canSend}>
         {submitText && <span>{submitText}</span>}
         {busy ? (
