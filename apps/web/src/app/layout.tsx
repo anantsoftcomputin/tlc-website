@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Fraunces, Manrope } from "next/font/google";
+import { Plus_Jakarta_Sans, Manrope } from "next/font/google";
 import "./globals.css";
 import "./dashboard.css";
 import "./premium.css";
@@ -11,16 +11,17 @@ import "./liquid-travel.css";
 import "./itinerary-reader.css";
 import "./alpine-theme.css";
 import "./tara-design.css";
+import "./theme-flightpath.css";
 import { TravelNotebookProvider } from "@/components/notes/travel-notebook";
 import { TravelPwa } from "@/components/travel-pwa";
 import { FirebaseAnalytics } from "@/components/firebase-analytics";
 import { SiteChrome } from "@/components/site-chrome";
 import { ConciergeChat } from "@/components/concierge/concierge-chat";
 
-const display = Fraunces({
+const jakarta = Plus_Jakarta_Sans({
   subsets: ["latin"],
   variable: "--font-display",
-  axes: ["opsz", "SOFT", "WONK"],
+  display: "swap",
   style: ["normal", "italic"],
 });
 const body = Manrope({ subsets: ["latin"], variable: "--font-body" });
@@ -29,7 +30,7 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
-  themeColor: "#faf7f4",
+  themeColor: "#ffffff",
 };
 
 export const metadata: Metadata = {
@@ -60,7 +61,7 @@ export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className={`${display.variable} ${body.variable}`}>
+    <html lang="en" className={`${jakarta.variable} ${body.variable}`}>
       <body>
         <FirebaseAnalytics />
         <TravelPwa />

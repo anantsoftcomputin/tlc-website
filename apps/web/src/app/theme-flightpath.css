@@ -1,0 +1,447 @@
+/* ==========================================================================
+   TLC HOLIDAYS — "FLIGHTPATH" THEME
+   --------------------------------------------------------------------------
+   Built from the logo: signal red #E31E24 + white, the capsule shape, the
+   forward slant of the wordmark and the plane-and-orbit mark.
+
+   HOW THIS FILE WORKS
+   - It is purely additive. It only re-values design tokens and restyles
+     existing class names. No selector is renamed, no markup is required.
+   - Everything sits inside `@media screen`, so print / PDF export styles
+     (itineraries, proposals, finance documents) are left exactly as they are.
+   - Every rule is prefixed with `html:root` so it wins over the older theme
+     layers and over page-level CSS regardless of bundle order.
+   - To roll back: remove the single import of this file.
+   ========================================================================== */
+
+@media screen {
+
+  /* ---- 1. TOKENS ------------------------------------------------------- */
+  html:root {
+    /* existing token names, new values (everything else derives from these) */
+    --brand-canvas: #FFFFFF;        /* page */
+    --brand-surface: #FFFFFF;       /* cards */
+    --brand-ink: #1B1416;           /* text */
+    --brand-secondary: #625957;     /* secondary text */
+    --brand-line: #E7E2DE;          /* hairlines */
+    --brand-garnet: #E31E24;        /* TLC red — sampled from the logo */
+    --brand-garnet-deep: #C2141B;   /* hover; small red text on tinted surfaces */
+    --brand-blush: #FFF1F0;         /* red tint: active + soft states only */
+    --brand-sand: #F8F5F2;          /* "mist": alternate sections and panels */
+    --brand-night: #170F11;         /* dark bands, footer */
+    --brand-rose: #F0666B;          /* focus rings, dashed accents */
+    --brand-pale-rose: #FFD4D3;     /* selection, accents on dark */
+
+    /* new tokens (additive) */
+    --tlc-red-press: #9C1016;
+    --tlc-red-on-dark: #FF6B6E;
+    --tlc-mist: #F8F5F2;
+    --tlc-mist-2: #F1EDE9;
+    --tlc-tertiary: #716764;
+    --tlc-green: #1B7A4B;
+
+    /* elevation: neutral and soft (replaces the plum-tinted shadows) */
+    --alpine-rim: 0 1px 2px rgba(27,20,22,.05), 0 14px 32px -20px rgba(27,20,22,.22);
+    --shadow-card: 0 1px 2px rgba(27,20,22,.05), 0 18px 40px -24px rgba(27,20,22,.26);
+    --shadow-float: 0 2px 6px rgba(27,20,22,.06), 0 28px 56px -24px rgba(27,20,22,.34);
+    --tlc-glow: 0 10px 22px -10px rgba(227,30,36,.62);
+    --travel-glass: #ffffffeb;
+
+    --r-xl: 32px;
+    --r-lg: 24px;
+    --r-md: 16px;
+  }
+
+  /* ---- 2. TYPE --------------------------------------------------------- */
+  html:root .glass-home .home-intro h1 {
+    max-width: 12ch;
+    font: 800 clamp(2.6rem, 1.4rem + 4.8vw, 3.9rem)/1 var(--display);
+    letter-spacing: -.042em; word-spacing: .03em;
+  }
+  html:root .market-search-band h1,
+  html:root .market-section-head h2 {
+    font: 800 clamp(1.85rem, 1.2rem + 2.6vw, 3.1rem)/1.08 var(--display);
+    letter-spacing: -.032em; word-spacing: .04em;
+  }
+  html:root :is(.page-shell, .editorial-page, .market-destinations-hero, .contact-page) h1 {
+    letter-spacing: -.04em; word-spacing: .03em;
+  }
+  /* the slant: emphasised words lean forward in TLC red, like the wordmark */
+  html:root :is(h1, h2) em { font-style: italic; color: var(--brand-garnet); }
+
+  /* eyebrow: bold caps like the logo tagline, with a slanted marker */
+  html:root .market-section-head > div > span {
+    display: flex; align-items: center; gap: 9px;
+    margin-bottom: 12px; color: var(--brand-garnet-deep);
+    font-size: .75rem; font-weight: 800; letter-spacing: .14em;
+  }
+  html:root .market-section-head > div > span::before {
+    content: ""; flex: none; width: 9px; height: 11px; border-radius: 2px;
+    background: var(--brand-garnet); transform: skewX(-18deg);
+  }
+  html:root .market-assurance .market-section-head.light > div > span { color: var(--brand-pale-rose); }
+  html:root .market-search-band > div > span { color: var(--brand-garnet-deep); font-weight: 800; letter-spacing: .14em; }
+  html:root .market-section-head p { color: var(--brand-secondary); }
+  html:root .market-section-head > a { color: var(--brand-ink); font-weight: 750; }
+  html:root .market-section-head > a svg { color: var(--brand-garnet); }
+  html:root .market-section-head > a:hover { color: var(--brand-garnet-deep); }
+
+  /* ---- 3. BUTTONS: the logo capsule ------------------------------------ */
+  html:root .button { border-radius: 999px; letter-spacing: 0; }
+
+  /* solid red = the one main action in view */
+  html:root :is(.button-gold, .market-plan-button, .market-footer-confidence > a),
+  html:root .market-search > button,
+  html:root .trip-filter-form .button-gold,
+  html:root .glass-home .planning-prompt form button,
+  html:root .market-booking-card .button-dark,
+  html:root .market-mobile-enquire .mobile-customise-trigger {
+    background: var(--brand-garnet); color: #fff; border-radius: 999px;
+    box-shadow: var(--tlc-glow);
+  }
+  html:root :is(.button-gold, .market-plan-button, .market-footer-confidence > a):hover,
+  html:root .market-search > button:hover,
+  html:root .trip-filter-form .button-gold:hover,
+  html:root .glass-home .planning-prompt form button:hover,
+  html:root .market-booking-card .button-dark:hover {
+    background: var(--brand-garnet-deep); box-shadow: 0 14px 26px -10px rgba(227,30,36,.7);
+  }
+  html:root :is(.button-gold, .market-plan-button, .market-footer-confidence > a):active,
+  html:root .market-search > button:active,
+  html:root .glass-home .planning-prompt form button:active,
+  html:root .market-booking-card .button-dark:active {
+    background: var(--tlc-red-press); box-shadow: none;
+  }
+  html:root .market-header .market-plan-button { padding-inline: 22px; font-weight: 750; }
+  html:root .glass-home .planning-prompt form button { padding: 10px 20px; font-weight: 750; }
+  html:root .market-mobile-enquire .mobile-customise-trigger {
+    font: 750 .9375rem/1 var(--body); letter-spacing: 0; text-transform: none;
+  }
+
+  /* tonal = repeated actions inside cards, so solid red stays special */
+  html:root .market-card-footer a,
+  html:root .market-featured .market-card-footer a {
+    padding: 11px 18px; border-radius: 999px; box-shadow: none;
+    background: var(--brand-blush); color: var(--brand-garnet-deep);
+    font: 750 .8125rem/1 var(--body); letter-spacing: 0; text-transform: none;
+  }
+  html:root .market-card-footer a:hover,
+  html:root .market-trip-card:hover .market-card-footer a { background: var(--brand-garnet); color: #fff; }
+
+  /* ---- 4. ANNOUNCEMENT + HEADER ---------------------------------------- */
+  html:root .market-announcement { background: var(--brand-night); }
+  html:root .market-announcement svg { color: var(--tlc-red-on-dark); }
+  html:root .site-header.market-header { background: #ffffffeb; border-color: var(--brand-line); }
+  html:root .market-header .market-nav a { font-weight: 650; }
+  html:root .market-header .market-search-link { background: var(--tlc-mist-2); font-weight: 650; }
+  html:root .market-header .market-search-link:hover { background: var(--brand-line); }
+  html:root .market-header .menu-button { background: var(--tlc-mist-2); color: var(--brand-ink); }
+  html:root .market-header .market-mobile-menu { background: #fff; }
+
+  /* ---- 5. HOME HERO ---------------------------------------------------- */
+  html:root .glass-home .market-hero {
+    background: var(--tlc-mist); border: 0; box-shadow: none;
+    border-radius: clamp(24px, 3vw, 44px);
+  }
+  /* the logo tagline, as a capsule above the headline (decorative) */
+  html:root .glass-home .home-intro::before {
+    content: "Travel \00B7  Living \00B7  Comfort";
+    display: inline-flex; align-items: center;
+    margin-bottom: clamp(14px, 1.6vw, 22px); padding: 8px 14px;
+    border: 1px solid var(--brand-line); border-radius: 999px; background: #fff;
+    color: var(--brand-garnet-deep);
+    font: 800 .6875rem/1 var(--body); letter-spacing: .16em; text-transform: uppercase; white-space: pre;
+  }
+  /* the plane from the logo, taking off from the end of the headline (decorative) */
+  html:root .glass-home .home-intro h1::after {
+    content: ""; display: inline-block; width: .5em; height: .5em; margin-left: .14em;
+    vertical-align: .34em;
+    background: no-repeat center / contain url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23E31E24' d='M21.6 2.4c-.9-.9-2.6-.6-3.9.7l-3.3 3.3L4.9 3.9 3.1 5.7l7.6 4.4-3.3 3.4-2.9-.5-1.5 1.5 4 1.6 1.6 4 1.5-1.5-.5-2.9 3.4-3.3 4.4 7.6 1.8-1.8-2.5-9.5 3.3-3.3c1.3-1.3 1.6-3 .6-4z'/%3E%3C/svg%3E");
+  }
+  html:root .glass-home .home-intro p { color: var(--brand-secondary); }
+
+  /* planner card */
+  html:root .glass-home .planning-prompt form {
+    border: 1px solid var(--brand-line); border-radius: 28px; background: #fff;
+    box-shadow: var(--shadow-float);
+  }
+  html:root .glass-home .planning-prompt-label,
+  html:root .glass-home .tara-design .planning-prompt-label { color: var(--brand-ink); font-weight: 800; }
+  html:root .glass-home .tara-design.planning-prompt form span { color: var(--brand-secondary); }
+  html:root .glass-home .tara-design.planning-prompt form span svg { color: var(--brand-garnet); }
+  html:root .planning-prompt .planning-starters button {
+    background: #fff; color: var(--brand-ink); border: 1px solid var(--brand-line); border-radius: 999px;
+    font-weight: 600;
+  }
+  html:root .planning-prompt .planning-starters button:hover {
+    border-color: var(--brand-garnet); color: var(--brand-garnet-deep); background: var(--brand-blush);
+  }
+  html:root .glass-home .market-quick-links a {
+    color: var(--brand-ink); text-decoration-color: var(--brand-garnet); text-decoration-thickness: 2px;
+  }
+  html:root .glass-home .market-quick-links a:hover { color: var(--brand-garnet-deep); }
+
+  /* hero photo */
+  html:root .home-landscape-image { background: var(--tlc-mist-2); }
+  html:root .home-landscape-image::after {
+    background: linear-gradient(165deg, rgba(23,15,17,.06), transparent 42%, rgba(23,15,17,.34));
+  }
+  html:root .home-route-trace path { filter: drop-shadow(0 1px 2px rgba(23,15,17,.55)); }
+  html:root .home-route-trace circle { fill: #fff; stroke: var(--brand-garnet); stroke-width: 2.2; }
+  html:root .home-place-pin {
+    background: #fff; color: var(--brand-ink); border: 0;
+    -webkit-backdrop-filter: none; backdrop-filter: none;
+    box-shadow: 0 8px 20px -8px rgba(23,15,17,.5);
+  }
+  html:root .home-place-pin svg { color: var(--brand-garnet); }
+  html:root .home-landscape-link { color: var(--brand-ink); font-weight: 750; }
+  html:root .home-landscape-link svg { color: var(--brand-garnet); }
+
+  /* ---- 6. TRUST STRIP -------------------------------------------------- */
+  html:root .glass-home .market-proof { background: transparent; }
+  html:root .market-proof > div { border-color: var(--brand-line); }
+  html:root .market-proof b { color: var(--brand-ink); }
+  html:root .market-proof svg { color: var(--brand-garnet); }
+
+  /* ---- 7. CARDS -------------------------------------------------------- */
+  /* photo cards: a clean gradient caption instead of the frosted plum box */
+  html:root .glass-home .market-browse-grid > a > span,
+  html:root .glass-home .market-destination-grid .destination-idea-card > a > span {
+    inset: auto 0 0 0; padding: 64px 20px 18px;
+    border: 0; border-radius: 0; color: #fff;
+    background: linear-gradient(180deg, rgba(23,15,17,0), rgba(23,15,17,.58) 46%, rgba(23,15,17,.88));
+    -webkit-backdrop-filter: none; backdrop-filter: none;
+  }
+  html:root .glass-home .market-browse-grid > a > span { padding-right: 68px; }
+  html:root .glass-home .market-browse-grid > a > svg {
+    right: 18px; bottom: 18px; box-sizing: content-box; width: 18px; height: 18px; padding: 10px;
+    border-radius: 999px; background: #fff; color: var(--brand-garnet);
+  }
+  html:root .glass-home .market-browse-grid > a:hover > svg { background: var(--brand-garnet); color: #fff; }
+
+  /* trip cards */
+  html:root .market-trip-card,
+  html:root .market-result-card {
+    border: 1px solid var(--brand-line); border-radius: 24px; box-shadow: var(--alpine-rim);
+  }
+  html:root .market-trip-card:hover { border-color: transparent; box-shadow: var(--shadow-float); }
+  html:root .market-trip-card .trip-card-image > span {
+    border-radius: 999px; background: #fff; color: var(--brand-ink); font-weight: 800;
+  }
+  html:root .market-trip-card .market-save {
+    background: #fff; border: 0; color: var(--brand-garnet); box-shadow: 0 6px 16px -8px rgba(23,15,17,.5);
+  }
+  html:root .market-trip-card .trip-card-notes .travel-note-button,
+  html:root .destination-idea-card > .travel-note-button {
+    border: 0; border-radius: 999px; background: #fff; color: var(--brand-ink);
+    -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: 0 6px 16px -8px rgba(23,15,17,.5);
+  }
+  html:root .market-trip-card .trip-card-copy h3 { color: var(--brand-ink); }
+  html:root .market-trip-card .market-route { color: var(--brand-secondary); }
+  html:root .market-trip-card .market-route svg { color: var(--brand-garnet); }
+  html:root .market-trip-card .market-card-footer { border-top-color: var(--brand-line); }
+  html:root .market-card-footer > span { color: var(--tlc-green); }
+
+  /* destinations catalogue */
+  html:root :is(.market-destination-catalogue > a, .market-destination-catalogue > .destination-idea-card > a) {
+    border-color: var(--brand-line); border-radius: 24px; box-shadow: var(--alpine-rim);
+  }
+  html:root :is(.market-destination-catalogue > a, .market-destination-catalogue > .destination-idea-card > a):hover {
+    box-shadow: var(--shadow-float);
+  }
+  html:root :is(.market-destination-catalogue > a, .market-destination-catalogue > .destination-idea-card > a) > div > span {
+    padding: 7px 12px; border-radius: 999px; color: var(--brand-ink); letter-spacing: .06em;
+  }
+  html:root .market-destination-catalogue small { color: var(--tlc-tertiary); letter-spacing: .08em; }
+  html:root .market-destination-catalogue h3 { color: var(--brand-ink); font-weight: 750; letter-spacing: -.02em; }
+  html:root .market-destination-catalogue p { color: var(--brand-secondary); }
+  html:root .market-destination-catalogue dt { color: var(--tlc-tertiary); }
+  html:root .market-destination-catalogue dd { color: var(--brand-ink); }
+  html:root .market-destination-catalogue dl { border-color: var(--brand-line); }
+  html:root .market-destination-catalogue article > b { color: var(--brand-garnet-deep); }
+
+  /* ---- 8. DARK BAND, CTA BAND, TESTIMONIAL, FOOTER --------------------- */
+  html:root :is(.market-assurance, .market-footer) { background: var(--brand-night); }
+  html:root .market-assurance article svg { color: var(--tlc-red-on-dark); }
+  html:root .market-assurance article h3 { font-weight: 750; letter-spacing: -.01em; }
+  html:root .market-assurance article p { color: rgba(255,255,255,.72); }
+  html:root .market-style-rail a:hover b { color: var(--brand-garnet-deep); }
+  html:root .market-expert-cta div > div > a:not(.button) {
+    display: inline-flex; align-items: center; min-height: 48px; padding: 0 22px;
+    border: 1px solid rgba(255,255,255,.7); border-radius: 999px; text-decoration: none; font-weight: 700;
+  }
+  html:root .market-expert-cta div > div > a:not(.button):hover { background: #fff; color: var(--brand-ink); }
+  html:root .market-testimonial blockquote {
+    font-family: var(--display); font-weight: 700; letter-spacing: -.022em; word-spacing: .05em; color: var(--brand-ink);
+  }
+  html:root .market-testimonial > svg { color: var(--brand-garnet); }
+  html:root .market-footer .logo-light { background: transparent; padding: 0; }  /* the red capsule sits straight on the dark footer */
+  html:root .market-footer-brand svg { color: var(--tlc-red-on-dark); }
+
+  /* ---- 9. TARA LAUNCHER ------------------------------------------------ */
+  html:root .concierge-widget .concierge-launcher,
+  html:root .tara-design.concierge-widget .concierge-launcher {
+    background: var(--brand-night); color: #fff; box-shadow: 0 18px 40px -16px rgba(23,15,17,.7);
+  }
+  html:root .concierge-widget .concierge-launcher > span { background: var(--brand-garnet); color: #fff; }
+
+  /* ---- 10. TOUR DETAIL: ACTIONS + ITINERARY ---------------------------- */
+  html:root .market-booking-card { border-color: var(--brand-line); border-radius: 24px; box-shadow: var(--shadow-card); }
+  html:root .market-tour-facts { border-color: var(--brand-line); border-radius: 20px; background: var(--brand-line); }
+  html:root .market-tour-facts small { color: var(--tlc-tertiary); }
+  html:root .market-tour-facts b { color: var(--brand-ink); }
+  html:root .market-tour-benefits span { padding: 8px 14px; border-radius: 999px; color: var(--tlc-green); }
+  html:root .market-booking-card > a { border-color: var(--brand-line); border-radius: 999px; color: var(--brand-ink); }
+  html:root .market-booking-card > a:hover { border-color: var(--brand-garnet); background: var(--brand-blush); color: var(--brand-garnet-deep); }
+  html:root .market-tour-title button { border-color: var(--brand-line); color: var(--brand-ink); box-shadow: none; }
+  html:root .market-tour-title button:hover {
+    border-color: var(--brand-garnet); color: var(--brand-garnet-deep); background: var(--brand-blush);
+  }
+  html:root .journey-days {
+    --journal-ink: var(--brand-ink); --journal-blue: var(--brand-garnet-deep);
+    --journal-muted: var(--brand-secondary); --journal-line: var(--brand-line);
+  }
+  html:root .journey-days .journal-stack {
+    --glass-tint: linear-gradient(135deg, #ffffff2e, #ffffff0d 44%, #fff2), #170f11a6;
+    --glass-rim: inset 0 1px 1px #ffffff8c, inset 1px 0 1px #ffffff38, inset 0 -1px 1px #ffffff26, 0 2px 8px #170f1126;
+  }
+  html:root .journal-route button {
+    background: #fff; color: var(--brand-ink); border-color: var(--brand-line); border-radius: 14px;
+  }
+  html:root .journal-route button:hover { border-color: var(--brand-garnet); background: var(--brand-blush); }
+  html:root .journal-route button > span { color: var(--tlc-tertiary); }
+  html:root .journey-macro-route { border-color: var(--brand-line); }
+  html:root .journey-macro-route li { color: var(--brand-secondary); }
+  html:root .journey-macro-route li > svg { color: var(--brand-garnet); }
+  html:root .journey-macro-route small { color: var(--tlc-tertiary); }
+  html:root .market-tour-itinerary .journey-day-jump button {
+    border-color: var(--brand-line); color: var(--brand-secondary); border-radius: 999px;
+  }
+  html:root .journey-day-jump button[aria-pressed=true] {
+    background: var(--brand-ink); border-color: var(--brand-ink); color: #fff;
+  }
+  html:root .journey-day-select select { color: var(--brand-ink); border-color: var(--brand-line); }
+  html:root .journey-days .journey-day-grid.journal-stack > .journey-day { background: var(--tlc-mist); border-color: var(--brand-line); }
+  html:root .journey-days .journal-stack .journey-day-content > summary.journal-summary { background: var(--brand-night); }
+  html:root .journey-days .journal-stack .journal-summary .journal-picture { background: linear-gradient(125deg, var(--brand-night), #4a3a3d); }
+  html:root .journal-stack .journal-location { color: #fff; }
+  html:root .journey-days .journey-activity { border-color: var(--brand-line); }
+  html:root .journey-day-overnight { background: var(--tlc-mist); border-color: var(--brand-line); color: var(--brand-secondary); }
+  html:root .journal-stack .journey-activity a { color: var(--brand-garnet-deep); }
+  html:root .day-card-photo-credit,
+  html:root .day-card-photo-credit a { color: var(--tlc-tertiary); }
+
+  /* ---- 11. INNER-PAGE HEROES ------------------------------------------- */
+  html:root .market-destinations-hero::after { background: linear-gradient(0deg, rgba(23,15,17,.76), rgba(23,15,17,.38)); }
+  html:root .hotel-directory-hero {
+    background: radial-gradient(900px 420px at 82% -10%, rgba(227,30,36,.34), rgba(227,30,36,0) 62%), var(--brand-night);
+  }
+  html:root .hotel-directory-hero h1 { font-family: var(--display); font-weight: 800; letter-spacing: -.04em; }
+  html:root .planner-postcard > figcaption { background: #170f11d1; }
+  html:root .destination-notes-action > span { color: var(--brand-secondary); }
+
+  /* ---- 12. NOTEBOOK, LOGIN, LEGAL -------------------------------------- */
+  html:root .travel-notebook-panel { background: linear-gradient(135deg, #fff, var(--tlc-mist)); border-color: var(--brand-line); }
+  html:root .travel-notebook-panel .eyebrow { color: var(--brand-garnet-deep); }
+  html:root .notebook-new { border-color: var(--brand-ink); border-radius: 999px; background: var(--brand-ink); color: #fff; }
+  html:root .notebook-new:hover { border-color: var(--brand-garnet); background: var(--brand-garnet); }
+  html:root .notebook-empty { border-color: var(--brand-line); color: var(--tlc-tertiary); }
+  html:root .notebook-empty h3 { color: var(--brand-ink); }
+  html:root .notebook-status a { color: var(--brand-garnet-deep); }
+
+  html:root .admin-login-form { border-color: var(--brand-line); }
+  html:root .admin-login-form h1 { font-weight: 800; letter-spacing: -.035em; }
+  html:root .admin-login-form input { border-radius: 14px; background: #fff; }
+  html:root .admin-login-form input:focus { border-color: var(--brand-garnet); box-shadow: 0 0 0 4px var(--brand-blush); }
+  html:root .auth-methods button { border-color: var(--brand-line); border-radius: 999px; color: var(--brand-ink); font-weight: 650; }
+  html:root .auth-methods button[aria-pressed=true] { background: var(--brand-ink); border-color: var(--brand-ink); color: #fff; }
+  html:root .admin-login-page aside h2 { font-weight: 700; letter-spacing: -.03em; }
+
+  html:root .policy-page a { color: var(--brand-garnet-deep); }
+
+  /* ---- 13. STAFF + CLIENT WORKSPACES (token remap only) ---------------- */
+  html:root .admin-shell { --admin-muted: var(--brand-secondary); }
+}
+
+/* Respect "reduce transparency": keep the itinerary cards solid */
+@media screen and (prefers-reduced-transparency: reduce) {
+  html:root .journey-days .journal-stack { --glass-tint: var(--brand-night); }
+}
+
+/* Motion only for people who have not asked for less, and only where hover exists */
+@media screen and (hover: hover) and (prefers-reduced-motion: no-preference) {
+  html:root :is(.button-gold, .market-plan-button, .market-footer-confidence > a),
+  html:root .market-search > button,
+  html:root .glass-home .planning-prompt form button,
+  html:root .market-booking-card .button-dark {
+    transition: background-color .18s ease-out, box-shadow .25s ease-out, transform .25s var(--ease-out);
+  }
+  html:root :is(.button-gold, .market-plan-button, .market-footer-confidence > a):hover,
+  html:root .market-search > button:hover,
+  html:root .glass-home .planning-prompt form button:hover,
+  html:root .market-booking-card .button-dark:hover { transform: translateY(-1px); }
+  html:root :is(.button-gold, .market-plan-button, .market-footer-confidence > a):active,
+  html:root .market-search > button:active,
+  html:root .glass-home .planning-prompt form button:active,
+  html:root .market-booking-card .button-dark:active { transform: translateY(0) scale(.98); }
+
+  html:root .market-card-footer a,
+  html:root .planning-prompt .planning-starters button,
+  html:root .journal-route button,
+  html:root .market-expert-cta div > div > a:not(.button) {
+    transition: background-color .18s ease-out, color .18s ease-out, border-color .18s ease-out;
+  }
+  html:root .market-section-head > a svg { transition: transform .25s var(--ease-out); }
+  html:root .market-section-head > a:hover svg { transform: translateX(4px); }
+  html:root .glass-home .market-browse-grid > a > svg {
+    transition: transform .25s var(--ease-out), background-color .18s ease-out, color .18s ease-out;
+  }
+  html:root .glass-home .market-browse-grid > a:hover > svg { transform: translateX(3px); }
+
+  html:root .market-browse-grid > a img,
+  html:root .destination-idea-card > a img,
+  html:root .market-trip-card .trip-card-image img { transition: transform .7s var(--ease-out); }
+  html:root .market-browse-grid > a:hover img,
+  html:root .destination-idea-card > a:hover img,
+  html:root .market-trip-card:hover .trip-card-image img { transform: scale(1.045); }
+
+  html:root .market-style-rail a img { transition: box-shadow .25s ease-out; }
+  html:root .market-style-rail a:hover img { box-shadow: 0 0 0 3px #fff, 0 0 0 5px var(--brand-garnet); }
+}
+
+/* Desktop / tablet */
+@media screen and (min-width: 701px) {
+  html:root .market-section-head > a { font-size: .9rem; }
+  html:root .market-trip-card .trip-card-image > span { padding: 7px 12px; letter-spacing: .1em; }
+  html:root .planning-prompt .planning-starters button { font-size: .78rem; padding: 9px 14px; }
+  /* fixes an existing bug: this card link is inline on desktop, so its border and radius never drew */
+  html:root .market-destination-catalogue > .destination-idea-card > a { display: block; height: 100%; }
+}
+
+/* Small laptops / tablets in landscape.
+   Fixes an existing bug: between 1001px and 1240px the header labels wrapped onto two lines. */
+@media screen and (min-width: 1001px) and (max-width: 1240px) {
+  html:root .site-header.market-header { gap: 10px; padding-inline: 20px; }
+  html:root .market-header .logo img { width: 116px; }
+  html:root .market-header .market-nav { gap: 0; }
+  html:root .market-header .market-nav a { padding: 9px 8px; font-size: .84rem; white-space: nowrap; }
+  html:root .market-header .market-search-link { padding: 9px 12px; font-size: .84rem; white-space: nowrap; }
+  html:root .market-header .market-plan-button { padding-inline: 16px; white-space: nowrap; }
+}
+
+/* Two-column hero */
+@media screen and (min-width: 901px) {
+  html:root .glass-home .home-intro h1 { font-size: clamp(3rem, 5.4vw, 5rem); }
+}
+
+/* Phones */
+@media screen and (max-width: 700px) {
+  html:root .market-featured .trip-card-image > span { padding: 4px 8px; font-size: .6rem; letter-spacing: .06em; }
+  html:root .market-featured .market-card-footer a { min-height: 44px; font-size: .875rem; }
+  html:root .market-featured .market-trip-card .market-save,
+  html:root .market-featured .trip-card-notes .travel-note-button {
+    border: 1px solid var(--brand-line); border-radius: 999px; background: #fff; box-shadow: none;
+  }
+  html:root .market-featured .market-trip-card .market-save { color: var(--brand-garnet); }
+  html:root .glass-home .market-featured .market-trip-card { background: #fff; box-shadow: var(--alpine-rim); }
+}
